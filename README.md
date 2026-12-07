@@ -1,0 +1,99 @@
+# FlowPlan Studio
+
+Ứng dụng web **quản lý lịch trình cá nhân** kèm **Phòng Tập Trung Sâu (Focus Room)** — quản lý sự kiện, việc cần làm, nhiều bộ lịch, cùng trợ lý lịch trình thông minh hiểu tiếng Việt.
+
+## Tính năng
+
+- **Lịch đa chế độ xem** — 5 chế độ xem, kéo-thả để tạo / di chuyển sự kiện trên lưới thời gian, sự kiện lặp lại, nhắc nhở.
+- **Bộ lịch của tôi** — nhiều bộ lịch, bật/tắt hiển thị, đổi màu.
+- **Việc cần làm** — đánh dấu hoàn thành, nhân bản, xoá có hoàn tác.
+- **Trợ lý thông minh**
+  - Thêm nhanh bằng câu tiếng Việt tự nhiên (vd: *"Họp nhóm 9h sáng thứ 2 tuần sau"*).
+  - **Weekly Time DNA** — phân tích phân bổ thời gian trong tuần.
+  - Gợi ý **khung giờ trống** tốt nhất và tự **giải quyết xung đột** lịch.
+- **Focus Room** — đồng hồ tập trung, Zen mode, mở trực tiếp từ một sự kiện.
+- **Tài khoản người dùng** — đăng ký / đăng nhập, dữ liệu lịch tách riêng cho từng người.
+- Giao diện responsive (desktop & mobile).
+
+## Công nghệ
+
+| Thành phần | Công nghệ |
+|---|---|
+| Backend | Java 21, Jakarta Servlet 6.0, Embedded Apache Tomcat 10.1, Jackson |
+| Frontend | HTML / CSS / JavaScript thuần (ES modules), GSAP |
+| Lưu trữ | File JSON (mặc định) hoặc PostgreSQL / MySQL qua HikariCP |
+| Kiểm thử | TestNG + Playwright Java (E2E) |
+| Build / Deploy | Maven, Docker, Render.com |
+
+## Cấu trúc thư mục
+
+```
+src/
+├── main/
+│   ├── java/com/flowplan/
+│   │   ├── FlowPlanServer.java   # Điểm khởi chạy (Embedded Tomcat)
+│   │   ├── config/               # AppContext — khởi tạo service & kho lưu trữ
+│   │   ├── filter/               # UTF-8 & CORS cho /api/*
+│   │   ├── model/                # Đối tượng dữ liệu
+│   │   ├── repository/           # Lưu trữ JSON / JDBC
+│   │   ├── service/              # Nghiệp vụ, xác thực, trợ lý lịch thông minh
+│   │   ├── servlet/              # REST API
+│   │   └── util/
+│   └── webapp/                   # Giao diện (index.html, assets/css, assets/js)
+└── test/java/com/flowplan/       # GridTest, ScheduleTest, StudioTest
+```
+
+## Chạy dự án
+
+**Yêu cầu:** JDK 21, Maven 3.9+
+
+```bash
+mvn compile exec:java
+```
+
+Mở trình duyệt tại <http://localhost:8080>.
+
+Hoặc mở dự án bằng IntelliJ IDEA và chạy lớp `com.flowplan.FlowPlanServer`.
+
+### Chạy bằng Docker
+
+```bash
+docker build -t flowplan .
+docker run -p 8080:8080 -v flowplan-data:/app/data flowplan
+```
+
+## Biến môi trường
+
+| Biến | Mặc định | Mô tả |
+|---|---|---|
+| `PORT` | `8080` | Cổng HTTP |
+| `FLOWPLAN_DATA_DIR` | `./data` | Thư mục lưu dữ liệu JSON |
+| `AUTH_REQUIRED` | `true` | Bắt buộc đăng nhập (`false` để tắt) |
+| `AUTH_SECRET` | tự sinh vào `data/.auth-secret` | Khoá ký token đăng nhập |
+| `DATABASE_URL` / `JDBC_DATABASE_URL` | — | Nếu có, dùng PostgreSQL / MySQL thay cho file JSON |
+| `DB_USER`, `DB_PASSWORD` | — | Thông tin đăng nhập database (nếu không có trong URL) |
+
+## REST API
+
+| Endpoint | Mô tả |
+|---|---|
+| `GET /api/health` | Kiểm tra trạng thái server |
+| `/api/auth/register`, `/login`, `/logout`, `/me`, `/profile` | Xác thực & hồ sơ người dùng |
+| `/api/events` | CRUD sự kiện; `duplicate`, `toggle-complete`, `move`, `reset` |
+| `/api/calendars` | Danh sách bộ lịch; `toggle`, `color` |
+| `/api/schedule/parse` | Phân tích câu tiếng Việt thành sự kiện |
+| `/api/schedule/insights` | Weekly Time DNA |
+| `/api/schedule/free-slots` | Tìm khung giờ trống |
+| `/api/schedule/resolve-conflict` | Tìm khung giờ không trùng lịch |
+
+## Kiểm thử
+
+```bash
+mvn test
+```
+
+Bộ test gồm unit test và E2E (Playwright) cho lưới lịch, quản lý sự kiện và Focus Room. Lần chạy đầu Playwright sẽ tự tải trình duyệt.
+
+## Triển khai
+
+Dự án có sẵn `render.yaml` để deploy lên [Render](https://render.com) bằng Docker (health check tại `/api/health`). Đặt `DATABASE_URL` để dữ liệu được lưu bền vững.
