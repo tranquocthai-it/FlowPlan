@@ -1,0 +1,16 @@
+# Maven & Java build output
+target/
+*.class
+*.war
+*.log
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Runtime Backend JSON Storage
+data/
+
+# Smart Tomcat (IDE local config)
+.smarttomcat/

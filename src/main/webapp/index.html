@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>FlowPlan Studio — Lịch trình Cá nhân &amp; Tập trung Sâu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261207-30">
+</head>
+<body>
+    <div id="app" class="app-shell">
+        <div id="drawer-scrim" class="drawer-scrim" aria-hidden="true"></div>
+
+        <aside id="sidebar" class="sidebar">
+            <div id="sidebar-inner" class="sidebar-inner"></div>
+        </aside>
+
+        <main class="main-panel">
+            <header id="header" class="header"></header>
+            <section id="workspace" class="workspace"></section>
+        </main>
+
+        <aside id="insights-drawer" class="insights-drawer is-closed" data-testid="time-insights-drawer">
+            <div id="insights-drawer-inner" class="insights-drawer-inner"></div>
+        </aside>
+
+        <button type="button" id="btn-mobile-fab" class="mobile-fab" aria-label="Tạo sự kiện mới" title="Tạo sự kiện mới"></button>
+    </div>
+
+    <div id="popover-root"></div>
+    <div id="modal-root"></div>
+    <div id="magic-root"></div>
+    <div id="focus-root"></div>
+    <div id="snackbar-root"></div>
+    <div id="auth-root"></div>
+    <div id="motion-exit-root" class="motion-exit-root" aria-hidden="true"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script type="module" src="assets/js/app.js?v=20261207-29"></script>
+</body>
+</html>
