@@ -5,44 +5,43 @@
 > Danh sách tổng nằm ở `docs/ROADMAP.md`; file này chỉ theo dõi việc đang chạy.
 
 **Cập nhật lần cuối:** 2026-12-09
-**Giai đoạn hiện tại:** Giai đoạn 0 — Nền móng repo (đang làm)
+**Giai đoạn hiện tại:** Giai đoạn 0 — Nền móng repo (gần xong: còn bảo vệ nhánh, GitHub Issue)
 **Kế hoạch tổng:** 8 giai đoạn, khoảng 15 tuần (tài liệu "FlowPlan — Quy trình hoàn thiện dự án")
 
 ## Đang làm
 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| Giai đoạn 0: wrapper, Spotless, CI, CodeQL, Dependabot | `main` xanh; Dependabot mở 9 PR (8 xanh, #4 đỏ) | #4 (codeql-action v4) đỏ vì `mvnw` không tải được Maven dưới tracer CodeQL |
+| Giai đoạn 0: ESLint + Prettier, sửa CodeQL, gom nhóm Dependabot | Xong ở local, chờ chủ dự án push | ESLint ban đầu: 1 lỗi (biến thừa `totalHeight`, đã xóa); Prettier: 11/12 file lệch định dạng, đã định dạng lại; test 15/15 đạt |
 
 ## Việc tiếp theo (theo thứ tự)
 
-1. Giai đoạn 0: Prettier + ESLint cho JS/CSS (đo số lỗi hiện có trước khi bật chặn trong CI).
-2. Giai đoạn 0: bật bảo vệ nhánh `main` (bắt buộc CI xanh) trên GitHub.
-3. Giai đoạn 0: chuyển các mục ROADMAP thành GitHub Issue; bật bảo vệ nhánh `main`.
-4. Giai đoạn 1: BUG-01 + TEST-01 (test parser trước, rồi sửa mốc ngày).
-5. Cập nhật ROADMAP theo kết quả đánh giá 2026-12-09 (hạ SEC-04, thêm lỗi cookie `/me`, thu hồi token,
+1. Giai đoạn 0: bật bảo vệ nhánh `main` (bắt buộc job CI, CodeQL, frontend xanh) trên GitHub.
+2. Giai đoạn 0: chuyển các mục ROADMAP thành GitHub Issue.
+3. Giai đoạn 1: BUG-01 + TEST-01 (test parser trước, rồi sửa mốc ngày).
+4. Cập nhật ROADMAP theo kết quả đánh giá 2026-12-09 (hạ SEC-04, thêm lỗi cookie `/me`, thu hồi token,
    lộ thông tin lỗi 500, ảnh base64 trong user, múi giờ server).
-6. Sau khi giai đoạn 0 xong: bắt đầu ARCH-01 (xem `docs/ROADMAP.md` mục 4b).
+5. Sau khi giai đoạn 0 xong: bắt đầu ARCH-01 (xem `docs/ROADMAP.md` mục 4b).
 
 ## Đang chờ chủ dự án
 
-- Thêm bước `./mvnw -B -q --version` trước `codeql-action/init` trong `codeql.yml` và nhóm Dependabot (`groups`) trong `dependabot.yml`; push; comment `@dependabot rebase` trên PR #4.
-- Review và merge 8 PR Dependabot đang xanh (#1–#3, #5–#9).
+- Áp các commit (`git am`) và push `main`; sau đó comment `@dependabot rebase` trên PR #4.
+- Merge lần lượt các PR Dependabot đang xanh (#1–#3, #5–#9), chờ CI xanh giữa mỗi lần. Từ tuần sau Dependabot gom thành 3 PR nhóm (maven, actions, npm).
 
 ## Ghi chú cho phiên sau
 
 - Làm việc trên máy chủ dự án qua thư mục `D:\DuAn\FlowPlan`; commit cần quyền xóa file khóa trong `.git`.
-- Bộ test chạy ẩn: `./mvnw verify -Dheadless=true` — 15/15 đạt, khoảng 19 giây, Spotless sạch (2026-12-09).
-- Công cụ remote không được ghi `.github/workflows/`, `.github/dependabot.yml`, `.mvn/`: chuẩn bị file cho chủ dự án tự đặt vào.
-- Chưa push lên GitHub. Nhánh `main` local đi trước `origin/main`.
-
-- CodeQL Java đỏ vì `mvnw` (bản only-script dùng wget) không tải được Maven khi chạy dưới bộ theo dõi build của CodeQL (LD_PRELOAD). Cách sửa: chạy `./mvnw -B -q --version` trước bước `init`.
-- GitHub đã liên kết; agent đọc được Actions nhưng không push / chạy lại job được (GitHub App chưa cài cho repo).
+- Bộ test chạy ẩn: `./mvnw verify -Dheadless=true` — 15/15 đạt, khoảng 21 giây, Spotless sạch (2026-12-09).
+- Frontend: `npm ci`, `npm run lint`, `npm run format:check` (Node 22). `node_modules/` đã vào `.gitignore`.
+- Công cụ remote không được ghi `.github/workflows/`, `.github/dependabot.yml`, `.mvn/` trên máy: chuẩn bị patch cho chủ dự án tự áp.
+- GitHub đã liên kết; agent chỉ đọc được (push, merge, comment bị từ chối 403 vì GitHub App Claude chưa cài cho repo).
+- CodeQL Java từng đỏ vì `mvnw` (bản only-script dùng wget) không tải được Maven dưới tracer CodeQL; đã thêm bước `./mvnw -B -q --version` trước `init`.
 
 ## Nhật ký (mới nhất ở trên)
 
 | Ngày | Việc đã làm | Commit |
 |---|---|---|
+| 2026-12-09 | Giai đoạn 0: thêm ESLint + Prettier (đo trước: ESLint 1 lỗi, Prettier 11 file lệch), định dạng lại frontend, job CI `frontend`; sửa CodeQL tải Maven trước tracer; Dependabot gom nhóm và theo dõi npm | `ci: pre-download Maven…`, `build: add ESLint…`, `style: format frontend…`, `ci: lint and format-check…` |
 | 2026-12-09 | Đính chính: run đỏ thuộc PR Dependabot #4 (codeql-action v4), không phải `main`; các run xanh trước đó là của các PR Dependabot khác. `main` (`a81d29a`) xanh | — |
 | 2026-12-09 | Điều tra run 48239402686: CI xanh; CodeQL Java lỗi tải Maven dưới tracer CodeQL; đưa cách sửa cho chủ dự án | — |
 | 2026-12-09 | Thêm `LICENSE` (MIT, đứng tên tranquocthai-it) theo đồng ý của chủ dự án; chủ dự án đã push, CI có 1 workflow đỏ | `docs: add MIT license` |

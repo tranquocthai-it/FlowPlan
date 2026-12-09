@@ -12,10 +12,12 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Test: tùy chọn `-Dheadless` và `-DslowMo`.
 - Spotless (palantir-java-format) kiểm tra định dạng Java trong `mvn verify`.
 - Maven Wrapper, `.gitattributes`, `.editorconfig`; CI GitHub Actions, CodeQL, Dependabot.
+- ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Thay đổi
 - Sửa `mvn compile exec:java` không chạy được do thiếu Servlet API (scope `provided`) trên classpath.
-- Định dạng lại toàn bộ code Java.
+- Định dạng lại toàn bộ code Java và JS/CSS frontend.
+- CodeQL tải Maven trước khi bật bộ theo dõi build (sửa lỗi với codeql-action v4).
 - Gõ nhanh tiếng Việt hiểu thêm "giờ", "phút", "từ … đến …", chuẩn hóa Unicode NFC.
 - Giao diện modal Gõ nhanh có dropdown chọn bộ lịch.
 - Bộ test giao diện dùng chung `BaseUiTest`, ngắn gọn hơn.

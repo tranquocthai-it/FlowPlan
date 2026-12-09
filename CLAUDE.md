@@ -37,6 +37,9 @@ File này được nạp tự động ở đầu mỗi phiên làm việc. Đọ
 ./mvnw verify -Dheadless=true         # như CI: test + kiểm tra định dạng (Spotless)
 ./mvnw spotless:apply                 # tự định dạng code Java trước khi commit
 ./mvnw test -Dtest=ScheduleTest       # chạy một file test
+npm ci                                # cài ESLint + Prettier (lần đầu)
+npm run lint                          # ESLint cho JS frontend
+npm run format                        # Prettier định dạng JS/CSS trước khi commit
 ```
 
 ## 4. Khi kết thúc một yêu cầu
