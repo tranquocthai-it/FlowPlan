@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.spec.KeySpec;
-import java.time.Instant;
+import java.time.Clock;
 import java.util.Base64;
 import java.util.Locale;
 import java.util.Optional;
@@ -26,8 +26,13 @@ import javax.crypto.spec.SecretKeySpec;
 public class AuthService {
 
     public static final String SESSION_COOKIE = "FLOWPLAN_SESSION";
-    public static final long REMEMBER_ME_SECONDS = 90L * 24 * 3600;
+    public static final long REMEMBER_ME_SECONDS = 30L * 24 * 3600;
     public static final long SHORT_SESSION_SECONDS = 24L * 3600;
+    /** Hạn tối đa của một phiên kể từ lúc đăng nhập, dù được gia hạn bao nhiêu lần (SEC-06). */
+    public static final long MAX_SESSION_SECONDS = 30L * 24 * 3600;
+
+    /** Nội dung đã xác thực của token phiên. Thời gian tính bằng giây epoch. */
+    public record SessionClaims(String userId, long expiresAt, boolean rememberMe, long issuedAt) {}
 
     private static final int PBKDF2_ITERATIONS = 65_536;
     private static final int KEY_LENGTH_BITS = 256;
@@ -38,11 +43,17 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final byte[] hmacSecret;
+    private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     public AuthService(UserRepository userRepository, byte[] hmacSecret) {
+        this(userRepository, hmacSecret, Clock.systemUTC());
+    }
+
+    public AuthService(UserRepository userRepository, byte[] hmacSecret, Clock clock) {
         this.userRepository = userRepository;
         this.hmacSecret = hmacSecret;
+        this.clock = clock;
     }
 
     public static byte[] resolveOrCreateSecret(Path dataDir) {
@@ -109,7 +120,7 @@ public class AuthService {
                     cleanName,
                     hashPassword(password),
                     AVATAR_COLORS[colorIdx],
-                    Instant.now().toString());
+                    clock.instant().toString());
             return userRepository.save(account);
         }
     }
@@ -137,16 +148,34 @@ public class AuthService {
 
     public void issueSessionCookie(
             HttpServletRequest req, HttpServletResponse resp, UserAccount user, boolean rememberMe) {
-        long ttl = rememberMe ? REMEMBER_ME_SECONDS : SHORT_SESSION_SECONDS;
-        String token = createSignedToken(user.getId(), ttl);
-        boolean secure = isHttps(req);
+        writeSessionCookie(req, resp, createSignedToken(user.getId(), rememberMe), rememberMe);
+    }
 
+    /**
+     * Gia hạn phiên hiện tại (gọi từ {@code /api/auth/me}): giữ lựa chọn "Ghi nhớ" và thời điểm đăng nhập, không vượt
+     * {@link #MAX_SESSION_SECONDS}. Không có token hợp lệ thì không làm gì.
+     */
+    public void renewSessionCookie(HttpServletRequest req, HttpServletResponse resp) {
+        String token = extractToken(req);
+        if (token == null) {
+            return;
+        }
+        renewToken(token)
+                .ifPresent(renewed -> verifyToken(renewed)
+                        .ifPresent(claims -> writeSessionCookie(req, resp, renewed, claims.rememberMe())));
+    }
+
+    private void writeSessionCookie(
+            HttpServletRequest req, HttpServletResponse resp, String token, boolean rememberMe) {
         StringBuilder header = new StringBuilder();
         header.append(SESSION_COOKIE).append('=').append(token).append("; Path=/; HttpOnly; SameSite=Lax");
         if (rememberMe) {
-            header.append("; Max-Age=").append(REMEMBER_ME_SECONDS);
+            long remaining = verifyToken(token)
+                    .map(c -> c.expiresAt() - clock.instant().getEpochSecond())
+                    .orElse(0L);
+            header.append("; Max-Age=").append(Math.max(0, remaining));
         }
-        if (secure) {
+        if (isHttps(req)) {
             header.append("; Secure");
         }
         resp.addHeader("Set-Cookie", header.toString());
@@ -161,39 +190,76 @@ public class AuthService {
         resp.addHeader("Set-Cookie", header.toString());
     }
 
-    public String createSignedToken(String userId, long ttlSeconds) {
-        long exp = Instant.now().getEpochSecond() + ttlSeconds;
-        String payload = Base64.getUrlEncoder().withoutPadding().encodeToString(userId.getBytes(StandardCharsets.UTF_8))
-                + "." + exp;
-        String sig = signHmac(payload);
-        return payload + "." + sig;
+    /** Token mới cho lần đăng nhập này: {@code base64(userId).hếtHạn.ghiNhớ.lúcĐăngNhập.chữKý}. */
+    public String createSignedToken(String userId, boolean rememberMe) {
+        long now = clock.instant().getEpochSecond();
+        return signClaims(new SessionClaims(userId, now + ttlFor(rememberMe), rememberMe, now));
     }
 
-    public Optional<UserAccount> verifyTokenAndLoadUser(String token) {
-        String[] parts = token.split("\\.");
-        if (parts.length != 3) {
+    /** Token gia hạn từ token hợp lệ; hạn mới không vượt quá lúc đăng nhập + {@link #MAX_SESSION_SECONDS}. */
+    public Optional<String> renewToken(String token) {
+        return verifyToken(token).map(c -> {
+            long now = clock.instant().getEpochSecond();
+            long exp = Math.min(now + ttlFor(c.rememberMe()), c.issuedAt() + MAX_SESSION_SECONDS);
+            return signClaims(new SessionClaims(c.userId(), exp, c.rememberMe(), c.issuedAt()));
+        });
+    }
+
+    public Optional<SessionClaims> verifyToken(String token) {
+        if (token == null) {
             return Optional.empty();
         }
-        String payload = parts[0] + "." + parts[1];
+        int lastDot = token.lastIndexOf('.');
+        if (lastDot <= 0) {
+            return Optional.empty();
+        }
+        String payload = token.substring(0, lastDot);
         String expectedSig = signHmac(payload);
         if (!MessageDigest.isEqual(
-                expectedSig.getBytes(StandardCharsets.UTF_8), parts[2].getBytes(StandardCharsets.UTF_8))) {
+                expectedSig.getBytes(StandardCharsets.UTF_8),
+                token.substring(lastDot + 1).getBytes(StandardCharsets.UTF_8))) {
             return Optional.empty();
         }
 
-        long exp;
-        String userId;
+        String[] parts = payload.split("\\.");
+        SessionClaims claims;
         try {
-            exp = Long.parseLong(parts[1]);
-            userId = new String(Base64.getUrlDecoder().decode(parts[0]), StandardCharsets.UTF_8);
+            String userId = new String(Base64.getUrlDecoder().decode(parts[0]), StandardCharsets.UTF_8);
+            long exp = Long.parseLong(parts[1]);
+            if (parts.length == 2) {
+                // Token định dạng cũ (trước SEC-06): coi như phiên ghi nhớ, tính hạn tối đa từ bây giờ.
+                claims = new SessionClaims(userId, exp, true, clock.instant().getEpochSecond());
+            } else if (parts.length == 4) {
+                claims = new SessionClaims(userId, exp, "1".equals(parts[2]), Long.parseLong(parts[3]));
+            } else {
+                return Optional.empty();
+            }
         } catch (IllegalArgumentException ex) {
             return Optional.empty();
         }
 
-        if (Instant.now().getEpochSecond() > exp) {
+        if (clock.instant().getEpochSecond() > claims.expiresAt()) {
             return Optional.empty();
         }
-        return userRepository.findById(userId);
+        return Optional.of(claims);
+    }
+
+    public Optional<UserAccount> verifyTokenAndLoadUser(String token) {
+        return verifyToken(token).flatMap(c -> userRepository.findById(c.userId()));
+    }
+
+    private String signClaims(SessionClaims c) {
+        String payload = Base64.getUrlEncoder()
+                        .withoutPadding()
+                        .encodeToString(c.userId().getBytes(StandardCharsets.UTF_8))
+                + "." + c.expiresAt()
+                + "." + (c.rememberMe() ? "1" : "0")
+                + "." + c.issuedAt();
+        return payload + "." + signHmac(payload);
+    }
+
+    private static long ttlFor(boolean rememberMe) {
+        return rememberMe ? REMEMBER_ME_SECONDS : SHORT_SESSION_SECONDS;
     }
 
     private String extractToken(HttpServletRequest req) {

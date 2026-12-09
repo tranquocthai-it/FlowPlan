@@ -401,7 +401,7 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
                         <label class="auth-remember-row">
                             <input type="checkbox" id="auth-remember" class="auth-check-native" checked />
                             <span class="auth-check-box" aria-hidden="true">${icon('check', 12)}</span>
-                            <span class="auth-remember-text">Lưu phiên 90 ngày</span>
+                            <span class="auth-remember-text">Lưu phiên 30 ngày</span>
                         </label>
 
                         <button type="submit" class="auth-submit-btn" id="btn-auth-submit" data-testid="auth-submit">
@@ -746,7 +746,7 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
             ? 'Khởi tạo không gian thời gian của riêng bạn.'
             : 'Sắp xếp lịch trình, giữ trọn sự tập trung.';
         sloganSub.textContent = isRegister
-            ? '5 bộ lịch màu • Thống kê Time DNA • Lưu phiên 90 ngày'
+            ? '5 bộ lịch màu • Thống kê Time DNA • Lưu phiên 30 ngày'
             : 'Lịch trình trực quan • Gõ nhanh tiếng Việt • Phòng 3D';
         switchHint.innerHTML = isRegister
             ? '<span>Đã có tài khoản?</span> <button type="button" data-auth-tab="login">Đăng nhập</button>'

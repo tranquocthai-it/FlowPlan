@@ -1,5 +1,5 @@
 import { api } from './api.js?v=20261209-1';
-import { getUserInitials, renderAuthScreen } from './auth.js?v=20261209-1';
+import { getUserInitials, renderAuthScreen } from './auth.js?v=20261209-2';
 import {
     WEEKDAY_SHORT,
     addDays,
@@ -937,7 +937,7 @@ function renderHeader() {
                                         ${icon('shieldCheck', 14)}
                                         <span>Lưu phiên tự động</span>
                                     </span>
-                                    <span class="user-session-ttl">90 ngày</span>
+                                    <span class="user-session-ttl">30 ngày</span>
                                 </div>
                                 <div class="user-dropdown-divider" aria-hidden="true"></div>
                                 <button type="button" class="user-logout-btn" id="btn-logout-account" data-testid="btn-logout-account">
