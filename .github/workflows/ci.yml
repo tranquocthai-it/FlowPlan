@@ -43,3 +43,19 @@ jobs:
           name: test-reports
           path: target/surefire-reports/
           retention-days: 14
+
+  frontend:
+    name: Lint và định dạng frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
