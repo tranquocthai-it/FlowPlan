@@ -14,3 +14,6 @@ data/
 
 # Smart Tomcat (IDE local config)
 .smarttomcat/
+
+# Node (công cụ lint/format cho frontend)
+node_modules/

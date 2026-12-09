@@ -91,7 +91,6 @@ export function renderTimeGridView(container, state, handlers) {
     const startHour = state.showEarlyHours ? 0 : EARLY_CUTOFF_HOUR;
     const gridStartMins = startHour * 60;
     const totalHours = 24 - startHour;
-    const totalHeight = totalHours * hourHeight;
 
     const weekStart = getStartOfWeek(state.selectedDate);
     const colDates = mode === 'day'

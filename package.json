@@ -1,0 +1,22 @@
+{
+  "name": "flowplan-frontend",
+  "private": true,
+  "description": "Công cụ kiểm tra chất lượng cho frontend của FlowPlan (không đóng gói, không chạy lúc runtime).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "eslint src/main/webapp/assets/js",
+    "lint:fix": "eslint --fix src/main/webapp/assets/js",
+    "format": "prettier --write \"src/main/webapp/assets/**/*.{js,css}\"",
+    "format:check": "prettier --check \"src/main/webapp/assets/**/*.{js,css}\""
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "17.15.0",
+    "prettier": "3.10.2"
+  }
+}
