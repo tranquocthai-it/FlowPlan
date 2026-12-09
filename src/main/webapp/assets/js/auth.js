@@ -38,7 +38,7 @@ const REGISTER_TILES = [
 function buildRegisterTilesSvg() {
     return REGISTER_TILES.map((t, idx) => {
         if (t.accent) {
-            let symbol = '';
+            let symbol;
             if (t.kind === 'plus-core') {
                 symbol = `<g class="illus-plus-icon" transform="translate(${t.x + 27}, ${t.y + 19})">
                     <line x1="-6" y1="0" x2="6" y2="0" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
