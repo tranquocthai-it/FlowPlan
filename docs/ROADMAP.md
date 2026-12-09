@@ -21,9 +21,9 @@
 | BUG-01 | 🔴 P0 | S | "Thứ X" trong Gõ nhanh tính sai mốc ngày | ✅ | #18 |
 | SEC-01 | 🔴 P0 | M | Mất dữ liệu khi deploy Render free không có DB | ✅ | #19 |
 | SEC-02 | 🔴 P0 | S | Ghi file JSON không nguyên tử, dễ hỏng file | ✅ | #20 |
-| BUG-02 | 🟠 P1 | S | Gõ nhanh luôn chọn "Lịch cá nhân" | ⬜ | #21 |
-| BUG-03 | 🟠 P1 | S | Mô tả tự sinh làm rối thẻ sự kiện | ⬜ | #22 |
-| BUG-04 | 🟠 P1 | S | Dropdown chọn lịch che chip lặp lại | ⬜ | #23 |
+| BUG-02 | 🟠 P1 | S | Gõ nhanh luôn chọn "Lịch cá nhân" | ✅ | #21 |
+| BUG-03 | 🟠 P1 | S | Mô tả tự sinh làm rối thẻ sự kiện | ✅ | #22 |
+| BUG-04 | 🟠 P1 | S | Dropdown chọn lịch che chip lặp lại | ✅ | #23 |
 | UI-01 | 🟠 P1 | M | Lịch tuần trên điện thoại quá chật | ⬜ | #24 |
 | SEC-03 | 🟠 P1 | M | Chưa giới hạn số lần đăng nhập sai | ⬜ | #25 |
 | TECH-01 | 🟠 P1 | M | Cache-busting `?v=` sửa tay, dễ quên | ⬜ | #26 |
@@ -81,19 +81,19 @@
 - **Hiện tượng**: mọi sự kiện tạo bằng Gõ nhanh cùng một màu xanh.
 - **Vị trí**: [modals.js:715](../src/main/webapp/assets/js/modals.js:715) — `selectedMagicCalId = state.calendars[0]?.id`
 - **Cách sửa**: backend trả về `suggestedCalendarId` theo từ khóa (họp/review/khách hàng → Công việc; học/ôn/đồ án → Học tập & Dự án; lễ/sinh nhật → Ngày lễ). Người dùng vẫn đổi được bằng dropdown.
-- **Ghi chú**:
+- **Ghi chú**: ✅ xong 2026-12-09 — server trả `suggestedCalendarId` (task → Việc cần làm; từ khóa → Ngày lễ / Học tập / Công việc; còn lại → Lịch cá nhân), modal dùng gợi ý tới khi người dùng chọn tay.
 
 ### BUG-03 🟠 Mô tả tự sinh làm rối thẻ sự kiện
 - **Hiện tượng**: thẻ sự kiện hiện "Tạo nhanh từ câu lệnh: …".
 - **Vị trí**: [modals.js:849](../src/main/webapp/assets/js/modals.js:849)
 - **Cách sửa**: để `description` rỗng, hoặc lưu câu gốc vào trường riêng (vd `sourceText`) không hiển thị trên thẻ.
-- **Ghi chú**:
+- **Ghi chú**: ✅ xong 2026-12-09 — không còn mô tả tự sinh.
 
 ### BUG-04 🟠 Dropdown chọn lịch che chip lặp lại
 - **Hiện tượng**: trong modal Gõ nhanh, chip "Hằng tuần vào Thứ Ba" bị dropdown đè lên.
 - **Vị trí**: [modals.js:767-785](../src/main/webapp/assets/js/modals.js:767), `.chip-row` ở [style.css:2197](../src/main/webapp/assets/css/style.css:2197)
 - **Cách sửa**: cho `.chip-row` xuống dòng (`flex-wrap: wrap`) và không nằm chung hàng / vùng với dropdown; hoặc chuyển dropdown xuống hàng riêng trên màn hình hẹp.
-- **Ghi chú**:
+- **Ghi chú**: ✅ 2026-12-09 — không tái hiện được: bố cục modal mới (commit `03ded52`) đặt dropdown ở hàng tiêu đề, chip ở hàng riêng có `flex-wrap`. Thêm test hồi quy kiểm tra không chồng lấn.
 
 ### BUG-05 🟠 Server lấy ngày theo múi giờ máy chủ
 - **Hiện tượng**: `LocalDate.now()` dùng múi giờ của container (UTC trên Render); người dùng ở Việt Nam (UTC+7) đăng ký từ 0h đến 7h sáng sẽ nhận dữ liệu mẫu lệch một ngày.

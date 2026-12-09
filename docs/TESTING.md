@@ -37,7 +37,7 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 | `util/UserTimeTest` | Unit (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng, không theo UTC của máy chủ (BUG-05) |
 | `util/AtomicJsonFileTest` | Unit | Ghi nguyên tử, `.bak`, lỗi giữa chừng không làm hỏng file cũ (SEC-02) |
 | `repository/JsonFileStorageRegressionTest` | Unit (file tạm) | Hồi quy SEC-02: file JSON hỏng được giữ lại, khôi phục từ `.bak` |
-| `regression/QuickAddRegressionTest` | Giao diện (Playwright, kế thừa `BaseUiTest`) | Hồi quy BUG-01: đang xem tuần sau, "thứ 4" vẫn tính từ hôm nay |
+| `regression/QuickAddRegressionTest` | Giao diện (Playwright, kế thừa `BaseUiTest`) | Hồi quy Gõ nhanh: BUG-01 mốc ngày, BUG-02 gợi ý bộ lịch, BUG-03 không mô tả tự sinh, BUG-04 dropdown không đè chip |
 
 Dự kiến (giai đoạn 3):
 
