@@ -1,9 +1,8 @@
 package com.flowplan.repository;
 
 import com.flowplan.model.UserAccount;
-import com.flowplan.util.JsonMapper;
+import com.flowplan.util.AtomicJsonFile;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,17 +70,15 @@ public class JsonUserRepository implements UserRepository {
     }
 
     private synchronized void load() {
-        if (storageFile == null || !Files.exists(storageFile)) {
+        if (storageFile == null) {
             return;
         }
-        try {
-            UsersSnapshot snap = JsonMapper.get().readValue(storageFile.toFile(), UsersSnapshot.class);
-            if (snap != null && snap.users != null) {
+        AtomicJsonFile.read(storageFile, UsersSnapshot.class).ifPresent(snap -> {
+            if (snap.users != null) {
                 users.clear();
                 users.addAll(snap.users);
             }
-        } catch (IOException ignored) {
-        }
+        });
     }
 
     private void persist() {
@@ -89,13 +86,9 @@ public class JsonUserRepository implements UserRepository {
             return;
         }
         try {
-            Path parent = storageFile.getParent();
-            if (parent != null) {
-                Files.createDirectories(parent);
-            }
             UsersSnapshot snap = new UsersSnapshot();
             snap.users = new ArrayList<>(users);
-            JsonMapper.get().writeValue(storageFile.toFile(), snap);
+            AtomicJsonFile.write(storageFile, snap);
         } catch (IOException ex) {
             throw new IllegalStateException("Không thể lưu danh sách tài khoản xuống file: " + storageFile, ex);
         }
