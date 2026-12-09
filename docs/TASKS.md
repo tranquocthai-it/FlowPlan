@@ -12,12 +12,12 @@
 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| Giai đoạn 0: wrapper, Spotless, CI, CodeQL, Dependabot | Đã push; 1 workflow đỏ | Đang điều tra run 48239402686 |
+| Giai đoạn 0: wrapper, Spotless, CI, CodeQL, Dependabot | CI xanh; CodeQL Java đỏ | Chờ chủ dự án sửa `codeql.yml` (thư mục được bảo vệ) |
 
 ## Việc tiếp theo (theo thứ tự)
 
 1. Giai đoạn 0: Prettier + ESLint cho JS/CSS (đo số lỗi hiện có trước khi bật chặn trong CI).
-2. Giai đoạn 0: sửa CI đỏ (run 48239402686).
+2. Giai đoạn 0: xác nhận CodeQL xanh sau khi sửa.
 3. Giai đoạn 0: chuyển các mục ROADMAP thành GitHub Issue; bật bảo vệ nhánh `main`.
 4. Giai đoạn 1: BUG-01 + TEST-01 (test parser trước, rồi sửa mốc ngày).
 5. Cập nhật ROADMAP theo kết quả đánh giá 2026-12-09 (hạ SEC-04, thêm lỗi cookie `/me`, thu hồi token,
@@ -26,7 +26,7 @@
 
 ## Đang chờ chủ dự án
 
-- Gửi log lỗi CI run 48239402686 (agent chưa đọc được log: chưa liên kết GitHub).
+- Thêm bước tải Maven trước `codeql-action/init` trong `.github/workflows/codeql.yml` (xem ghi chú), rồi push.
 
 ## Ghi chú cho phiên sau
 
@@ -35,10 +35,14 @@
 - Công cụ remote không được ghi `.github/workflows/`, `.github/dependabot.yml`, `.mvn/`: chuẩn bị file cho chủ dự án tự đặt vào.
 - Chưa push lên GitHub. Nhánh `main` local đi trước `origin/main`.
 
+- CodeQL Java đỏ vì `mvnw` (bản only-script dùng wget) không tải được Maven khi chạy dưới bộ theo dõi build của CodeQL (LD_PRELOAD). Cách sửa: chạy `./mvnw -B -q --version` trước bước `init`.
+- GitHub đã liên kết; agent đọc được Actions nhưng không push / chạy lại job được (GitHub App chưa cài cho repo).
+
 ## Nhật ký (mới nhất ở trên)
 
 | Ngày | Việc đã làm | Commit |
 |---|---|---|
+| 2026-12-09 | Điều tra run 48239402686: CI xanh; CodeQL Java lỗi tải Maven dưới tracer CodeQL; đưa cách sửa cho chủ dự án | — |
 | 2026-12-09 | Thêm `LICENSE` (MIT, đứng tên tranquocthai-it) theo đồng ý của chủ dự án; chủ dự án đã push, CI có 1 workflow đỏ | `docs: add MIT license` |
 | 2026-12-09 | Commit Maven Wrapper, CI, CodeQL, Dependabot (chủ dự án tự đặt file vào thư mục được bảo vệ) | `ci: add Maven Wrapper, CI workflow, CodeQL and Dependabot` |
 | 2026-12-09 | Giai đoạn 0 (phần 1): `.gitattributes`, `.editorconfig`; Spotless + định dạng lại Java; sửa `mvn exec:java`; chuẩn bị CI, CodeQL, Dependabot, Maven Wrapper | `132efdc`, `8643eb5`, `a204c21` |
