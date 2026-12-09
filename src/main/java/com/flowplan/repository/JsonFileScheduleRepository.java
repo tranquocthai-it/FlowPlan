@@ -3,9 +3,8 @@ package com.flowplan.repository;
 import com.flowplan.model.CalendarItem;
 import com.flowplan.model.UserCalendar;
 import com.flowplan.service.CalendarEngineService;
-import com.flowplan.util.JsonMapper;
+import com.flowplan.util.AtomicJsonFile;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -165,20 +164,18 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
     }
 
     private synchronized void loadOrSeed() {
-        if (storageFile != null && Files.exists(storageFile)) {
-            try {
-                StoreSnapshot snap = JsonMapper.get().readValue(storageFile.toFile(), StoreSnapshot.class);
-                if (snap != null && snap.calendars != null && !snap.calendars.isEmpty()) {
-                    calendars.clear();
-                    calendars.addAll(snap.calendars);
-                    items.clear();
-                    if (snap.items != null) {
-                        items.addAll(snap.items);
-                    }
-                    return;
+        if (storageFile != null) {
+            // File hỏng được AtomicJsonFile giữ lại (.corrupt-*) và thử bản .bak trước khi nạp dữ liệu mẫu.
+            StoreSnapshot snap =
+                    AtomicJsonFile.read(storageFile, StoreSnapshot.class).orElse(null);
+            if (snap != null && snap.calendars != null && !snap.calendars.isEmpty()) {
+                calendars.clear();
+                calendars.addAll(snap.calendars);
+                items.clear();
+                if (snap.items != null) {
+                    items.addAll(snap.items);
                 }
-            } catch (IOException ignored) {
-                // Nếu file hỏng, tự khôi phục bộ dữ liệu chuẩn
+                return;
             }
         }
         if (seedMinimalForNewUser) {
@@ -193,14 +190,10 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
             return;
         }
         try {
-            Path parent = storageFile.getParent();
-            if (parent != null) {
-                Files.createDirectories(parent);
-            }
             StoreSnapshot snap = new StoreSnapshot();
             snap.calendars = new ArrayList<>(calendars);
             snap.items = new ArrayList<>(items);
-            JsonMapper.get().writeValue(storageFile.toFile(), snap);
+            AtomicJsonFile.write(storageFile, snap);
         } catch (IOException ex) {
             throw new IllegalStateException("Không thể ghi dữ liệu FlowPlan xuống file: " + storageFile, ex);
         }

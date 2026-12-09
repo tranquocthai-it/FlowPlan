@@ -32,6 +32,8 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 | File | Loại | Nội dung |
 |---|---|---|
 | `service/SmartSchedulerServiceTest` | Unit (không trình duyệt) | Bộ phân tích Gõ nhanh: ngày, giờ, lặp, địa điểm, task, Unicode NFD; hồi quy BUG-01 (TEST-01) |
+| `util/AtomicJsonFileTest` | Unit | Ghi nguyên tử, `.bak`, lỗi giữa chừng không làm hỏng file cũ (SEC-02) |
+| `repository/JsonFileStorageRegressionTest` | Unit (file tạm) | Hồi quy SEC-02: file JSON hỏng được giữ lại, khôi phục từ `.bak` |
 | `regression/QuickAddRegressionTest` | Giao diện (Playwright, kế thừa `BaseUiTest`) | Hồi quy BUG-01: đang xem tuần sau, "thứ 4" vẫn tính từ hôm nay |
 
 Dự kiến (giai đoạn 3):
