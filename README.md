@@ -86,10 +86,23 @@ docker run -p 8080:8080 -v flowplan-data:/app/data flowplan
 | `/api/schedule/free-slots` | Tìm khung giờ trống |
 | `/api/schedule/resolve-conflict` | Tìm khung giờ không trùng lịch |
 
+## Tài liệu dự án
+
+| File | Nội dung |
+|---|---|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Kiến trúc, các tầng, luồng dữ liệu |
+| [`docs/TESTING.md`](docs/TESTING.md) | Chiến lược và cách chạy kiểm thử |
+| [`docs/adr/`](docs/adr/) | Các quyết định kiến trúc |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Quy tắc làm việc, quy trình kiểm soát thay đổi |
+| [`ROADMAP.md`](ROADMAP.md) | Lỗi, nâng cấp, tính năng theo mức ưu tiên |
+| [`docs/TASKS.md`](docs/TASKS.md) | Việc đang làm và tiến độ |
+| [`CHANGELOG.md`](CHANGELOG.md) | Lịch sử thay đổi |
+
 ## Kiểm thử
 
 ```bash
-mvn test
+mvn test                    # mở Chrome để trình diễn
+mvn test -Dheadless=true    # chạy ẩn, nhanh
 ```
 
 Bộ test gồm unit test và E2E (Playwright) cho lưới lịch, quản lý sự kiện và Focus Room. Lần chạy đầu Playwright sẽ tự tải trình duyệt.

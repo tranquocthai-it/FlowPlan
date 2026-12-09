@@ -1,0 +1,45 @@
+# Nhiệm vụ và tiến độ
+
+> File sống, cập nhật sau **mỗi** yêu cầu hoàn thành (AI agent tự cập nhật, không cần nhắc).
+> Phiên làm việc mới đọc file này đầu tiên để biết đang ở đâu và làm tiếp gì.
+> Danh sách tổng nằm ở `ROADMAP.md`; file này chỉ theo dõi việc đang chạy.
+
+**Cập nhật lần cuối:** 2026-12-09
+**Giai đoạn hiện tại:** Giai đoạn 0 — Nền móng repo
+**Kế hoạch tổng:** 8 giai đoạn, khoảng 15 tuần (tài liệu "FlowPlan — Quy trình hoàn thiện dự án")
+
+## Đang làm
+
+| Việc | Trạng thái | Ghi chú |
+|---|---|---|
+| Dựng bộ tài liệu dự án (CLAUDE.md, CONTRIBUTING.md, docs/…) | Xong | Xem nhật ký |
+
+## Việc tiếp theo (theo thứ tự)
+
+1. Giai đoạn 0: Maven Wrapper, `.gitattributes`, `.editorconfig`, tách unit test / E2E (surefire / failsafe).
+2. Giai đoạn 0: CI GitHub Actions chạy `mvn -B verify -Dheadless=true`, badge trên README.
+3. Giai đoạn 0: Spotless + Checkstyle (Java), Prettier + ESLint (JS), Dependabot, CodeQL.
+4. Giai đoạn 0: chuyển các mục ROADMAP thành GitHub Issue; bật bảo vệ nhánh `main`.
+5. Giai đoạn 1: BUG-01 + TEST-01 (test parser trước, rồi sửa mốc ngày).
+6. Cập nhật ROADMAP theo kết quả đánh giá 2026-12-09 (hạ SEC-04, thêm lỗi cookie `/me`, thu hồi token,
+   lộ thông tin lỗi 500, ảnh base64 trong user, múi giờ server).
+
+## Đang chờ chủ dự án
+
+- Chọn giấy phép (đề xuất MIT) để thêm file `LICENSE`.
+- Quyết định có push các commit local lên GitHub hay chưa.
+
+## Ghi chú cho phiên sau
+
+- Làm việc trên máy chủ dự án qua thư mục `D:\DuAn\FlowPlan`; commit cần quyền xóa file khóa trong `.git`.
+- Bộ test chạy ẩn: `mvn test -Dheadless=true` — 15/15 đạt, khoảng 18 giây (2026-12-09).
+- Chưa push lên GitHub. Nhánh `main` local đi trước `origin/main`.
+
+## Nhật ký (mới nhất ở trên)
+
+| Ngày | Việc đã làm | Commit |
+|---|---|---|
+| 2026-12-09 | Dựng bộ tài liệu: CLAUDE.md, CONTRIBUTING.md, CHANGELOG.md, docs/TASKS.md, docs/ARCHITECTURE.md, docs/TESTING.md, ADR 0001, mẫu PR / Issue | `docs: add project documentation set…` |
+| 2026-12-09 | Rút gọn bộ test: tách `BaseUiTest`, thêm `-Dheadless` / `-DslowMo` | `6a58bf3` |
+| 2026-12-09 | Commit phần code Gõ nhanh, giao diện modal và ROADMAP | `03ded52` |
+| 2026-12-09 | Đánh giá dự án và ROADMAP; lập kế hoạch 8 giai đoạn | — |

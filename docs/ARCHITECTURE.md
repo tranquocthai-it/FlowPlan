@@ -1,0 +1,75 @@
+# Kiến trúc FlowPlan Studio
+
+> Cập nhật khi thay đổi tầng, thành phần, luồng dữ liệu hoặc công nghệ. Quyết định lớn ghi thêm ADR trong `docs/adr/`.
+
+## 1. Tổng quan
+
+Ứng dụng web một trang (SPA) phục vụ bởi một tiến trình Java duy nhất: Tomcat nhúng vừa phát
+file tĩnh (giao diện) vừa phục vụ REST API `/api/*`. Không dùng framework (Spring); xem ADR 0001.
+
+```
+Trình duyệt (HTML/CSS/JS ES modules, GSAP)
+        │  fetch JSON, cookie FLOWPLAN_SESSION
+        ▼
+Embedded Tomcat 10.1 (FlowPlanServer)
+ ├─ DefaultServlet          → src/main/webapp (giao diện)
+ ├─ ApiEncodingAndCorsFilter → /api/*  (UTF-8, header)
+ └─ Servlet REST            → /api/auth, /api/events, /api/calendars, /api/schedule, /api/health
+        │
+        ▼
+Service (nghiệp vụ)  →  Repository (lưu trữ)  →  File JSON trong data/  hoặc  PostgreSQL / MySQL
+```
+
+## 2. Các tầng backend (`src/main/java/com/flowplan`)
+
+| Gói | Trách nhiệm | Quy tắc |
+|---|---|---|
+| `FlowPlanServer` | Khởi động Tomcat, đăng ký servlet và filter | Không chứa nghiệp vụ |
+| `config/AppContext` | Tạo và nối các service / repository (DI thủ công), chọn kiểu lưu trữ theo biến môi trường | Điểm duy nhất đọc cấu hình |
+| `filter/` | Xử lý chung cho `/api/*` | |
+| `servlet/` | Nhận HTTP, đọc / ghi JSON, gọi service, đổi exception thành mã HTTP (`BaseJsonServlet`) | Không truy cập repository trực tiếp |
+| `service/` | Nghiệp vụ: lịch (`ScheduleService`), kiểm tra dữ liệu (`ScheduleValidator`), lặp lại và khung giờ (`CalendarEngineService`), Gõ nhanh tiếng Việt + Time DNA (`SmartSchedulerService`), xác thực (`AuthService`) | Không phụ thuộc servlet |
+| `repository/` | Lưu trữ: `JsonFileScheduleRepository`, `JsonUserRepository`, `JdbcDataStore` | Chỉ tầng này biết dữ liệu lưu ở đâu |
+| `model/` | Đối tượng dữ liệu | Không chứa logic I/O |
+| `util/` | Tiện ích (Jackson `JsonMapper`) | |
+
+Luồng phụ thuộc chỉ đi một chiều: `servlet → service → repository → model`.
+
+## 3. Dữ liệu và người dùng
+
+- Mỗi người dùng có kho lịch riêng: file `data/schedules/<userId>.json` hoặc các dòng có `user_id` trong DB.
+- Chọn lưu trữ: có `DATABASE_URL` / `JDBC_DATABASE_URL` → JDBC (HikariCP); không có → file JSON trong `FLOWPLAN_DATA_DIR` (mặc định `./data`).
+- Test khởi động server ở chế độ bộ nhớ trong (`server.start(0, null)`), không đụng `data/`.
+
+## 4. Xác thực
+
+- Mật khẩu băm PBKDF2-HMAC-SHA256 (65.536 vòng, salt 16 byte).
+- Token phiên `base64(userId).exp.HMAC` trong cookie `FLOWPLAN_SESSION` (`HttpOnly`, `SameSite=Lax`, `Secure` khi HTTPS).
+- Khóa ký lấy từ `AUTH_SECRET`; không có thì sinh vào `data/.auth-secret`.
+- `AUTH_REQUIRED=false` cho phép dùng không cần đăng nhập (dữ liệu chung của user `default`).
+
+## 5. Frontend (`src/main/webapp/assets/js`)
+
+| File | Trách nhiệm |
+|---|---|
+| `app.js` | Trạng thái toàn cục, khởi động, điều phối render |
+| `api.js` | Gọi REST API |
+| `auth.js` | Màn hình đăng nhập / đăng ký |
+| `time-grid.js` | Lưới tuần / ngày, kéo thả |
+| `views.js` | Chế độ Tháng, Năm, Lịch biểu |
+| `modals.js` | Modal sự kiện, Gõ nhanh, Insights |
+| `calendar-engine.js` | Hàm thuần: ngày, lặp lại, `.ics`, `esc()` chống XSS |
+| `focus-room.js` | Phòng Tập Trung |
+| `motion.js`, `icons.js`, `preferences.js` | Hiệu ứng, biểu tượng, cài đặt |
+
+Mọi chuỗi người dùng nhập phải qua `esc()` trước khi đưa vào `innerHTML`.
+
+## 6. Triển khai
+
+- `Dockerfile` hai bước (Maven build → JRE 21 alpine), cổng `PORT` (mặc định 8080).
+- `render.yaml`: Render, health check `/api/health`, `AUTH_SECRET` tự sinh, `DATABASE_URL` đặt tay.
+
+## 7. Nợ kỹ thuật đã biết
+
+Xem `ROADMAP.md` (mục SEC, TECH). Chính: ghi file JSON chưa nguyên tử, file frontend lớn,
+cache-busting `?v=` sửa tay, chưa có migration DB, chưa có CI.

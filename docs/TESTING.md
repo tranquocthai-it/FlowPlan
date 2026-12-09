@@ -1,0 +1,44 @@
+# Chiến lược kiểm thử
+
+## 1. Bộ test môn Kiểm thử nâng cao (giữ nguyên cấu trúc)
+
+| File | Chức năng | Test giao diện (Playwright) | Unit test |
+|---|---|---|---|
+| `GridTest` | Lưới lịch | TC-GRID-01, 02, 04, 10 | TC-GRID-09 |
+| `ScheduleTest` | Quản lý lịch | TC-SCHEDULE-01, 03, 08, 09 | TC-SCHEDULE-02 |
+| `StudioTest` | Studio / Focus Room | TC-STUDIO-01, 02, 05, 08 | TC-STUDIO-06 |
+
+Quy tắc:
+
+- Mỗi file đúng **4 test giao diện + 1 unit test**. Unit test có tên kết thúc bằng `Unit` (không mở trình duyệt).
+- Mã TC nằm trong `description` của `@Test`; không đổi mã khi sửa test.
+- Phần dùng chung (server, trình duyệt, dữ liệu mẫu, hàm tiện ích) nằm trong `BaseUiTest`.
+- Thời gian cố định `2026-12-01T08:30` qua `window.__FLOWPLAN_TEST_NOW__`; dữ liệu mẫu nạp lại trước mỗi test.
+
+## 2. Cách chạy
+
+```bash
+mvn test                               # mở Chrome thật, chậm 2 giây mỗi thao tác (trình diễn)
+mvn test -Dheadless=true               # chạy ẩn, nhanh (CI) — khoảng 18 giây cho 15 test
+mvn test -Dheadless=true -DslowMo=300  # tùy chỉnh độ trễ
+mvn test -Dtest=GridTest               # một file
+```
+
+## 3. Test bổ sung cho dự án (dự kiến, xem kế hoạch giai đoạn 3)
+
+| Tầng | Công cụ | Đặt ở |
+|---|---|---|
+| Unit Java | TestNG + AssertJ | `src/test/java/com/flowplan/unit/` |
+| Unit JS | Vitest | `src/test/js/` |
+| Tích hợp API | `HttpClient` / REST Assured, server in-memory | `src/test/java/com/flowplan/api/` |
+| Tích hợp DB | Testcontainers + PostgreSQL | `src/test/java/com/flowplan/repository/` |
+| Khả năng truy cập | axe-core qua Playwright | `src/test/java/com/flowplan/a11y/` |
+
+Không thêm test vào 3 file môn học; test mới đặt ở các package trên.
+
+## 4. Quy tắc viết test
+
+- Cấu trúc Arrange / Act / Assert; mỗi test độc lập, không phụ thuộc thứ tự chạy.
+- Sửa lỗi phải kèm test tái hiện lỗi (đỏ trước, xanh sau).
+- Không sửa assertion của test cũ để "cho qua"; nếu hành vi đổi có chủ đích, ghi lý do trong PR.
+- Không bỏ qua (`skip`, `enabled = false`) test đang lỗi để CI xanh.
