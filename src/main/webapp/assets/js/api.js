@@ -149,10 +149,14 @@ export const api = {
         });
     },
 
-    parseNaturalSchedule(text, baseDate) {
+    /**
+     * @param baseDate ngày hôm nay, mốc cho "thứ X", "ngày mai"... (BUG-01)
+     * @param defaultDate ngày dùng khi câu không nói ngày nào (ngày đang xem)
+     */
+    parseNaturalSchedule(text, baseDate, defaultDate) {
         return request('api/schedule/parse', {
             method: 'POST',
-            body: JSON.stringify({ text, baseDate }),
+            body: JSON.stringify({ text, baseDate, defaultDate }),
         });
     },
 
