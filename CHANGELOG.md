@@ -16,6 +16,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Sửa lỗi
+- Ghi file JSON nguyên tử (file tạm + đổi tên), giữ bản `.bak`; file hỏng được giữ lại và tự khôi phục từ `.bak` thay vì bị coi là rỗng rồi ghi đè (SEC-02, #20).
 - Gõ nhanh: "thứ X", "ngày mai"… tính từ hôm nay thay vì ngày đang xem trên lịch (BUG-01, #18).
 
 ### Thay đổi

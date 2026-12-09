@@ -20,7 +20,7 @@
 |---|---|---|---|---|---|
 | BUG-01 | 🔴 P0 | S | "Thứ X" trong Gõ nhanh tính sai mốc ngày | ✅ | #18 |
 | SEC-01 | 🔴 P0 | M | Mất dữ liệu khi deploy Render free không có DB | ⬜ | #19 |
-| SEC-02 | 🔴 P0 | S | Ghi file JSON không nguyên tử, dễ hỏng file | ⬜ | #20 |
+| SEC-02 | 🔴 P0 | S | Ghi file JSON không nguyên tử, dễ hỏng file | ✅ | #20 |
 | BUG-02 | 🟠 P1 | S | Gõ nhanh luôn chọn "Lịch cá nhân" | ⬜ | #21 |
 | BUG-03 | 🟠 P1 | S | Mô tả tự sinh làm rối thẻ sự kiện | ⬜ | #22 |
 | BUG-04 | 🟠 P1 | S | Dropdown chọn lịch che chip lặp lại | ⬜ | #23 |
@@ -38,6 +38,7 @@
 | UI-04 | 🟡 P2 | M | Ô "Thêm ảnh góc riêng" chiếm chỗ, ít giá trị | ⬜ | #34 |
 | SEC-04 | 🟡 P2 | S | CORS mở cho mọi nguồn (`*`) | ⬜ | #35 |
 | SEC-05 | 🟡 P2 | M | Chưa có quên mật khẩu | ⬜ | #36 |
+| SEC-09 | 🟡 P2 | S | Khóa ký token suy ra từ `DATABASE_URL` khi thiếu `AUTH_SECRET` | ⬜ | #62 |
 | TECH-04 | 🟡 P2 | M | Ảnh góc riêng lưu base64 (tới 1,5 MB) trong bản ghi người dùng | ⬜ | #37 |
 | TECH-02 | 🟡 P2 | M | Media Focus Room tải trực tiếp từ mixkit | ⬜ | #38 |
 | TECH-03 | 🟡 P2 | L | File quá lớn, style inline trong JS | ⬜ | #39 |
@@ -136,7 +137,7 @@
 ### SEC-02 🔴 Ghi file JSON không nguyên tử
 - **Vị trí**: [JsonFileScheduleRepository.java:201](../src/main/java/com/flowplan/repository/JsonFileScheduleRepository.java:201), [JsonUserRepository.java:98](../src/main/java/com/flowplan/repository/JsonUserRepository.java:98)
 - **Cách sửa**: ghi ra `*.tmp` rồi `Files.move(tmp, target, ATOMIC_MOVE, REPLACE_EXISTING)`; giữ thêm 1 bản `.bak`.
-- **Ghi chú**:
+- **Ghi chú**: ✅ xong 2026-12-09 — `util/AtomicJsonFile`: ghi file tạm + `force` + đổi tên nguyên tử, giữ `.bak`; file hỏng đổi tên `.corrupt-<thời điểm>` rồi nạp từ `.bak` (trước đây file người dùng hỏng bị coi là rỗng và bị ghi đè ở lần lưu sau). Test: `AtomicJsonFileTest`, `JsonFileStorageRegressionTest`.
 
 ### SEC-03 🟠 Chưa giới hạn số lần đăng nhập sai
 - **Vị trí**: [AuthServlet.java:80](../src/main/java/com/flowplan/servlet/AuthServlet.java:80)
@@ -168,6 +169,12 @@
 - **Vị trí**: [BaseJsonServlet.java:60](../src/main/java/com/flowplan/servlet/BaseJsonServlet.java:60) trả `"Lỗi hệ thống: " + ex.getMessage()`.
 - **Cách sửa**: client chỉ nhận thông báo chung + `requestId`; chi tiết ghi log phía server (làm cùng ARCH-04).
 - **Ghi chú**: nguồn: đánh giá 2026-12-09.
+
+### SEC-09 🟡 Khóa ký token suy ra từ `DATABASE_URL`
+- **Hiện tượng**: thiếu `AUTH_SECRET` nhưng có `DATABASE_URL` thì khóa HMAC là `"flowplan-hmac-" + DATABASE_URL`; lộ chuỗi kết nối DB là giả mạo được cookie.
+- **Vị trí**: [AuthService.java](../src/main/java/com/flowplan/service/AuthService.java) `resolveOrCreateSecret`
+- **Cách sửa**: production bắt buộc `AUTH_SECRET` (≥ 32 byte), thiếu thì dừng khởi động (cùng ARCH-01). `render.yaml` đã tự sinh `AUTH_SECRET`.
+- **Ghi chú**: phát hiện khi làm SEC-02 (2026-12-09).
 
 ---
 
