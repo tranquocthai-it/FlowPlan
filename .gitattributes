@@ -1,0 +1,12 @@
+# Chuẩn hóa cuối dòng: lưu LF trong repo, Windows vẫn làm việc bình thường
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+mvnw text eol=lf
+
+# File nhị phân
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.jar binary
