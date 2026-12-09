@@ -234,18 +234,16 @@ public class CalendarEngineService {
             while (curStr.compareTo(hardEnd) <= 0 && safety < 500) {
                 safety++;
                 LocalDate curDt = parseDate(curStr);
-                boolean matches =
-                        switch (item.getRecurrence()) {
-                            case "daily" -> true;
-                            case "weekly" -> curDt.getDayOfWeek() == baseDow;
-                            case "weekdays" ->
-                                curDt.getDayOfWeek().getValue() >= 1
-                                        && curDt.getDayOfWeek().getValue() <= 5;
-                            case "monthly" -> curDt.getDayOfMonth() == baseDayOfMonth;
-                            case "yearly" ->
-                                curDt.getMonthValue() == baseMonth && curDt.getDayOfMonth() == baseDayOfMonth;
-                            default -> false;
-                        };
+                boolean matches = switch (item.getRecurrence()) {
+                    case "daily" -> true;
+                    case "weekly" -> curDt.getDayOfWeek() == baseDow;
+                    case "weekdays" ->
+                        curDt.getDayOfWeek().getValue() >= 1
+                                && curDt.getDayOfWeek().getValue() <= 5;
+                    case "monthly" -> curDt.getDayOfMonth() == baseDayOfMonth;
+                    case "yearly" -> curDt.getMonthValue() == baseMonth && curDt.getDayOfMonth() == baseDayOfMonth;
+                    default -> false;
+                };
 
                 if (matches && !item.getExcludedDates().contains(curStr)) {
                     String occEnd = addDays(curStr, spanDays);
