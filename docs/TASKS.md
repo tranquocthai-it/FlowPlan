@@ -12,7 +12,7 @@
 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| Giai đoạn 0: wrapper, Spotless, CI, CodeQL, Dependabot | Xong — CI và CodeQL xanh từ commit `9218899` | Run 48239402686 đỏ là lỗi tải Maven thoáng qua, các run sau đều xanh |
+| Giai đoạn 0: wrapper, Spotless, CI, CodeQL, Dependabot | `main` xanh; Dependabot mở 9 PR (8 xanh, #4 đỏ) | #4 (codeql-action v4) đỏ vì `mvnw` không tải được Maven dưới tracer CodeQL |
 
 ## Việc tiếp theo (theo thứ tự)
 
@@ -26,7 +26,8 @@
 
 ## Đang chờ chủ dự án
 
-- (Tùy chọn) thêm bước `./mvnw -B -q --version` trước `codeql-action/init` để CodeQL Java ổn định hơn.
+- Thêm bước `./mvnw -B -q --version` trước `codeql-action/init` trong `codeql.yml` và nhóm Dependabot (`groups`) trong `dependabot.yml`; push; comment `@dependabot rebase` trên PR #4.
+- Review và merge 8 PR Dependabot đang xanh (#1–#3, #5–#9).
 
 ## Ghi chú cho phiên sau
 
@@ -42,7 +43,7 @@
 
 | Ngày | Việc đã làm | Commit |
 |---|---|---|
-| 2026-12-09 | Kiểm tra lại: các run sau (tới `9218899`) CI và CodeQL đều xanh; run cũ giữ nguyên trạng thái đỏ | — |
+| 2026-12-09 | Đính chính: run đỏ thuộc PR Dependabot #4 (codeql-action v4), không phải `main`; các run xanh trước đó là của các PR Dependabot khác. `main` (`a81d29a`) xanh | — |
 | 2026-12-09 | Điều tra run 48239402686: CI xanh; CodeQL Java lỗi tải Maven dưới tracer CodeQL; đưa cách sửa cho chủ dự án | — |
 | 2026-12-09 | Thêm `LICENSE` (MIT, đứng tên tranquocthai-it) theo đồng ý của chủ dự án; chủ dự án đã push, CI có 1 workflow đỏ | `docs: add MIT license` |
 | 2026-12-09 | Commit Maven Wrapper, CI, CodeQL, Dependabot (chủ dự án tự đặt file vào thư mục được bảo vệ) | `ci: add Maven Wrapper, CI workflow, CodeQL and Dependabot` |
