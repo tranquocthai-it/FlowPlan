@@ -46,6 +46,7 @@ Luồng phụ thuộc chỉ đi một chiều: `servlet → service → reposito
 - Mật khẩu băm PBKDF2-HMAC-SHA256 (65.536 vòng, salt 16 byte).
 - Token phiên `base64(userId).exp.HMAC` trong cookie `FLOWPLAN_SESSION` (`HttpOnly`, `SameSite=Lax`, `Secure` khi HTTPS).
 - Khóa ký lấy từ `AUTH_SECRET`; không có thì sinh vào `data/.auth-secret`.
+- "Hôm nay" phía server lấy qua `util/UserTime` theo `APP_TIMEZONE` (mặc định `Asia/Ho_Chi_Minh`), không dùng `LocalDate.now()`; client gửi ngày của nó thì ưu tiên ngày đó.
 - `AUTH_REQUIRED=false` cho phép dùng không cần đăng nhập (dữ liệu chung của user `default`).
 
 ## 5. Frontend (`src/main/webapp/assets/js`)

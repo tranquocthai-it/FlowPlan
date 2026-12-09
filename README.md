@@ -74,6 +74,7 @@ docker run -p 8080:8080 -v flowplan-data:/app/data flowplan
 | `AUTH_REQUIRED` | `true` | Bắt buộc đăng nhập (`false` để tắt) |
 | `AUTH_SECRET` | tự sinh vào `data/.auth-secret` | Khoá ký token đăng nhập |
 | `DATABASE_URL` / `JDBC_DATABASE_URL` | — | Nếu có, dùng PostgreSQL / MySQL thay cho file JSON |
+| `APP_TIMEZONE` | `Asia/Ho_Chi_Minh` | Múi giờ dùng khi server tự xác định "hôm nay" |
 | `DB_USER`, `DB_PASSWORD` | — | Thông tin đăng nhập database (nếu không có trong URL) |
 
 ## REST API
