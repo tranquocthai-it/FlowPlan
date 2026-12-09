@@ -3,10 +3,10 @@ package com.flowplan.servlet;
 import com.flowplan.config.AppContext;
 import com.flowplan.model.UserAccount;
 import com.flowplan.service.AuthService;
+import com.flowplan.util.UserTime;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -62,7 +62,7 @@ public class AuthServlet extends BaseJsonServlet {
                 boolean rememberMe = boolOrTrue(payload.get("rememberMe"));
                 String baseDate = str(payload.get("baseDate"));
                 if (baseDate.isEmpty()) {
-                    baseDate = LocalDate.now().toString();
+                    baseDate = UserTime.today().toString();
                 }
 
                 UserAccount created = auth.register(fullName, email, password);
