@@ -16,6 +16,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Sửa lỗi
+- Khi `APP_ENV=production`, server từ chối khởi động nếu thiếu database hoặc `AUTH_SECRET` (≥ 32 ký tự), tránh mất dữ liệu trên hosting miễn phí và khóa ký yếu (SEC-01 #19, SEC-09 #62).
 - Server xác định "hôm nay" theo múi giờ Việt Nam (cấu hình qua `APP_TIMEZONE`) thay vì UTC của máy chủ; API không còn dùng mốc cứng 01/12/2026 khi client không gửi ngày (BUG-05, #31).
 - Đăng nhập: `/api/auth/me` gia hạn phiên theo đúng lựa chọn "Ghi nhớ", tối đa 30 ngày kể từ lúc đăng nhập; trước đây mọi phiên bị đổi thành 90 ngày và kéo dài mãi (SEC-06, #28).
 - Ghi file JSON nguyên tử (file tạm + đổi tên), giữ bản `.bak`; file hỏng được giữ lại và tự khôi phục từ `.bak` thay vì bị coi là rỗng rồi ghi đè (SEC-02, #20).

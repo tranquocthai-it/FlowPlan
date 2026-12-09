@@ -19,7 +19,7 @@
 | Mã | Ưu tiên | Công sức | Tiêu đề | Trạng thái | Issue |
 |---|---|---|---|---|---|
 | BUG-01 | 🔴 P0 | S | "Thứ X" trong Gõ nhanh tính sai mốc ngày | ✅ | #18 |
-| SEC-01 | 🔴 P0 | M | Mất dữ liệu khi deploy Render free không có DB | ⬜ | #19 |
+| SEC-01 | 🔴 P0 | M | Mất dữ liệu khi deploy Render free không có DB | ✅ | #19 |
 | SEC-02 | 🔴 P0 | S | Ghi file JSON không nguyên tử, dễ hỏng file | ✅ | #20 |
 | BUG-02 | 🟠 P1 | S | Gõ nhanh luôn chọn "Lịch cá nhân" | ⬜ | #21 |
 | BUG-03 | 🟠 P1 | S | Mô tả tự sinh làm rối thẻ sự kiện | ⬜ | #22 |
@@ -38,7 +38,7 @@
 | UI-04 | 🟡 P2 | M | Ô "Thêm ảnh góc riêng" chiếm chỗ, ít giá trị | ⬜ | #34 |
 | SEC-04 | 🟡 P2 | S | CORS mở cho mọi nguồn (`*`) | ⬜ | #35 |
 | SEC-05 | 🟡 P2 | M | Chưa có quên mật khẩu | ⬜ | #36 |
-| SEC-09 | 🟡 P2 | S | Khóa ký token suy ra từ `DATABASE_URL` khi thiếu `AUTH_SECRET` | ⬜ | #62 |
+| SEC-09 | 🟡 P2 | S | Khóa ký token suy ra từ `DATABASE_URL` khi thiếu `AUTH_SECRET` | ✅ | #62 |
 | TECH-04 | 🟡 P2 | M | Ảnh góc riêng lưu base64 (tới 1,5 MB) trong bản ghi người dùng | ⬜ | #37 |
 | TECH-02 | 🟡 P2 | M | Media Focus Room tải trực tiếp từ mixkit | ⬜ | #38 |
 | TECH-03 | 🟡 P2 | L | File quá lớn, style inline trong JS | ⬜ | #39 |
@@ -132,7 +132,7 @@
 - **Hiện tượng**: ổ đĩa Render free bị xóa mỗi lần deploy/restart → mất `users.json`, lịch, `.auth-secret`.
 - **Vị trí**: [render.yaml](../render.yaml), [AppContext.java](../src/main/java/com/flowplan/config/AppContext.java)
 - **Cách sửa**: bắt buộc `DATABASE_URL` khi chạy production (Neon / Supabase PostgreSQL free); log cảnh báo rõ nếu đang dùng JSON trên môi trường deploy; `AUTH_SECRET` luôn lấy từ biến môi trường.
-- **Ghi chú**:
+- **Ghi chú**: ✅ xong 2026-12-09 (dự án chưa deploy lần nào) — `config/StartupChecks`: `APP_ENV=production` thiếu `DATABASE_URL` thì không khởi động; `render.yaml` đặt `APP_ENV=production`. Test: `StartupChecksTest`.
 
 ### SEC-02 🔴 Ghi file JSON không nguyên tử
 - **Vị trí**: [JsonFileScheduleRepository.java:201](../src/main/java/com/flowplan/repository/JsonFileScheduleRepository.java:201), [JsonUserRepository.java:98](../src/main/java/com/flowplan/repository/JsonUserRepository.java:98)
@@ -174,7 +174,7 @@
 - **Hiện tượng**: thiếu `AUTH_SECRET` nhưng có `DATABASE_URL` thì khóa HMAC là `"flowplan-hmac-" + DATABASE_URL`; lộ chuỗi kết nối DB là giả mạo được cookie.
 - **Vị trí**: [AuthService.java](../src/main/java/com/flowplan/service/AuthService.java) `resolveOrCreateSecret`
 - **Cách sửa**: production bắt buộc `AUTH_SECRET` (≥ 32 byte), thiếu thì dừng khởi động (cùng ARCH-01). `render.yaml` đã tự sinh `AUTH_SECRET`.
-- **Ghi chú**: phát hiện khi làm SEC-02 (2026-12-09).
+- **Ghi chú**: phát hiện khi làm SEC-02; ✅ xong 2026-12-09 cùng SEC-01 — production thiếu `AUTH_SECRET` (≥ 32 ký tự) thì không khởi động.
 
 ---
 
