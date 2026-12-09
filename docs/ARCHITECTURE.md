@@ -71,5 +71,5 @@ Mọi chuỗi người dùng nhập phải qua `esc()` trước khi đưa vào `
 
 ## 7. Nợ kỹ thuật đã biết
 
-Xem `ROADMAP.md` (mục SEC, TECH). Chính: ghi file JSON chưa nguyên tử, file frontend lớn,
+Xem `docs/ROADMAP.md` (mục SEC, TECH). Chính: ghi file JSON chưa nguyên tử, file frontend lớn,
 cache-busting `?v=` sửa tay, chưa có migration DB, chưa có CI.

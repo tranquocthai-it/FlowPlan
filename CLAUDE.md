@@ -8,7 +8,7 @@ File này được nạp tự động ở đầu mỗi phiên làm việc. Đọ
 |---|---|---|
 | 1 | `docs/TASKS.md` | Đang làm gì, việc tiếp theo, phiên trước dừng ở đâu |
 | 2 | `CONTRIBUTING.md` | Quy tắc làm việc và quy trình kiểm soát thay đổi |
-| 3 | `ROADMAP.md` | Danh sách tổng: lỗi, nâng cấp, tính năng, mức ưu tiên |
+| 3 | `docs/ROADMAP.md` | Danh sách tổng: lỗi, nâng cấp, tính năng, mức ưu tiên |
 | 4 | `docs/ARCHITECTURE.md` | Kiến trúc, các tầng, luồng dữ liệu |
 | 5 | `docs/TESTING.md` | Chiến lược kiểm thử, quy tắc bộ test môn học |
 | 6 | `docs/adr/` | Các quyết định kiến trúc đã chốt (không tự ý làm ngược) |

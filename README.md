@@ -94,7 +94,7 @@ docker run -p 8080:8080 -v flowplan-data:/app/data flowplan
 | [`docs/TESTING.md`](docs/TESTING.md) | Chiến lược và cách chạy kiểm thử |
 | [`docs/adr/`](docs/adr/) | Các quyết định kiến trúc |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Quy tắc làm việc, quy trình kiểm soát thay đổi |
-| [`ROADMAP.md`](ROADMAP.md) | Lỗi, nâng cấp, tính năng theo mức ưu tiên |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Lỗi, nâng cấp, tính năng theo mức ưu tiên |
 | [`docs/TASKS.md`](docs/TASKS.md) | Việc đang làm và tiến độ |
 | [`CHANGELOG.md`](CHANGELOG.md) | Lịch sử thay đổi |
 

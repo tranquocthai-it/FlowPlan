@@ -48,7 +48,7 @@ Lưu ý riêng:
 3. Giao diện: ảnh trước / sau ở 1440px, 768px, 375px, nền sáng và tối; thử bằng bàn phím.
 4. Mở PR theo mẫu, điền đủ checklist ảnh hưởng; để vài giờ rồi tự đọc lại diff.
 5. CI xanh mới merge.
-6. Cập nhật tài liệu trong cùng PR: README, `docs/ARCHITECTURE.md`, OpenAPI, ADR, `CHANGELOG.md`, `ROADMAP.md`, `docs/TASKS.md`.
+6. Cập nhật tài liệu trong cùng PR: README, `docs/ARCHITECTURE.md`, OpenAPI, ADR, `CHANGELOG.md`, `docs/ROADMAP.md`, `docs/TASKS.md`.
 7. Phát hành: staging + smoke test (health, đăng nhập, tạo sự kiện) rồi mới gắn tag lên production.
 8. Theo dõi 24–48 giờ; lỗi nghiêm trọng thì deploy lại tag trước. Migration DB phải có script đảo ngược.
 9. Đóng Issue, ghi `CHANGELOG.md`.

@@ -2,7 +2,7 @@
 
 > File sống, cập nhật sau **mỗi** yêu cầu hoàn thành (AI agent tự cập nhật, không cần nhắc).
 > Phiên làm việc mới đọc file này đầu tiên để biết đang ở đâu và làm tiếp gì.
-> Danh sách tổng nằm ở `ROADMAP.md`; file này chỉ theo dõi việc đang chạy.
+> Danh sách tổng nằm ở `docs/ROADMAP.md`; file này chỉ theo dõi việc đang chạy.
 
 **Cập nhật lần cuối:** 2026-12-09
 **Giai đoạn hiện tại:** Giai đoạn 0 — Nền móng repo
@@ -12,7 +12,7 @@
 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| Dựng bộ tài liệu dự án (CLAUDE.md, CONTRIBUTING.md, docs/…) | Xong | Xem nhật ký |
+| Sắp xếp tài liệu: ROADMAP chuyển vào `docs/` | Xong | Xem nhật ký |
 
 ## Việc tiếp theo (theo thứ tự)
 
@@ -39,6 +39,7 @@
 
 | Ngày | Việc đã làm | Commit |
 |---|---|---|
+| 2026-12-09 | Chuyển `ROADMAP.md` vào `docs/`, sửa đường dẫn liên quan; gốc repo chỉ giữ file theo chuẩn GitHub / công cụ | `docs: move ROADMAP into docs/` |
 | 2026-12-09 | Dựng bộ tài liệu: CLAUDE.md, CONTRIBUTING.md, CHANGELOG.md, docs/TASKS.md, docs/ARCHITECTURE.md, docs/TESTING.md, ADR 0001, mẫu PR / Issue | `docs: add project documentation set…` |
 | 2026-12-09 | Rút gọn bộ test: tách `BaseUiTest`, thêm `-Dheadless` / `-DslowMo` | `6a58bf3` |
 | 2026-12-09 | Commit phần code Gõ nhanh, giao diện modal và ROADMAP | `03ded52` |

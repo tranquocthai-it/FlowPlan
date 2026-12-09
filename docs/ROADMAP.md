@@ -51,27 +51,27 @@
 - **Hiện tượng**: Hôm nay Thứ 2 (7/12), gõ "Họp 1:1 thứ 4 10h" → lịch bị xếp vào **16/12** thay vì **9/12**.
 - **Nguyên nhân**: modal gửi `state.selectedDate` (ngày đang xem) làm mốc thay vì ngày hôm nay; sau mỗi lần tạo, `selectedDate` lại nhảy theo sự kiện vừa tạo nên mốc trôi dần.
 - **Vị trí**:
-  - [modals.js:821](src/main/webapp/assets/js/modals.js:821) — `api.parseNaturalSchedule(val, state.selectedDate)`
-  - [app.js:1221](src/main/webapp/assets/js/app.js:1221) — `state.selectedDate = created.startDate`
+  - [modals.js:821](../src/main/webapp/assets/js/modals.js:821) — `api.parseNaturalSchedule(val, state.selectedDate)`
+  - [app.js:1221](../src/main/webapp/assets/js/app.js:1221) — `state.selectedDate = created.startDate`
 - **Cách sửa**: gửi ngày hôm nay (theo giờ GMT+7) làm mốc cho các cụm tương đối (`thứ X`, `ngày mai`, `tuần sau`). Chỉ dùng ngày đang xem khi câu không có thông tin ngày.
 - **Hoàn thành khi**: gõ "thứ 4" vào Thứ 2 → luôn ra Thứ 4 cùng tuần, bất kể đang xem tuần nào. Có unit test (xem TEST-01).
 - **Ghi chú**:
 
 ### BUG-02 🟠 Gõ nhanh luôn chọn "Lịch cá nhân"
 - **Hiện tượng**: mọi sự kiện tạo bằng Gõ nhanh cùng một màu xanh.
-- **Vị trí**: [modals.js:715](src/main/webapp/assets/js/modals.js:715) — `selectedMagicCalId = state.calendars[0]?.id`
+- **Vị trí**: [modals.js:715](../src/main/webapp/assets/js/modals.js:715) — `selectedMagicCalId = state.calendars[0]?.id`
 - **Cách sửa**: backend trả về `suggestedCalendarId` theo từ khóa (họp/review/khách hàng → Công việc; học/ôn/đồ án → Học tập & Dự án; lễ/sinh nhật → Ngày lễ). Người dùng vẫn đổi được bằng dropdown.
 - **Ghi chú**:
 
 ### BUG-03 🟠 Mô tả tự sinh làm rối thẻ sự kiện
 - **Hiện tượng**: thẻ sự kiện hiện "Tạo nhanh từ câu lệnh: …".
-- **Vị trí**: [modals.js:849](src/main/webapp/assets/js/modals.js:849)
+- **Vị trí**: [modals.js:849](../src/main/webapp/assets/js/modals.js:849)
 - **Cách sửa**: để `description` rỗng, hoặc lưu câu gốc vào trường riêng (vd `sourceText`) không hiển thị trên thẻ.
 - **Ghi chú**:
 
 ### BUG-04 🟠 Dropdown chọn lịch che chip lặp lại
 - **Hiện tượng**: trong modal Gõ nhanh, chip "Hằng tuần vào Thứ Ba" bị dropdown đè lên.
-- **Vị trí**: [modals.js:767-785](src/main/webapp/assets/js/modals.js:767), `.chip-row` ở [style.css:2197](src/main/webapp/assets/css/style.css:2197)
+- **Vị trí**: [modals.js:767-785](../src/main/webapp/assets/js/modals.js:767), `.chip-row` ở [style.css:2197](../src/main/webapp/assets/css/style.css:2197)
 - **Cách sửa**: cho `.chip-row` xuống dòng (`flex-wrap: wrap`) và không nằm chung hàng / vùng với dropdown; hoặc chuyển dropdown xuống hàng riêng trên màn hình hẹp.
 - **Ghi chú**:
 
@@ -81,7 +81,7 @@
 
 ### UI-01 🟠 Lịch tuần trên điện thoại quá chật
 - **Hiện tượng**: 375px chia 7 cột → chữ bị cắt ("Họ… tiến…").
-- **Vị trí**: [app.js:50](src/main/webapp/assets/js/app.js:50) `isCompactViewport`, [time-grid.js](src/main/webapp/assets/js/time-grid.js)
+- **Vị trí**: [app.js:50](../src/main/webapp/assets/js/app.js:50) `isCompactViewport`, [time-grid.js](../src/main/webapp/assets/js/time-grid.js)
 - **Cách sửa**: màn hình ≤ 640px mặc định xem **Ngày** hoặc thêm chế độ **3 ngày**; vuốt trái/phải để đổi ngày.
 - **Ghi chú**:
 
@@ -94,7 +94,7 @@
 - **Ghi chú**:
 
 ### UI-04 🟡 Ô "Thêm ảnh góc riêng" chiếm chỗ
-- **Vị trí**: [app.js:307](src/main/webapp/assets/js/app.js:307)
+- **Vị trí**: [app.js:307](../src/main/webapp/assets/js/app.js:307)
 - **Cách sửa**: thay bằng widget "Hôm nay" (việc cần làm + sự kiện sắp tới), hoặc cho thu gọn.
 - **Ghi chú**:
 
@@ -104,22 +104,22 @@
 
 ### SEC-01 🔴 Mất dữ liệu khi deploy Render free không có DB
 - **Hiện tượng**: ổ đĩa Render free bị xóa mỗi lần deploy/restart → mất `users.json`, lịch, `.auth-secret`.
-- **Vị trí**: [render.yaml](render.yaml), [AppContext.java](src/main/java/com/flowplan/config/AppContext.java)
+- **Vị trí**: [render.yaml](../render.yaml), [AppContext.java](../src/main/java/com/flowplan/config/AppContext.java)
 - **Cách sửa**: bắt buộc `DATABASE_URL` khi chạy production (Neon / Supabase PostgreSQL free); log cảnh báo rõ nếu đang dùng JSON trên môi trường deploy; `AUTH_SECRET` luôn lấy từ biến môi trường.
 - **Ghi chú**:
 
 ### SEC-02 🔴 Ghi file JSON không nguyên tử
-- **Vị trí**: [JsonFileScheduleRepository.java:201](src/main/java/com/flowplan/repository/JsonFileScheduleRepository.java:201), [JsonUserRepository.java:98](src/main/java/com/flowplan/repository/JsonUserRepository.java:98)
+- **Vị trí**: [JsonFileScheduleRepository.java:201](../src/main/java/com/flowplan/repository/JsonFileScheduleRepository.java:201), [JsonUserRepository.java:98](../src/main/java/com/flowplan/repository/JsonUserRepository.java:98)
 - **Cách sửa**: ghi ra `*.tmp` rồi `Files.move(tmp, target, ATOMIC_MOVE, REPLACE_EXISTING)`; giữ thêm 1 bản `.bak`.
 - **Ghi chú**:
 
 ### SEC-03 🟠 Chưa giới hạn số lần đăng nhập sai
-- **Vị trí**: [AuthServlet.java:80](src/main/java/com/flowplan/servlet/AuthServlet.java:80)
+- **Vị trí**: [AuthServlet.java:80](../src/main/java/com/flowplan/servlet/AuthServlet.java:80)
 - **Cách sửa**: đếm lần sai theo email + IP; khóa tạm 5–15 phút sau 5 lần sai; trả HTTP 429.
 - **Ghi chú**:
 
 ### SEC-04 🟠 CORS mở cho mọi nguồn
-- **Vị trí**: [ApiEncodingAndCorsFilter.java:25](src/main/java/com/flowplan/filter/ApiEncodingAndCorsFilter.java:25)
+- **Vị trí**: [ApiEncodingAndCorsFilter.java:25](../src/main/java/com/flowplan/filter/ApiEncodingAndCorsFilter.java:25)
 - **Cách sửa**: frontend và API cùng origin → bỏ header CORS, hoặc chỉ cho phép danh sách origin từ biến môi trường `ALLOWED_ORIGINS`.
 - **Ghi chú**:
 
@@ -133,12 +133,12 @@
 
 ### TECH-01 🟠 Cache-busting `?v=` sửa tay
 - **Hiện tượng**: quên tăng `?v=` → trình duyệt chạy JS/CSS cũ (đã gặp với dropdown Gõ nhanh).
-- **Vị trí**: [index.html](src/main/webapp/index.html) và mọi dòng `import ... ?v=` trong `assets/js/*.js`
+- **Vị trí**: [index.html](../src/main/webapp/index.html) và mọi dòng `import ... ?v=` trong `assets/js/*.js`
 - **Cách sửa**: một hằng `APP_VERSION` duy nhất (vd lấy từ `pom.xml` lúc build), hoặc gửi header `Cache-Control: no-cache` cho `.js/.css` khi dev; về lâu dài dùng bundler (Vite) để tự gắn hash.
 - **Ghi chú**:
 
 ### TECH-02 🟡 Media Focus Room phụ thuộc mixkit
-- **Vị trí**: [focus-room.js](src/main/webapp/assets/js/focus-room.js) — 11 link `assets.mixkit.co`
+- **Vị trí**: [focus-room.js](../src/main/webapp/assets/js/focus-room.js) — 11 link `assets.mixkit.co`
 - **Cách sửa**: tải file về `webapp/assets/media/` (kiểm tra giấy phép), có ảnh/âm thanh dự phòng khi lỗi mạng.
 - **Ghi chú**:
 
@@ -152,7 +152,7 @@
 ## 5. Kiểm thử (TEST)
 
 ### TEST-01 🟠 Unit test cho bộ phân tích tiếng Việt
-- **Vị trí**: [SmartSchedulerService.java](src/main/java/com/flowplan/service/SmartSchedulerService.java) (~570 dòng, ít test riêng)
+- **Vị trí**: [SmartSchedulerService.java](../src/main/java/com/flowplan/service/SmartSchedulerService.java) (~570 dòng, ít test riêng)
 - **Cần test**: `thứ 2..7`, `chủ nhật`, `ngày mai`, `ngày kia`, `tuần sau`, `14h-15h30`, `14 giờ 30 phút`, `từ 9 đến 11`, `trong 45 phút`, `tại ...`, `lặp hàng tuần`, `mỗi ngày`, `T2-T6`, nhận diện task, chữ có dấu NFC/NFD.
 - **Ghi chú**:
 
@@ -178,7 +178,7 @@
 - **Ghi chú**:
 
 ### FEAT-04 🟡 Đồng bộ Google Calendar
-- OAuth Google, đồng bộ hai chiều (hiện chỉ có nhập/xuất `.ics` thủ công trong [calendar-engine.js](src/main/webapp/assets/js/calendar-engine.js)).
+- OAuth Google, đồng bộ hai chiều (hiện chỉ có nhập/xuất `.ics` thủ công trong [calendar-engine.js](../src/main/webapp/assets/js/calendar-engine.js)).
 - **Ghi chú**:
 
 ### FEAT-05 🟡 Đăng nhập bằng Google
@@ -202,7 +202,7 @@
 
 - Gõ nhanh tiếng Việt nhận đúng giờ, địa điểm, lặp lại, phân biệt Task.
 - Giao diện sáng / tối chăm chút, font Lexend, Thứ 7 / CN màu đỏ, hiệu ứng mượt.
-- Dropdown tùy biến `fp-select` ([modals.js:81](src/main/webapp/assets/js/modals.js:81)).
+- Dropdown tùy biến `fp-select` ([modals.js:81](../src/main/webapp/assets/js/modals.js:81)).
 - Mật khẩu PBKDF2, cookie `HttpOnly` + `SameSite=Lax`, chữ ký HMAC.
 - Phòng Tập Trung 3D, 12 không gian, Pomodoro, Zen mode.
 - Nhập / xuất `.ics`, thông báo nhắc lịch trên trình duyệt.
