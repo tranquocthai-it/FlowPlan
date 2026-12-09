@@ -12,12 +12,12 @@
 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| Giai đoạn 0: wrapper, Spotless, CI, CodeQL, Dependabot | Xong (local) | Chờ push để CI chạy lần đầu |
+| Giai đoạn 0: wrapper, Spotless, CI, CodeQL, Dependabot | Đã push; 1 workflow đỏ | Đang điều tra run 48239402686 |
 
 ## Việc tiếp theo (theo thứ tự)
 
 1. Giai đoạn 0: Prettier + ESLint cho JS/CSS (đo số lỗi hiện có trước khi bật chặn trong CI).
-2. Giai đoạn 0: push lên GitHub để CI chạy lần đầu (cần chủ dự án đồng ý).
+2. Giai đoạn 0: sửa CI đỏ (run 48239402686).
 3. Giai đoạn 0: chuyển các mục ROADMAP thành GitHub Issue; bật bảo vệ nhánh `main`.
 4. Giai đoạn 1: BUG-01 + TEST-01 (test parser trước, rồi sửa mốc ngày).
 5. Cập nhật ROADMAP theo kết quả đánh giá 2026-12-09 (hạ SEC-04, thêm lỗi cookie `/me`, thu hồi token,
@@ -26,8 +26,7 @@
 
 ## Đang chờ chủ dự án
 
-- Chọn giấy phép (đề xuất MIT) để thêm file `LICENSE`.
-- Quyết định có push các commit local lên GitHub hay chưa.
+- Gửi log lỗi CI run 48239402686 (agent chưa đọc được log: chưa liên kết GitHub).
 
 ## Ghi chú cho phiên sau
 
@@ -40,6 +39,7 @@
 
 | Ngày | Việc đã làm | Commit |
 |---|---|---|
+| 2026-12-09 | Thêm `LICENSE` (MIT, đứng tên tranquocthai-it) theo đồng ý của chủ dự án; chủ dự án đã push, CI có 1 workflow đỏ | `docs: add MIT license` |
 | 2026-12-09 | Commit Maven Wrapper, CI, CodeQL, Dependabot (chủ dự án tự đặt file vào thư mục được bảo vệ) | `ci: add Maven Wrapper, CI workflow, CodeQL and Dependabot` |
 | 2026-12-09 | Giai đoạn 0 (phần 1): `.gitattributes`, `.editorconfig`; Spotless + định dạng lại Java; sửa `mvn exec:java`; chuẩn bị CI, CodeQL, Dependabot, Maven Wrapper | `132efdc`, `8643eb5`, `a204c21` |
 | 2026-12-09 | Chủ dự án duyệt kiến trúc đích; ADR 0002–0007 chuyển sang Đã chấp nhận | `bdfcba8` |

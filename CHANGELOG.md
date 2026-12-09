@@ -6,6 +6,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Thêm
+- Giấy phép MIT.
 - Bộ tài liệu dự án: `CLAUDE.md`, `CONTRIBUTING.md`, `docs/TASKS.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, ADR, mẫu PR / Issue.
 - `docs/ROADMAP.md`: danh sách lỗi, nâng cấp và tính năng.
 - Test: tùy chọn `-Dheadless` và `-DslowMo`.
