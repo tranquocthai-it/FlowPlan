@@ -555,10 +555,7 @@ export function spawnCardBorderConfetti(cardEl, accentColor = '#0EA5E9') {
 
     const pieces = Array.from({ length: count }, (_, i) => {
         const d = ((i + Math.random() * 0.85) / count) * perim;
-        let px = x0;
-        let py = y0;
-        let nx = 0;
-        let ny = -1;
+        let px, py, nx, ny;
 
         if (d < w) {
             // Viền trên
