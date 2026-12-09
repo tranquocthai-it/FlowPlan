@@ -12,12 +12,12 @@
 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| Giai đoạn 0: wrapper, Spotless, CI, CodeQL, Dependabot | CI xanh; CodeQL Java đỏ | Chờ chủ dự án sửa `codeql.yml` (thư mục được bảo vệ) |
+| Giai đoạn 0: wrapper, Spotless, CI, CodeQL, Dependabot | Xong — CI và CodeQL xanh từ commit `9218899` | Run 48239402686 đỏ là lỗi tải Maven thoáng qua, các run sau đều xanh |
 
 ## Việc tiếp theo (theo thứ tự)
 
 1. Giai đoạn 0: Prettier + ESLint cho JS/CSS (đo số lỗi hiện có trước khi bật chặn trong CI).
-2. Giai đoạn 0: xác nhận CodeQL xanh sau khi sửa.
+2. Giai đoạn 0: bật bảo vệ nhánh `main` (bắt buộc CI xanh) trên GitHub.
 3. Giai đoạn 0: chuyển các mục ROADMAP thành GitHub Issue; bật bảo vệ nhánh `main`.
 4. Giai đoạn 1: BUG-01 + TEST-01 (test parser trước, rồi sửa mốc ngày).
 5. Cập nhật ROADMAP theo kết quả đánh giá 2026-12-09 (hạ SEC-04, thêm lỗi cookie `/me`, thu hồi token,
@@ -26,7 +26,7 @@
 
 ## Đang chờ chủ dự án
 
-- Thêm bước tải Maven trước `codeql-action/init` trong `.github/workflows/codeql.yml` (xem ghi chú), rồi push.
+- (Tùy chọn) thêm bước `./mvnw -B -q --version` trước `codeql-action/init` để CodeQL Java ổn định hơn.
 
 ## Ghi chú cho phiên sau
 
@@ -42,6 +42,7 @@
 
 | Ngày | Việc đã làm | Commit |
 |---|---|---|
+| 2026-12-09 | Kiểm tra lại: các run sau (tới `9218899`) CI và CodeQL đều xanh; run cũ giữ nguyên trạng thái đỏ | — |
 | 2026-12-09 | Điều tra run 48239402686: CI xanh; CodeQL Java lỗi tải Maven dưới tracer CodeQL; đưa cách sửa cho chủ dự án | — |
 | 2026-12-09 | Thêm `LICENSE` (MIT, đứng tên tranquocthai-it) theo đồng ý của chủ dự án; chủ dự án đã push, CI có 1 workflow đỏ | `docs: add MIT license` |
 | 2026-12-09 | Commit Maven Wrapper, CI, CodeQL, Dependabot (chủ dự án tự đặt file vào thư mục được bảo vệ) | `ci: add Maven Wrapper, CI workflow, CodeQL and Dependabot` |
