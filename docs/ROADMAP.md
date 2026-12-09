@@ -3,14 +3,15 @@
 > File tổng hợp mọi lỗi, việc cần sửa, nâng cấp kỹ thuật và tính năng mới.
 > Đánh dấu `[x]` khi xong, ghi commit / ngày vào cột **Ghi chú**.
 >
-> Lập ngày: 2026-12-08 · Nguồn: chạy thử thực tế trên localhost + đọc code.
+> Lập ngày: 2026-12-08 · Cập nhật: 2026-12-09 (kết quả đánh giá dự án) · Nguồn: chạy thử thực tế trên localhost + đọc code.
 
 ## Cách dùng
 
 - **Mã mục**: `BUG-xx` lỗi · `UI-xx` giao diện · `SEC-xx` bảo mật / dữ liệu · `TECH-xx` kỹ thuật · `ARCH-xx` kiến trúc · `TEST-xx` kiểm thử · `FEAT-xx` tính năng mới.
 - **Ưu tiên**: 🔴 P0 làm ngay · 🟠 P1 nên làm sớm · 🟡 P2 khi có thời gian · ⚪ P3 ý tưởng.
 - **Công sức**: S (< 1 giờ) · M (nửa ngày) · L (1–3 ngày) · XL (> 3 ngày).
-- Khi sửa xong: đánh `[x]`, điền ghi chú, chạy `mvn test`.
+- Khi sửa xong: đánh `[x]`, điền ghi chú, chạy `./mvnw verify -Dheadless=true`.
+- Số dòng trong liên kết **Vị trí** có thể lệch sau lần định dạng lại code (2026-12-09); tìm theo tên hàm.
 
 ## Bảng tổng quan
 
@@ -24,14 +25,19 @@
 | BUG-04 | 🟠 P1 | S | Dropdown chọn lịch che chip lặp lại | ⬜ |
 | UI-01 | 🟠 P1 | M | Lịch tuần trên điện thoại quá chật | ⬜ |
 | SEC-03 | 🟠 P1 | M | Chưa giới hạn số lần đăng nhập sai | ⬜ |
-| SEC-04 | 🟠 P1 | S | CORS mở cho mọi nguồn (`*`) | ⬜ |
 | TECH-01 | 🟠 P1 | M | Cache-busting `?v=` sửa tay, dễ quên | ⬜ |
 | TEST-01 | 🟠 P1 | M | Thiếu unit test cho bộ phân tích tiếng Việt | ⬜ |
-| TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ⬜ |
+| TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ✅ |
+| SEC-06 | 🟠 P1 | S | `/api/auth/me` luôn gia hạn cookie 90 ngày, bỏ qua lựa chọn "Ghi nhớ" | ⬜ |
+| SEC-07 | 🟠 P1 | M | Không thu hồi được phiên đăng nhập (đổi mật khẩu, đăng xuất mọi nơi) | ⬜ |
+| SEC-08 | 🟠 P1 | S | Lỗi 500 trả nguyên `ex.getMessage()` cho client | ⬜ |
+| BUG-05 | 🟠 P1 | S | Server lấy ngày theo múi giờ máy chủ (UTC trên Render) | ⬜ |
 | UI-02 | 🟡 P2 | S | Màu "Lịch cá nhân" trùng màu chủ đạo | ⬜ |
 | UI-03 | 🟡 P2 | M | Sự kiện lặp mỗi ngày lấp đầy chế độ Tháng | ⬜ |
 | UI-04 | 🟡 P2 | M | Ô "Thêm ảnh góc riêng" chiếm chỗ, ít giá trị | ⬜ |
+| SEC-04 | 🟡 P2 | S | CORS mở cho mọi nguồn (`*`) | ⬜ |
 | SEC-05 | 🟡 P2 | M | Chưa có quên mật khẩu | ⬜ |
+| TECH-04 | 🟡 P2 | M | Ảnh góc riêng lưu base64 (tới 1,5 MB) trong bản ghi người dùng | ⬜ |
 | TECH-02 | 🟡 P2 | M | Media Focus Room tải trực tiếp từ mixkit | ⬜ |
 | TECH-03 | 🟡 P2 | L | File quá lớn, style inline trong JS | ⬜ |
 | ARCH-01 | 🟠 P1 | M | `AppConfig` kiểu chặt + `Clock` truyền vào | ⬜ |
@@ -87,6 +93,12 @@
 - **Cách sửa**: cho `.chip-row` xuống dòng (`flex-wrap: wrap`) và không nằm chung hàng / vùng với dropdown; hoặc chuyển dropdown xuống hàng riêng trên màn hình hẹp.
 - **Ghi chú**:
 
+### BUG-05 🟠 Server lấy ngày theo múi giờ máy chủ
+- **Hiện tượng**: `LocalDate.now()` dùng múi giờ của container (UTC trên Render); người dùng ở Việt Nam (UTC+7) đăng ký từ 0h đến 7h sáng sẽ nhận dữ liệu mẫu lệch một ngày.
+- **Vị trí**: [AuthServlet.java:65](../src/main/java/com/flowplan/servlet/AuthServlet.java:65), [JsonFileScheduleRepository.java:158](../src/main/java/com/flowplan/repository/JsonFileScheduleRepository.java:158)
+- **Cách sửa**: client gửi ngày / múi giờ hiện tại, hoặc lưu `zoneId` của người dùng; server dùng `Clock` truyền vào (ARCH-01) thay cho `now()`.
+- **Ghi chú**: nguồn: đánh giá 2026-12-09.
+
 ---
 
 ## 2. Giao diện (UI)
@@ -130,7 +142,8 @@
 - **Cách sửa**: đếm lần sai theo email + IP; khóa tạm 5–15 phút sau 5 lần sai; trả HTTP 429.
 - **Ghi chú**:
 
-### SEC-04 🟠 CORS mở cho mọi nguồn
+### SEC-04 🟡 CORS mở cho mọi nguồn
+- **Đánh giá lại (2026-12-09)**: không gửi `Access-Control-Allow-Credentials` nên trang lạ không đọc được dữ liệu kèm cookie; hạ từ P1 xuống P2.
 - **Vị trí**: [ApiEncodingAndCorsFilter.java:25](../src/main/java/com/flowplan/filter/ApiEncodingAndCorsFilter.java:25)
 - **Cách sửa**: frontend và API cùng origin → bỏ header CORS, hoặc chỉ cho phép danh sách origin từ biến môi trường `ALLOWED_ORIGINS`.
 - **Ghi chú**:
@@ -138,6 +151,22 @@
 ### SEC-05 🟡 Chưa có quên mật khẩu
 - **Cách sửa**: token đặt lại mật khẩu có hạn 30 phút, gửi qua email (SMTP / Resend); đổi mật khẩu trong trang hồ sơ.
 - **Ghi chú**:
+
+### SEC-06 🟠 `/api/auth/me` luôn gia hạn cookie 90 ngày
+- **Hiện tượng**: mỗi lần tải trang, `/me` cấp lại cookie với `rememberMe = true`, nên người dùng không chọn "Ghi nhớ" vẫn được phiên 90 ngày, và phiên tự kéo dài mãi.
+- **Vị trí**: [AuthServlet.java:29](../src/main/java/com/flowplan/servlet/AuthServlet.java:29)
+- **Cách sửa**: lưu cờ `rememberMe` trong token; `/me` chỉ gia hạn theo đúng cờ đó và có hạn tối đa tuyệt đối (vd 30 ngày kể từ lúc đăng nhập).
+- **Ghi chú**: nguồn: đánh giá 2026-12-09.
+
+### SEC-07 🟠 Không thu hồi được phiên đăng nhập
+- **Hiện tượng**: token HMAC tự chứa, không có cách vô hiệu hóa khi đổi mật khẩu hoặc đăng xuất mọi thiết bị.
+- **Cách sửa**: thêm `tokenVersion` vào người dùng và token; tăng khi đổi mật khẩu / "đăng xuất mọi nơi" (trùng hướng ARCH-10).
+- **Ghi chú**: nguồn: đánh giá 2026-12-09.
+
+### SEC-08 🟠 Lỗi 500 lộ thông tin nội bộ
+- **Vị trí**: [BaseJsonServlet.java:60](../src/main/java/com/flowplan/servlet/BaseJsonServlet.java:60) trả `"Lỗi hệ thống: " + ex.getMessage()`.
+- **Cách sửa**: client chỉ nhận thông báo chung + `requestId`; chi tiết ghi log phía server (làm cùng ARCH-04).
+- **Ghi chú**: nguồn: đánh giá 2026-12-09.
 
 ---
 
@@ -153,6 +182,12 @@
 - **Vị trí**: [focus-room.js](../src/main/webapp/assets/js/focus-room.js) — 11 link `assets.mixkit.co`
 - **Cách sửa**: tải file về `webapp/assets/media/` (kiểm tra giấy phép), có ảnh/âm thanh dự phòng khi lỗi mạng.
 - **Ghi chú**:
+
+### TECH-04 🟡 Ảnh góc riêng lưu base64 trong bản ghi người dùng
+- **Hiện tượng**: `personalPhoto` (tới 1,5 MB base64) nằm trong `UserAccount`, bị đọc / ghi / trả về ở mọi thao tác liên quan đến người dùng.
+- **Vị trí**: [UserAccount.java](../src/main/java/com/flowplan/model/UserAccount.java), [AuthServlet.java:126](../src/main/java/com/flowplan/servlet/AuthServlet.java:126)
+- **Cách sửa**: tách ra bảng / file riêng và endpoint `GET /api/v1/me/photo`; nén ảnh phía client trước khi tải lên.
+- **Ghi chú**: nguồn: đánh giá 2026-12-09.
 
 ### TECH-03 🟡 File quá lớn, style inline trong JS
 - **Hiện trạng**: `style.css` ~4.700 dòng, `app.js` ~1.500 dòng, `time-grid.js` ~1.200 dòng; `modals.js` dùng nhiều `style="..."`.
@@ -178,7 +213,7 @@ Mỗi mã ARCH là một PR; làm theo thứ tự ARCH-01 → ARCH-12 (ARCH-10 l
 
 ### TEST-02 🟠 CI chạy test tự động
 - **Cách sửa**: `.github/workflows/ci.yml` chạy `mvn -B test` (cài trình duyệt Playwright) trên mỗi push / PR.
-- **Ghi chú**:
+- **Ghi chú**: ✅ xong 2026-12-09 — CI (build + test + Spotless, lint frontend), CodeQL, Dependabot.
 
 ---
 
