@@ -57,12 +57,12 @@ const state = {
     todayStr: initialClock.dateStr,
     selectedDate: initialClock.dateStr,
     miniMonthDate: initialClock.dateStr,
-    viewMode: 'week',               // day | week | month | year | schedule
-    appMode: 'calendar',            // calendar | tasks
+    viewMode: 'week', // day | week | month | year | schedule
+    appMode: 'calendar', // calendar | tasks
     isSidebarOpen: isCompactViewport() ? false : prefs.isSidebarOpen,
     isDark: prefs.isDark,
     gridDensity: prefs.gridDensity,
-    showEarlyHours: (!window.__FLOWPLAN_TEST_NOW__ && initialClock.hours < 6) ? true : prefs.showEarlyHours,
+    showEarlyHours: !window.__FLOWPLAN_TEST_NOW__ && initialClock.hours < 6 ? true : prefs.showEarlyHours,
     isCreateMenuOpen: false,
     isAddCalendarOpen: false,
     newCalColor: '#0EA5E9',
@@ -70,13 +70,13 @@ const state = {
     isSearchOpen: false,
     searchQuery: '',
     isInsightsOpen: false,
-    insightsTab: 'dna',             // dna | slots
+    insightsTab: 'dna', // dna | slots
     slotDuration: 60,
     slotPeriod: 'all',
     isMagicOpen: false,
     activePopover: null,
     modalInit: null,
-    lastLandedSlot: null,           // { dateStr, startTime, endTime } sau khi kéo dời/giãn thẻ
+    lastLandedSlot: null, // { dateStr, startTime, endTime } sau khi kéo dời/giãn thẻ
     authRequired: false,
     currentUser: null,
     isUserMenuOpen: false,
@@ -141,7 +141,7 @@ function showSnackbar(message, undoCallback = null) {
 
     const formattedMsg = esc(message).replace(
         /\b(\d{2}:\d{2}\s*[–-]\s*\d{2}:\d{2})\b/g,
-        '<span class="snackbar-time-chip tabular-nums">$1</span>'
+        '<span class="snackbar-time-chip tabular-nums">$1</span>',
     );
 
     const dismissToast = () => {
@@ -203,7 +203,8 @@ function shiftPeriod(dir) {
     motionState.pendingNavDir = dir;
     if (state.viewMode === 'day') state.selectedDate = addDays(state.selectedDate, dir);
     else if (state.viewMode === 'week') state.selectedDate = addDays(state.selectedDate, dir * 7);
-    else if (state.viewMode === 'month' || state.viewMode === 'schedule') state.selectedDate = addMonths(state.selectedDate, dir);
+    else if (state.viewMode === 'month' || state.viewMode === 'schedule')
+        state.selectedDate = addMonths(state.selectedDate, dir);
     else if (state.viewMode === 'year') state.selectedDate = addMonths(state.selectedDate, dir * 12);
     state.miniMonthDate = state.selectedDate;
     if (state.miniMonthDate.slice(0, 7) !== prevMiniMonth) {
@@ -443,12 +444,16 @@ function renderSidebar() {
         <div class="sidebar-actions">
             <button type="button" class="btn-primary-pill" data-testid="btn-gcal-create">${icon('plus', 15)}<span>Tạo mới</span>${icon('chevronDown', 13)}</button>
             <button type="button" class="btn-soft-pill" data-testid="btn-open-magic">${icon('sparkles', 14)}<span>Gõ nhanh</span></button>
-            ${state.isCreateMenuOpen ? `
+            ${
+                state.isCreateMenuOpen
+                    ? `
                 <div class="create-menu">
                     <button type="button" data-testid="btn-create-event">${icon('calendar', 15)}<span>Sự kiện lịch</span></button>
                     <button type="button" data-testid="btn-create-task">${icon('checkSquare', 15)}<span>Việc cần làm (Task)</span></button>
                 </div>
-            ` : ''}
+            `
+                    : ''
+            }
         </div>
 
         <div class="sidebar-scroll">
@@ -477,24 +482,32 @@ function renderSidebar() {
                 <div class="cal-list-shell" id="cal-list-shell">
                     <div class="cal-scroll-fade-top" aria-hidden="true"></div>
                     <div class="cal-list" id="sidebar-cal-list">
-                        ${state.isAddCalendarOpen ? `
+                        ${
+                            state.isAddCalendarOpen
+                                ? `
                             <form id="form-add-calendar" class="cal-inline-card">
                                 <input type="text" id="input-new-cal-name" data-testid="input-new-cal-name"
                                        class="field-input" style="padding:6px 10px;font-size:12px" placeholder="Tên bộ lịch mới..." autofocus />
                                 <div class="color-swatch-row" style="justify-content:space-between">
-                                    ${CAL_SWATCHES.map((hex) => `
+                                    ${CAL_SWATCHES.map(
+                                        (hex) => `
                                         <button type="button" class="color-swatch-btn ${state.newCalColor === hex ? 'active' : ''}"
                                                 data-new-cal-color="${hex}" style="background:${hex};width:18px;height:18px"></button>
-                                    `).join('')}
+                                    `,
+                                    ).join('')}
                                 </div>
                                 <div style="display:flex;justify-content:flex-end;gap:6px">
                                     <button type="button" id="btn-cancel-add-cal" class="btn-cancel" style="padding:4px 10px;font-size:11.5px">Hủy</button>
                                     <button type="submit" data-testid="btn-submit-new-cal" class="btn-save" style="padding:4px 12px;font-size:11.5px">Tạo</button>
                                 </div>
                             </form>
-                        ` : ''}
+                        `
+                                : ''
+                        }
 
-                        ${state.calendars.map((c) => `
+                        ${state.calendars
+                            .map(
+                                (c) => `
                             <div class="cal-item-group" data-cal-group="${esc(c.id)}">
                                 <div class="cal-item-wrap">
                                     <button type="button" class="cal-row" data-testid="cal-toggle-${esc(c.id)}" data-cal-id="${esc(c.id)}">
@@ -507,24 +520,36 @@ function renderSidebar() {
                                         ${icon('moreHorizontal', 14)}
                                     </button>
                                 </div>
-                                ${state.managingCalId === c.id ? `
+                                ${
+                                    state.managingCalId === c.id
+                                        ? `
                                     <div class="cal-inline-card">
                                         <div class="color-swatch-row" style="justify-content:space-between">
-                                            ${CAL_SWATCHES.map((hex) => `
+                                            ${CAL_SWATCHES.map(
+                                                (hex) => `
                                                 <button type="button" class="color-swatch-btn ${c.color.toLowerCase() === hex.toLowerCase() ? 'active' : ''}"
                                                         data-recolor-cal="${esc(c.id)}" data-recolor-hex="${hex}"
                                                         style="background:${hex};width:18px;height:18px" title="Đổi sang màu ${hex}"></button>
-                                            `).join('')}
+                                            `,
+                                            ).join('')}
                                         </div>
-                                        ${!c.isDefault ? `
+                                        ${
+                                            !c.isDefault
+                                                ? `
                                             <button type="button" class="cal-delete-btn" data-delete-cal="${esc(c.id)}">
                                                 ${icon('trash', 12)}<span>Xóa bộ lịch &ldquo;${esc(c.name)}&rdquo;</span>
                                             </button>
-                                        ` : `<div style="font-size:10.5px;color:var(--text-muted)">Bộ lịch mặc định của hệ thống</div>`}
+                                        `
+                                                : `<div style="font-size:10.5px;color:var(--text-muted)">Bộ lịch mặc định của hệ thống</div>`
+                                        }
                                     </div>
-                                ` : ''}
+                                `
+                                        : ''
+                                }
                             </div>
-                        `).join('')}
+                        `,
+                            )
+                            .join('')}
                     </div>
 
                     <div class="cal-scroll-cue-bottom" id="cal-scroll-cue-bottom">
@@ -769,9 +794,7 @@ function renderSidebar() {
                         hiddenCount++;
                     }
                 });
-                calMoreLabel.textContent = hiddenCount > 0
-                    ? `Còn ${hiddenCount} bộ lịch`
-                    : 'Cuộn xem tiếp';
+                calMoreLabel.textContent = hiddenCount > 0 ? `Còn ${hiddenCount} bộ lịch` : 'Cuộn xem tiếp';
             }
         };
 
@@ -804,7 +827,7 @@ function renderHeader() {
                     zIndex: 95,
                     transformOrigin: window.innerWidth <= 640 ? 'top center' : 'top right',
                 },
-                0.17
+                0.17,
             );
         }
     }
@@ -827,7 +850,7 @@ function renderHeader() {
                 els.header.querySelector('.search-bar-wrap'),
                 { opacity: 0.2, scaleX: 0.96 },
                 { opacity: 1, scaleX: 1 },
-                { duration: 0.2, ease: 'expo.out' }
+                { duration: 0.2, ease: 'expo.out' },
             );
         }
         const input = els.header.querySelector('[data-testid="gcal-search-input"]');
@@ -870,10 +893,14 @@ function renderHeader() {
 
         <div class="header-right">
             <div class="view-switcher">
-                ${views.map((v) => `
+                ${views
+                    .map(
+                        (v) => `
                     <button type="button" data-testid="view-opt-${v.id}" data-view="${v.id}"
                             class="${state.appMode === 'calendar' && state.viewMode === v.id ? 'active' : ''}">${v.label}</button>
-                `).join('')}
+                `,
+                    )
+                    .join('')}
             </div>
 
             <div class="header-actions">
@@ -882,14 +909,18 @@ function renderHeader() {
                 <button type="button" class="icon-btn" id="btn-header-focus" title="Phòng Tập Trung Sâu 3D">${icon('headphones', 16)}</button>
                 <button type="button" class="icon-btn" data-testid="btn-open-search" title="Tìm kiếm (/)">${icon('search', 16)}</button>
                 <button type="button" class="icon-btn" id="btn-toggle-theme" title="Chuyển chế độ Sáng/Tối">${state.isDark ? icon('sun', 16) : icon('moon', 16)}</button>
-                ${state.currentUser ? `
+                ${
+                    state.currentUser
+                        ? `
                     <div class="user-menu-anchor">
                         <button type="button" class="user-avatar-btn ${state.isUserMenuOpen ? 'is-open' : ''}" id="btn-user-menu" data-testid="btn-user-menu" aria-expanded="${state.isUserMenuOpen}" title="Tài khoản: ${esc(state.currentUser.fullName)}">
                             <span class="user-avatar-circle">${esc(getUserInitials(state.currentUser.fullName))}</span>
                             <span class="user-avatar-name">${esc(state.currentUser.fullName)}</span>
                             <span class="user-avatar-chevron">${icon('chevronDown', 13)}</span>
                         </button>
-                        ${state.isUserMenuOpen ? `
+                        ${
+                            state.isUserMenuOpen
+                                ? `
                             <div class="user-dropdown-menu" data-testid="user-dropdown-menu">
                                 <div class="user-dropdown-head">
                                     <div class="user-dropdown-avatar-wrap">
@@ -917,9 +948,13 @@ function renderHeader() {
                                     <span class="user-logout-arrow">${icon('chevronRight', 14)}</span>
                                 </button>
                             </div>
-                        ` : ''}
+                        `
+                                : ''
+                        }
                     </div>
-                ` : ''}
+                `
+                        : ''
+                }
             </div>
         </div>
     `;
@@ -991,7 +1026,9 @@ function renderHeader() {
         syncDrawerScrim();
     });
 
-    els.header.querySelector('#btn-header-focus').addEventListener('click', (e) => focusRoom.open(null, e.currentTarget));
+    els.header
+        .querySelector('#btn-header-focus')
+        .addEventListener('click', (e) => focusRoom.open(null, e.currentTarget));
 
     els.header.querySelector('[data-testid="btn-open-search"]').addEventListener('click', () => {
         state.isSearchOpen = true;
@@ -1197,12 +1234,8 @@ function renderOverlays() {
             renderOverlays();
         },
         onSaveModal: async (payload, isEdit) => {
-            const saved = isEdit
-                ? await api.updateItem(payload.id, payload)
-                : await api.createItem(payload);
-            state.items = isEdit
-                ? state.items.map((it) => (it.id === saved.id ? saved : it))
-                : [saved, ...state.items];
+            const saved = isEdit ? await api.updateItem(payload.id, payload) : await api.createItem(payload);
+            state.items = isEdit ? state.items.map((it) => (it.id === saved.id ? saved : it)) : [saved, ...state.items];
             state.modalInit = null;
             showSnackbar(isEdit ? 'Đã lưu thay đổi sự kiện' : 'Đã lưu sự kiện');
             renderAll();
@@ -1318,7 +1351,12 @@ window.addEventListener('resize', () => {
     resizeRaf = requestAnimationFrame(() => {
         syncDrawerScrim();
         mountSlidingPill('header-views', els.header.querySelector('.view-switcher'));
-        mountSlidingPill('grid-density', els.workspace.querySelector('.density-group'), 'button.active', 'pill-compact');
+        mountSlidingPill(
+            'grid-density',
+            els.workspace.querySelector('.density-group'),
+            'button.active',
+            'pill-compact',
+        );
     });
 });
 
@@ -1414,9 +1452,10 @@ function checkUpcomingReminders(clock) {
                 const key = `${occ.occurrenceKey}__${rem}`;
                 if (firedReminders.has(key)) continue;
                 firedReminders.add(key);
-                const msg = rem === 0
-                    ? `Đến giờ: "${occ.item.title}" (${occ.item.startTime} – ${occ.item.endTime})`
-                    : `Sắp diễn ra sau ${rem}p: "${occ.item.title}" (${occ.item.startTime} – ${occ.item.endTime})`;
+                const msg =
+                    rem === 0
+                        ? `Đến giờ: "${occ.item.title}" (${occ.item.startTime} – ${occ.item.endTime})`
+                        : `Sắp diễn ra sau ${rem}p: "${occ.item.title}" (${occ.item.startTime} – ${occ.item.endTime})`;
                 showSnackbar(msg);
                 if ('Notification' in window && Notification.permission === 'granted') {
                     new Notification('FlowPlan Studio — Nhắc lịch', { body: msg });
@@ -1486,9 +1525,11 @@ function showLoginScreen() {
         onAuthSuccess: async (user, isRegister) => {
             state.currentUser = user;
             await loadWorkspaceDataAndRender();
-            showSnackbar(isRegister
-                ? `Chào mừng ${user.fullName}! Đã khởi tạo lịch cá nhân của bạn`
-                : `Xin chào trở lại, ${user.fullName}!`);
+            showSnackbar(
+                isRegister
+                    ? `Chào mừng ${user.fullName}! Đã khởi tạo lịch cá nhân của bạn`
+                    : `Xin chào trở lại, ${user.fullName}!`,
+            );
         },
     });
 }

@@ -112,12 +112,18 @@ export function getRecurrenceLabel(freq, startDate) {
     const dt = parseDateStr(startDate);
     const weekday = WEEKDAY_FULL[getMondayIndex(startDate)];
     switch (freq) {
-        case 'daily': return 'Hằng ngày';
-        case 'weekly': return `Hằng tuần vào ${weekday}`;
-        case 'weekdays': return 'Mọi ngày trong tuần (Thứ 2 – Thứ 6)';
-        case 'monthly': return `Hằng tháng vào ngày ${dt.getDate()}`;
-        case 'yearly': return `Hằng năm vào ngày ${dt.getDate()} tháng ${dt.getMonth() + 1}`;
-        default: return 'Không lặp lại';
+        case 'daily':
+            return 'Hằng ngày';
+        case 'weekly':
+            return `Hằng tuần vào ${weekday}`;
+        case 'weekdays':
+            return 'Mọi ngày trong tuần (Thứ 2 – Thứ 6)';
+        case 'monthly':
+            return `Hằng tháng vào ngày ${dt.getDate()}`;
+        case 'yearly':
+            return `Hằng năm vào ngày ${dt.getDate()} tháng ${dt.getMonth() + 1}`;
+        default:
+            return 'Không lặp lại';
     }
 }
 
@@ -198,9 +204,7 @@ export function expandItemsInRange(items, calendars, rangeStart, rangeEnd) {
             continue;
         }
 
-        const hardEnd = item.recurrenceUntil && item.recurrenceUntil < rangeEnd
-            ? item.recurrenceUntil
-            : rangeEnd;
+        const hardEnd = item.recurrenceUntil && item.recurrenceUntil < rangeEnd ? item.recurrenceUntil : rangeEnd;
         if (item.startDate > hardEnd) continue;
 
         const searchFrom = addDays(rangeStart, -spanDays);
@@ -220,7 +224,8 @@ export function expandItemsInRange(items, calendars, rangeStart, rangeEnd) {
             else if (item.recurrence === 'weekly') matches = curDt.getDay() === baseDow;
             else if (item.recurrence === 'weekdays') matches = curDt.getDay() >= 1 && curDt.getDay() <= 5;
             else if (item.recurrence === 'monthly') matches = curDt.getDate() === baseDom;
-            else if (item.recurrence === 'yearly') matches = curDt.getMonth() === baseMonth && curDt.getDate() === baseDom;
+            else if (item.recurrence === 'yearly')
+                matches = curDt.getMonth() === baseMonth && curDt.getDate() === baseDom;
 
             if (matches && !excluded.includes(curStr)) {
                 const occEnd = addDays(curStr, spanDays);
@@ -285,9 +290,7 @@ export function exportItemsToIcs(items = []) {
                 yearly: 'FREQ=YEARLY',
             };
             if (rruleMap[it.recurrence]) {
-                const untilPart = it.recurrenceUntil
-                    ? `;UNTIL=${it.recurrenceUntil.replace(/-/g, '')}T235959`
-                    : '';
+                const untilPart = it.recurrenceUntil ? `;UNTIL=${it.recurrenceUntil.replace(/-/g, '')}T235959` : '';
                 lines.push(`RRULE:${rruleMap[it.recurrence]}${untilPart}`);
             }
         }
@@ -302,11 +305,15 @@ export function exportItemsToIcs(items = []) {
  * Đọc tệp .ics tiêu chuẩn thành mảng đối tượng CalendarItem để nhập vào Backend.
  */
 export function parseIcsText(icsText, defaultCalendarId = 'cal-personal') {
-    const blocks = String(icsText || '').split(/BEGIN:VEVENT/i).slice(1);
+    const blocks = String(icsText || '')
+        .split(/BEGIN:VEVENT/i)
+        .slice(1);
     const parsed = [];
 
     const parseIcsDt = (raw) => {
-        const clean = String(raw || '').trim().replace(/Z$/i, '');
+        const clean = String(raw || '')
+            .trim()
+            .replace(/Z$/i, '');
         const m = clean.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
         if (!m) return null;
         return {
@@ -324,7 +331,9 @@ export function parseIcsText(icsText, defaultCalendarId = 'cal-personal') {
             const idx = line.indexOf(':');
             if (idx === -1) continue;
             const key = line.slice(0, idx).split(';')[0].trim().toUpperCase();
-            const val = line.slice(idx + 1).trim()
+            const val = line
+                .slice(idx + 1)
+                .trim()
                 .replace(/\\n/g, '\n')
                 .replace(/\\,/g, ',')
                 .replace(/\\;/g, ';');

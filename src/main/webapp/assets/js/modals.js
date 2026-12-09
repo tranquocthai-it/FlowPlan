@@ -1,9 +1,5 @@
 import { api } from './api.js?v=20261207-1';
-import {
-    esc,
-    formatHoursText,
-    getRecurrenceLabel,
-} from './calendar-engine.js?v=20261207-1';
+import { esc, formatHoursText, getRecurrenceLabel } from './calendar-engine.js?v=20261207-1';
 import { icon } from './icons.js?v=20261207-1';
 import {
     animateGhostExit,
@@ -47,35 +43,43 @@ function ensureCustomSelectGlobals() {
         activeFpSelect.close(true);
     });
 
-    window.addEventListener('keydown', (e) => {
-        if (!activeFpSelect) return;
-        if (e.key === 'Escape') {
-            e.preventDefault();
-            e.stopPropagation();
-            const btn = activeFpSelect.triggerBtn;
-            activeFpSelect.close(true);
-            btn?.focus();
-            return;
-        }
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault();
-            activeFpSelect.moveFocus(e.key === 'ArrowDown' ? 1 : -1);
-            return;
-        }
-        if (e.key === 'Enter' || e.key === ' ') {
-            if (document.activeElement && activeFpSelect.menuEl.contains(document.activeElement)) {
+    window.addEventListener(
+        'keydown',
+        (e) => {
+            if (!activeFpSelect) return;
+            if (e.key === 'Escape') {
                 e.preventDefault();
-                document.activeElement.click();
+                e.stopPropagation();
+                const btn = activeFpSelect.triggerBtn;
+                activeFpSelect.close(true);
+                btn?.focus();
+                return;
             }
-        }
-    }, true);
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeFpSelect.moveFocus(e.key === 'ArrowDown' ? 1 : -1);
+                return;
+            }
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (document.activeElement && activeFpSelect.menuEl.contains(document.activeElement)) {
+                    e.preventDefault();
+                    document.activeElement.click();
+                }
+            }
+        },
+        true,
+    );
 
     window.addEventListener('resize', () => closeActiveCustomSelect(false));
-    document.addEventListener('scroll', (e) => {
-        if (activeFpSelect && !activeFpSelect.menuEl.contains(e.target)) {
-            closeActiveCustomSelect(false);
-        }
-    }, true);
+    document.addEventListener(
+        'scroll',
+        (e) => {
+            if (activeFpSelect && !activeFpSelect.menuEl.contains(e.target)) {
+                closeActiveCustomSelect(false);
+            }
+        },
+        true,
+    );
 }
 
 function upgradeCustomSelects(container) {
@@ -116,7 +120,9 @@ function upgradeCustomSelects(container) {
             const dotColor = opt?.dataset?.dot || '';
             const leadHtml = dotColor
                 ? `<span class="fp-select-dot" style="background:${esc(dotColor)}"></span>`
-                : (leadIcon ? `<span class="fp-select-lead-icon">${icon(leadIcon, 13)}</span>` : '');
+                : leadIcon
+                  ? `<span class="fp-select-lead-icon">${icon(leadIcon, 13)}</span>`
+                  : '';
 
             triggerBtn.innerHTML = `
                 ${leadHtml}
@@ -141,10 +147,11 @@ function upgradeCustomSelects(container) {
             menuEl.setAttribute('role', 'listbox');
 
             const optionsArr = Array.from(selectEl.options);
-            menuEl.innerHTML = optionsArr.map((opt, idx) => {
-                const isSelected = idx === selectEl.selectedIndex;
-                const dotColor = opt.dataset.dot || '';
-                return `
+            menuEl.innerHTML = optionsArr
+                .map((opt, idx) => {
+                    const isSelected = idx === selectEl.selectedIndex;
+                    const dotColor = opt.dataset.dot || '';
+                    return `
                     <button type="button"
                             role="option"
                             class="fp-select-option ${isSelected ? 'is-selected' : ''}"
@@ -155,7 +162,8 @@ function upgradeCustomSelects(container) {
                         <span class="fp-select-check">${isSelected ? icon('check', 14) : ''}</span>
                     </button>
                 `;
-            }).join('');
+                })
+                .join('');
 
             portal.appendChild(menuEl);
             wrapper.classList.add('is-open');
@@ -193,7 +201,7 @@ function upgradeCustomSelects(container) {
                         { opacity: 0, transform: `translateY(${openUpward ? 6 : -6}px) scale(0.95)` },
                         { opacity: 1, transform: 'translateY(0) scale(1)' },
                     ],
-                    { duration: 185, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                    { duration: 185, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
                 );
             }
 
@@ -213,7 +221,7 @@ function upgradeCustomSelects(container) {
                             { opacity: 1, transform: 'translateY(0) scale(1)' },
                             { opacity: 0, transform: `translateY(${openUpward ? 4 : -4}px) scale(0.96)` },
                         ],
-                        { duration: 135, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+                        { duration: 135, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' },
                     );
                     anim.onfinish = () => menuEl.remove();
                 } else {
@@ -284,15 +292,7 @@ let wasMagicModalOpen = false;
 let wasInsightsOpen = false;
 let insightsReqSeq = 0;
 
-const EVENT_COLOR_SWATCHES = [
-    '#0EA5E9',
-    '#0D9488',
-    '#7C3AED',
-    '#F97316',
-    '#E11D48',
-    '#10B981',
-    '#6366F1',
-];
+const EVENT_COLOR_SWATCHES = ['#0EA5E9', '#0D9488', '#7C3AED', '#F97316', '#E11D48', '#10B981', '#6366F1'];
 
 const REMINDER_OPTIONS = [
     { val: '', label: 'Không nhắc hẹn' },
@@ -318,8 +318,7 @@ export function renderDetailPopover(root, state, handlers) {
     const item = occ.item;
     const cal = state.calendars.find((c) => c.id === item.calendarId);
     const isSeriesOrMultiDay =
-        (item.recurrence && item.recurrence !== 'none') ||
-        (item.endDate && item.endDate > item.startDate);
+        (item.recurrence && item.recurrence !== 'none') || (item.endDate && item.endDate > item.startDate);
     const guests = Array.isArray(item.guests) ? item.guests.filter(Boolean) : [];
     const reminders = Array.isArray(item.reminders) ? item.reminders : [];
     const timeDisplay = item.allDay ? 'Cả ngày' : `${esc(item.startTime)} – ${esc(item.endTime)}`;
@@ -346,55 +345,79 @@ export function renderDetailPopover(root, state, handlers) {
                         </div>
                     </div>
 
-                    ${item.videoLink ? `
+                    ${
+                        item.videoLink
+                            ? `
                         <a href="${esc(item.videoLink)}" target="_blank" rel="noopener noreferrer" class="popover-video-link">
                             ${icon('video', 14)}
                             <span>Tham gia phòng họp trực tuyến</span>
                             ${icon('externalLink', 12)}
                         </a>
-                    ` : ''}
+                    `
+                            : ''
+                    }
 
                     ${item.location ? `<div style="font-size:12.5px;color:var(--text-secondary);display:flex;align-items:center;gap:7px">${icon('mapPin', 14)}<span>${esc(item.location)}</span></div>` : ''}
 
-                    ${item.recurrence && item.recurrence !== 'none' ? `
+                    ${
+                        item.recurrence && item.recurrence !== 'none'
+                            ? `
                         <div style="font-size:12.5px;color:var(--text-secondary);display:flex;align-items:center;gap:7px">
                             ${icon('repeat', 14)}
                             <span>${esc(getRecurrenceLabel(item.recurrence, item.startDate))}${item.recurrenceUntil ? ` (đến ${esc(item.recurrenceUntil)})` : ''}</span>
                         </div>
-                    ` : ''}
+                    `
+                            : ''
+                    }
 
-                    ${cal ? `
+                    ${
+                        cal
+                            ? `
                         <div style="font-size:12.5px;color:var(--text-secondary);display:flex;align-items:center;gap:7px">
                             ${icon('calendar', 14)}
                             <span>Bộ lịch: <strong>${esc(cal.name)}</strong> • ${item.availability === 'free' ? 'Rảnh' : 'Bận'}</span>
                         </div>
-                    ` : ''}
+                    `
+                            : ''
+                    }
 
-                    ${guests.length > 0 ? `
+                    ${
+                        guests.length > 0
+                            ? `
                         <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--text-secondary)">
                             <span style="margin-top:2px;display:inline-flex">${icon('users', 14)}</span>
                             <div style="display:flex;flex-wrap:wrap;gap:5px">
                                 ${guests.map((g) => `<span class="guest-chip">${esc(g)}</span>`).join('')}
                             </div>
                         </div>
-                    ` : ''}
+                    `
+                            : ''
+                    }
 
-                    ${reminders.length > 0 ? `
+                    ${
+                        reminders.length > 0
+                            ? `
                         <div style="font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:7px">
                             ${icon('bell', 14)}
                             <span>${reminders.map((m) => (m === 0 ? 'Nhắc đúng giờ' : `Nhắc trước ${m} phút`)).join(', ')}</span>
                         </div>
-                    ` : ''}
+                    `
+                            : ''
+                    }
 
                     ${item.description ? `<div style="font-size:12.5px;color:var(--text-secondary);background:var(--bg-subtle);padding:10px 12px;border-radius:12px;border:1px solid var(--border-soft)">${esc(item.description)}</div>` : ''}
 
-                    ${isSeriesOrMultiDay && handlers.onDeleteSingleOccurrence ? `
+                    ${
+                        isSeriesOrMultiDay && handlers.onDeleteSingleOccurrence
+                            ? `
                         <div style="padding-top:4px;border-top:1px dashed var(--border-soft);display:flex;justify-content:flex-end">
                             <button type="button" class="btn-soft-pill" id="btn-popover-skip-occ" style="height:30px;padding:0 12px;font-size:11.5px">
                                 ${icon('trash', 12)}<span>Chỉ xóa buổi ngày ${esc(occ.occurrenceStartDate)}</span>
                             </button>
                         </div>
-                    ` : ''}
+                    `
+                            : ''
+                    }
                 </div>
             </div>
         </div>
@@ -409,11 +432,19 @@ export function renderDetailPopover(root, state, handlers) {
         if (e.target.id === 'popover-backdrop') handlers.onClosePopover();
     });
     root.querySelector('#btn-popover-close').addEventListener('click', handlers.onClosePopover);
-    root.querySelector('[data-testid="btn-popover-edit"]').addEventListener('click', () => handlers.onEditFromPopover(occ));
+    root.querySelector('[data-testid="btn-popover-edit"]').addEventListener('click', () =>
+        handlers.onEditFromPopover(occ),
+    );
     root.querySelector('#btn-popover-dup').addEventListener('click', () => handlers.onDuplicateFromPopover(occ));
-    root.querySelector('[data-testid="btn-popover-delete"]').addEventListener('click', () => handlers.onDeleteItem(item.id));
-    root.querySelector('#btn-popover-skip-occ')?.addEventListener('click', () => handlers.onDeleteSingleOccurrence(occ));
-    root.querySelector('[data-testid="btn-popover-focus"]').addEventListener('click', (e) => handlers.onFocusFromPopover(occ, e.currentTarget));
+    root.querySelector('[data-testid="btn-popover-delete"]').addEventListener('click', () =>
+        handlers.onDeleteItem(item.id),
+    );
+    root.querySelector('#btn-popover-skip-occ')?.addEventListener('click', () =>
+        handlers.onDeleteSingleOccurrence(occ),
+    );
+    root.querySelector('[data-testid="btn-popover-focus"]').addEventListener('click', (e) =>
+        handlers.onFocusFromPopover(occ, e.currentTarget),
+    );
 }
 
 export function renderEventModal(root, state, handlers) {
@@ -434,23 +465,27 @@ export function renderEventModal(root, state, handlers) {
 
     const editing = init.editingItem || null;
     const isEdit = Boolean(editing);
-    const kind = editing ? editing.kind : (init.kind || 'event');
+    const kind = editing ? editing.kind : init.kind || 'event';
     const isAllDay = Boolean(editing?.allDay || init.allDay);
     const startDate = editing ? editing.startDate : init.startDate;
-    const endDate = editing ? editing.endDate : (init.endDate || init.startDate);
-    const startTime = editing ? editing.startTime : (init.startTime || '09:00');
-    const endTime = editing ? editing.endTime : (init.endTime || '10:00');
+    const endDate = editing ? editing.endDate : init.endDate || init.startDate;
+    const startTime = editing ? editing.startTime : init.startTime || '09:00';
+    const endTime = editing ? editing.endTime : init.endTime || '10:00';
     const recurrence = editing?.recurrence || 'none';
     const recurrenceUntil = editing?.recurrenceUntil || '';
     const selectedColor = editing?.colorOverride || '';
     const availability = editing?.availability || 'busy';
     const currentReminder = Array.isArray(editing?.reminders)
-        ? (editing.reminders.length > 0 ? String(editing.reminders[0]) : '')
+        ? editing.reminders.length > 0
+            ? String(editing.reminders[0])
+            : ''
         : '10';
     const guestsStr = Array.isArray(editing?.guests) ? editing.guests.join(', ') : '';
     const defaultCalId = editing
         ? editing.calendarId
-        : (kind === 'task' ? 'cal-tasks' : (state.calendars[0]?.id || 'cal-personal'));
+        : kind === 'task'
+          ? 'cal-tasks'
+          : state.calendars[0]?.id || 'cal-personal';
 
     root.innerHTML = `
         <div class="backdrop" id="event-modal-backdrop">
@@ -492,16 +527,24 @@ export function renderEventModal(root, state, handlers) {
 
                     <div class="field-row">
                         <select class="field-select" data-testid="gcal-modal-recurrence" data-fp-icon="repeat" style="flex:1">
-                            ${['none', 'daily', 'weekly', 'weekdays', 'monthly', 'yearly'].map((r) => `
+                            ${['none', 'daily', 'weekly', 'weekdays', 'monthly', 'yearly']
+                                .map(
+                                    (r) => `
                                 <option value="${r}" ${recurrence === r ? 'selected' : ''}>
                                     ${esc(getRecurrenceLabel(r, startDate))}
                                 </option>
-                            `).join('')}
+                            `,
+                                )
+                                .join('')}
                         </select>
                         <select class="field-select" data-testid="gcal-modal-calendar" style="flex:1">
-                            ${state.calendars.map((c) => `
+                            ${state.calendars
+                                .map(
+                                    (c) => `
                                 <option value="${esc(c.id)}" data-dot="${esc(c.color)}" ${defaultCalId === c.id ? 'selected' : ''}>${esc(c.name)}</option>
-                            `).join('')}
+                            `,
+                                )
+                                .join('')}
                         </select>
                     </div>
 
@@ -515,10 +558,12 @@ export function renderEventModal(root, state, handlers) {
                         <div class="color-swatch-row" role="group" aria-label="Màu riêng cho thẻ">
                             <input type="hidden" id="modal-color-override" value="${esc(selectedColor)}" />
                             <button type="button" class="color-swatch-btn auto ${!selectedColor ? 'active' : ''}" data-color-val="" title="Theo màu bộ lịch">Mặc định</button>
-                            ${EVENT_COLOR_SWATCHES.map((hex) => `
+                            ${EVENT_COLOR_SWATCHES.map(
+                                (hex) => `
                                 <button type="button" class="color-swatch-btn ${selectedColor.toLowerCase() === hex.toLowerCase() ? 'active' : ''}"
                                         data-color-val="${hex}" style="background:${hex}" title="${hex}"></button>
-                            `).join('')}
+                            `,
+                            ).join('')}
                         </div>
                         <select class="field-select" data-testid="gcal-modal-availability">
                             <option value="busy" data-dot="#E11D48" ${availability === 'busy' ? 'selected' : ''}>Trạng thái: Bận</option>
@@ -530,9 +575,11 @@ export function renderEventModal(root, state, handlers) {
                         <input type="text" class="field-input" data-testid="gcal-modal-location" style="flex:1"
                                value="${esc(editing ? editing.location : '')}" placeholder="Thêm vị trí / địa điểm" />
                         <select class="field-select" data-testid="gcal-modal-reminder" data-fp-icon="bell">
-                            ${REMINDER_OPTIONS.map((opt) => `
+                            ${REMINDER_OPTIONS.map(
+                                (opt) => `
                                 <option value="${opt.val}" ${currentReminder === opt.val ? 'selected' : ''}>${opt.label}</option>
-                            `).join('')}
+                            `,
+                            ).join('')}
                         </select>
                     </div>
 
@@ -740,11 +787,13 @@ export function renderMagicModal(root, state, handlers) {
         bodyArea.innerHTML = `
             <div style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:8px">
                 <div style="font-size:12px;color:var(--text-muted);font-weight:600">Thử chọn nhanh một câu lệnh tiếng Việt mẫu:</div>
-                ${MAGIC_EXAMPLES.map((ex, i) => `
+                ${MAGIC_EXAMPLES.map(
+                    (ex, i) => `
                     <button type="button" data-magic-ex="${i}" style="padding:10px 14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-soft);text-align:left;font-size:12.5px">
                         ${esc(ex)}
                     </button>
-                `).join('')}
+                `,
+                ).join('')}
             </div>
         `;
         bodyArea.querySelectorAll('[data-magic-ex]').forEach((btn) => {
@@ -772,9 +821,13 @@ export function renderMagicModal(root, state, handlers) {
                         <div style="font-size:16px;font-weight:700;margin-top:2px">${esc(parsed.title)}</div>
                     </div>
                     <select id="magic-cal-select" class="field-select" data-fp-min-width="192">
-                        ${state.calendars.map((c) => `
+                        ${state.calendars
+                            .map(
+                                (c) => `
                             <option value="${esc(c.id)}" data-dot="${esc(c.color)}" ${selectedMagicCalId === c.id ? 'selected' : ''}>${esc(c.name)}</option>
-                        `).join('')}
+                        `,
+                            )
+                            .join('')}
                     </select>
                 </div>
                 <div class="chip-row tabular-nums">
@@ -800,7 +853,7 @@ export function renderMagicModal(root, state, handlers) {
                 bodyArea.querySelector('.magic-preview-box'),
                 { opacity: 0.15, y: 8 },
                 { opacity: 1, y: 0 },
-                { duration: 0.22, ease: 'power3.out' }
+                { duration: 0.22, ease: 'power3.out' },
             );
         }
     };
@@ -933,13 +986,20 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
         const dna = await api.getWeeklyInsights(state.selectedDate);
         if (seq !== insightsReqSeq || !state.isInsightsOpen) return;
 
-        const barHtml = dna.byCalendar.map((c) => `
+        const barHtml = dna.byCalendar
+            .map(
+                (c) => `
             <div style="width:${Math.max(4, c.percent)}%;background:${esc(c.color)};height:100%" title="${esc(c.name)}: ${c.percent}%"></div>
-        `).join('');
+        `,
+            )
+            .join('');
 
-        const listHtml = dna.byCalendar.length === 0
-            ? `<div style="font-size:12px;color:var(--text-muted)">Chưa có sự kiện nào trong tuần này.</div>`
-            : dna.byCalendar.map((c) => `
+        const listHtml =
+            dna.byCalendar.length === 0
+                ? `<div style="font-size:12px;color:var(--text-muted)">Chưa có sự kiện nào trong tuần này.</div>`
+                : dna.byCalendar
+                      .map(
+                          (c) => `
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
                     <div style="display:flex;align-items:center;gap:8px;min-width:0">
                         <span style="width:9px;height:9px;border-radius:999px;background:${esc(c.color)};flex-shrink:0"></span>
@@ -947,23 +1007,34 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
                     </div>
                     <span class="tabular-nums" style="color:var(--text-secondary)"><strong>${formatHoursText(c.minutes)}</strong> (${c.percent}%)</span>
                 </div>
-            `).join('');
+            `,
+                      )
+                      .join('');
 
-        const conflictsHtml = dna.conflicts.length === 0
-            ? `<div style="padding:12px;border-radius:14px;background:rgba(5,150,105,0.1);color:var(--emerald-600);font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px">${icon('checkCircle', 15)}<span>Không có xung đột khung giờ nào trong tuần này!</span></div>`
-            : dna.conflicts.map((cf, idx) => `
+        const conflictsHtml =
+            dna.conflicts.length === 0
+                ? `<div style="padding:12px;border-radius:14px;background:rgba(5,150,105,0.1);color:var(--emerald-600);font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px">${icon('checkCircle', 15)}<span>Không có xung đột khung giờ nào trong tuần này!</span></div>`
+                : dna.conflicts
+                      .map(
+                          (cf, idx) => `
                 <div class="conflict-card">
                     <div style="font-weight:700;display:flex;align-items:center;gap:6px">${icon('alertTriangle', 14)}<span>Trùng ngày ${cf.dateStr.slice(8, 10)}/${cf.dateStr.slice(5, 7)} (${esc(cf.overlapStart)} – ${esc(cf.overlapEnd)})</span></div>
                     <div style="font-size:11.5px">• ${esc(cf.itemA.title)}</div>
                     <div style="font-size:11.5px">• ${esc(cf.itemB.title)}</div>
-                    ${cf.suggestedStartTime ? `
+                    ${
+                        cf.suggestedStartTime
+                            ? `
                         <button type="button" class="btn-save" style="width:100%;padding:7px 12px;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px"
                                 data-resolve-idx="${idx}">
                             ${icon('wand', 13)}<span>Tự dời sang ${esc(cf.suggestedStartTime)} – ${esc(cf.suggestedEndTime)}</span>
                         </button>
-                    ` : ''}
+                    `
+                            : ''
+                    }
                 </div>
-            `).join('');
+            `,
+                      )
+                      .join('');
 
         bodyEl.innerHTML = `
             <div class="dna-card">
@@ -972,12 +1043,16 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
                         <div style="font-size:11px;color:var(--text-muted)">Tổng giờ đã xếp trong tuần</div>
                         <div class="tabular-nums" style="font-size:22px;font-weight:700;margin-top:2px">${formatHoursText(dna.totalMinutes)}</div>
                     </div>
-                    ${dna.busiestDay ? `
+                    ${
+                        dna.busiestDay
+                            ? `
                         <div style="text-align:right">
                             <div style="font-size:10.5px;color:var(--text-muted)">Ngày bận nhất</div>
                             <div style="font-size:12px;font-weight:700;color:var(--sky-600)">${esc(dna.busiestDay.label)}</div>
                         </div>
-                    ` : ''}
+                    `
+                            : ''
+                    }
                 </div>
                 ${dna.byCalendar.length ? `<div class="dna-bar">${barHtml}</div>` : ''}
                 <div style="display:flex;flex-direction:column;gap:8px">${listHtml}</div>
@@ -1022,26 +1097,37 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
                 <div>
                     <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Thời lượng bạn cần tìm</div>
                     <div class="slot-filter-grid">
-                        ${durOptions.map((o) => `
+                        ${durOptions
+                            .map(
+                                (o) => `
                             <button type="button" data-slot-dur="${o.m}" class="${duration === o.m ? 'active' : ''}">${o.label}</button>
-                        `).join('')}
+                        `,
+                            )
+                            .join('')}
                     </div>
                 </div>
                 <div>
                     <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Khung buổi ưu tiên</div>
                     <div class="slot-filter-grid">
-                        ${periodOptions.map((p) => `
+                        ${periodOptions
+                            .map(
+                                (p) => `
                             <button type="button" data-slot-period="${p.id}" class="${period === p.id ? 'active' : ''}">${p.label}</button>
-                        `).join('')}
+                        `,
+                            )
+                            .join('')}
                     </div>
                 </div>
             </div>
 
             <div style="display:flex;flex-direction:column;gap:8px">
                 <div style="font-size:12.5px;font-weight:700">Gợi ý ${slots.length} khe rảnh đẹp nhất tuần này</div>
-                ${slots.length === 0
-                    ? `<div style="padding:24px 0;text-align:center;font-size:12px;color:var(--text-muted)">Không tìm thấy khe rảnh phù hợp.</div>`
-                    : slots.map((s, i) => `
+                ${
+                    slots.length === 0
+                        ? `<div style="padding:24px 0;text-align:center;font-size:12px;color:var(--text-muted)">Không tìm thấy khe rảnh phù hợp.</div>`
+                        : slots
+                              .map(
+                                  (s, i) => `
                         <div class="free-slot-card" data-testid="free-slot-item-${i}">
                             <div>
                                 <div style="font-size:12.5px;font-weight:700">${esc(s.weekdayLabel)}</div>
@@ -1049,7 +1135,9 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
                             </div>
                             <button type="button" class="btn-save" style="padding:6px 12px;font-size:11.5px;display:inline-flex;align-items:center;gap:4px" data-book-slot="${i}">${icon('plus', 12)}<span>Đặt lịch</span></button>
                         </div>
-                    `).join('')
+                    `,
+                              )
+                              .join('')
                 }
             </div>
         `;

@@ -473,19 +473,19 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
         orbitGroup.style.transform = `translate(${(-parallaxX * 3).toFixed(2)}px, ${(-parallaxY * 3).toFixed(2)}px) rotate(${mode === 'register' ? 22 : 0}deg)`;
         clockWidget.setAttribute(
             'transform',
-            `translate(${(clockBasePos.x + parallaxX * 10).toFixed(2)}, ${(clockBasePos.y + parallaxY * 10).toFixed(2)})`
+            `translate(${(clockBasePos.x + parallaxX * 10).toFixed(2)}, ${(clockBasePos.y + parallaxY * 10).toFixed(2)})`,
         );
         satBell.setAttribute(
             'transform',
-            `translate(${(bellBasePos.x + parallaxX * 8).toFixed(2)}, ${(bellBasePos.y - parallaxY * 7).toFixed(2)})`
+            `translate(${(bellBasePos.x + parallaxX * 8).toFixed(2)}, ${(bellBasePos.y - parallaxY * 7).toFixed(2)})`,
         );
         satCheck.setAttribute(
             'transform',
-            `translate(${(checkBasePos.x - parallaxX * 8).toFixed(2)}, ${(checkBasePos.y + parallaxY * 8).toFixed(2)})`
+            `translate(${(checkBasePos.x - parallaxX * 8).toFixed(2)}, ${(checkBasePos.y + parallaxY * 8).toFixed(2)})`,
         );
         satLock.setAttribute(
             'transform',
-            `translate(${(lockBasePos.x - parallaxX * 7).toFixed(2)}, ${(lockBasePos.y - parallaxY * 6).toFixed(2)})`
+            `translate(${(lockBasePos.x - parallaxX * 7).toFixed(2)}, ${(lockBasePos.y - parallaxY * 6).toFixed(2)})`,
         );
     };
 
@@ -520,20 +520,16 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
                 { transform: 'rotate(-6deg)' },
                 { transform: 'rotate(0deg)' },
             ],
-            { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
         );
     };
 
     const pulseElement = (el, scalePeak = 1.12) => {
         if (!el || prefersReducedMotion() || typeof el.animate !== 'function') return;
-        el.animate(
-            [
-                { transform: 'scale(1)' },
-                { transform: `scale(${scalePeak})` },
-                { transform: 'scale(1)' },
-            ],
-            { duration: 300, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
-        );
+        el.animate([{ transform: 'scale(1)' }, { transform: `scale(${scalePeak})` }, { transform: 'scale(1)' }], {
+            duration: 300,
+            easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        });
     };
 
     const tweenSatellitesToMode = (isRegister) => {
@@ -599,7 +595,7 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
                     { opacity: 0.92, transform: 'scaleY(1)', offset: 0.42 },
                     { opacity: 0, transform: 'scaleY(0.08)' },
                 ],
-                { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
             );
         }
 
@@ -628,7 +624,7 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
                             delay: 40 + idx * 32,
                             easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
                             fill: 'both',
-                        }
+                        },
                     );
                 }
             });
@@ -639,7 +635,7 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
                         { transform: 'translate(195px, 197px) rotate(-180deg) scale(0.4)' },
                         { transform: 'translate(195px, 197px) rotate(0deg) scale(1)' },
                     ],
-                    { duration: 480, delay: 140, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
+                    { duration: 480, delay: 140, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
                 );
             }
         } else {
@@ -655,7 +651,7 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
                             delay: 45 + idx * 55,
                             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                             fill: 'both',
-                        }
+                        },
                     );
                 }
             });
@@ -665,7 +661,7 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
                         { opacity: 0, transform: 'translateY(-36px)' },
                         { opacity: 1, transform: 'translateY(0px)' },
                     ],
-                    { duration: 440, delay: 90, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' }
+                    { duration: 440, delay: 90, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
                 );
             }
         }
@@ -718,7 +714,7 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
                     { opacity: 0, transform: 'translateY(-6px)' },
                     { opacity: 1, transform: 'translateY(0)' },
                 ],
-                { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
             );
         }
     };
@@ -764,7 +760,7 @@ export function renderAuthScreen(rootEl, { isDark, onToggleTheme, onAuthSuccess,
                             { opacity: 0, transform: `translateX(${dir * 14}px)` },
                             { opacity: 1, transform: 'translateX(0)' },
                         ],
-                        { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                        { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
                     );
                 }
             });

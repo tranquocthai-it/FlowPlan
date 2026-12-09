@@ -30,13 +30,21 @@ export function renderMonthView(container, state, handlers) {
         const isToday = dStr === state.todayStr;
         const dayOccs = occs.filter((o) => o.occurrenceStartDate <= dStr && dStr <= o.occurrenceEndDate);
 
-        const chips = dayOccs.slice(0, 3).map((o) => `
+        const chips = dayOccs
+            .slice(0, 3)
+            .map(
+                (o) => `
             <div class="month-chip" style="background:${esc(o.color)}" data-occ-key="${esc(o.occurrenceKey)}">
                 ${esc(o.item.startTime)} ${esc(o.item.title)}
             </div>
-        `).join('');
+        `,
+            )
+            .join('');
 
-        const more = dayOccs.length > 3 ? `<div style="font-size:10px;color:var(--text-muted)">+${dayOccs.length - 3} mục khác</div>` : '';
+        const more =
+            dayOccs.length > 3
+                ? `<div style="font-size:10px;color:var(--text-muted)">+${dayOccs.length - 3} mục khác</div>`
+                : '';
 
         cellsHtml += `
             <div class="month-cell" data-date="${dStr}" style="opacity:${isCurrentMonth ? 1 : 0.45}">
@@ -108,8 +116,9 @@ export function renderYearView(container, state, handlers) {
 export function renderScheduleAgendaView(container, state, handlers) {
     const start = state.selectedDate;
     const end = addDays(start, 30);
-    const occs = expandItemsInRange(state.items, state.calendars, start, end)
-        .sort((a, b) => (a.occurrenceStartDate + a.item.startTime).localeCompare(b.occurrenceStartDate + b.item.startTime));
+    const occs = expandItemsInRange(state.items, state.calendars, start, end).sort((a, b) =>
+        (a.occurrenceStartDate + a.item.startTime).localeCompare(b.occurrenceStartDate + b.item.startTime),
+    );
 
     const grouped = new Map();
     for (const occ of occs) {
@@ -126,7 +135,9 @@ export function renderScheduleAgendaView(container, state, handlers) {
             bodyHtml += `
                 <div class="agenda-group">
                     <div class="agenda-date-heading tabular-nums">${dateStr}</div>
-                    ${list.map((o) => `
+                    ${list
+                        .map(
+                            (o) => `
                         <button type="button" class="agenda-row" data-occ-key="${esc(o.occurrenceKey)}">
                             <span style="width:10px;height:10px;border-radius:999px;background:${esc(o.color)};flex-shrink:0"></span>
                             <span class="tabular-nums" style="width:110px;font-size:12px;color:var(--text-secondary)">${esc(o.item.startTime)} – ${esc(o.item.endTime)}</span>
@@ -135,7 +146,9 @@ export function renderScheduleAgendaView(container, state, handlers) {
                                 ${o.item.location ? `<div style="font-size:11.5px;color:var(--text-muted)">${esc(o.item.location)}</div>` : ''}
                             </div>
                         </button>
-                    `).join('')}
+                    `,
+                        )
+                        .join('')}
                 </div>
             `;
         }
@@ -226,11 +239,12 @@ export function renderTasksBoardView(container, state, handlers) {
 export function renderSearchResultsView(container, state, handlers) {
     const q = state.searchQuery.trim().toLowerCase();
     const matched = state.items
-        .filter((it) =>
-            it.title.toLowerCase().includes(q) ||
-            (it.description || '').toLowerCase().includes(q) ||
-            (it.location || '').toLowerCase().includes(q) ||
-            (it.guests || []).some((g) => g.toLowerCase().includes(q))
+        .filter(
+            (it) =>
+                it.title.toLowerCase().includes(q) ||
+                (it.description || '').toLowerCase().includes(q) ||
+                (it.location || '').toLowerCase().includes(q) ||
+                (it.guests || []).some((g) => g.toLowerCase().includes(q)),
         )
         .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
@@ -240,11 +254,13 @@ export function renderSearchResultsView(container, state, handlers) {
                 <div style="font-size:13.5px;font-weight:600;color:var(--text-secondary);margin-bottom:14px">
                     Tìm thấy ${matched.length} kết quả cho &ldquo;${esc(state.searchQuery)}&rdquo;
                 </div>
-                ${matched.length === 0
-                    ? `<div style="padding:56px 0;text-align:center;color:var(--text-muted);font-size:13.5px">Không có sự kiện nào phù hợp với từ khóa của bạn.</div>`
-                    : matched.map((it) => {
-                        const color = resolveItemColor(it, state.calendars);
-                        return `
+                ${
+                    matched.length === 0
+                        ? `<div style="padding:56px 0;text-align:center;color:var(--text-muted);font-size:13.5px">Không có sự kiện nào phù hợp với từ khóa của bạn.</div>`
+                        : matched
+                              .map((it) => {
+                                  const color = resolveItemColor(it, state.calendars);
+                                  return `
                             <button type="button" class="search-row" data-item-id="${esc(it.id)}">
                                 <span style="width:11px;height:11px;border-radius:999px;background:${esc(color)};flex-shrink:0"></span>
                                 <span class="tabular-nums" style="width:96px;font-size:12px;font-weight:600;color:var(--text-muted)">${esc(it.startDate)}</span>
@@ -255,7 +271,8 @@ export function renderSearchResultsView(container, state, handlers) {
                                 </div>
                             </button>
                         `;
-                    }).join('')
+                              })
+                              .join('')
                 }
             </div>
         </div>

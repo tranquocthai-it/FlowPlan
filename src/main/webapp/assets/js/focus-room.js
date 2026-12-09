@@ -20,18 +20,114 @@ import { loadPreferences, savePreferences } from './preferences.js?v=20261207-1'
 const MOODIST_CDN = 'https://cdn.jsdelivr.net/gh/remvze/moodist@main/public/sounds';
 
 const FOCUS_SCENES = [
-    { id: 'off', label: 'Tĩnh lặng', subtitle: 'Studio xanh trời', iconName: 'volumeX', bg: 'radial-gradient(circle at 22% 18%, #0c4a6e 0%, #0b2239 46%, #07111f 100%)', video: null, audio: [] },
-    { id: 'rain', label: 'Mưa trên kính', subtitle: 'Mưa đêm dịu nhẹ', iconName: 'cloudRain', bg: 'linear-gradient(160deg, #0b2239 0%, #0f2f4d 45%, #071322 100%)', video: 'https://assets.mixkit.co/videos/2846/2846-720.mp4', audio: [`${MOODIST_CDN}/rain/rain-on-window.mp3`] },
-    { id: 'thunder', label: 'Mưa giông & Sấm', subtitle: 'Bão đêm tập trung', iconName: 'cloudLightning', bg: 'linear-gradient(165deg, #0c1d36 0%, #142b4f 48%, #060d19 100%)', video: 'https://assets.mixkit.co/videos/47948/47948-720.mp4', audio: [`${MOODIST_CDN}/rain/heavy-rain.mp3`] },
-    { id: 'fireplace', label: 'Lò sưởi gỗ', subtitle: 'Củi nổ ấm áp', iconName: 'flame', bg: 'radial-gradient(circle at 50% 88%, #7c2d12 0%, #2c1510 45%, #0d1320 100%)', video: 'https://assets.mixkit.co/videos/25027/25027-720.mp4', audio: [`${MOODIST_CDN}/nature/campfire.mp3`] },
-    { id: 'ocean', label: 'Sóng biển', subtitle: 'Bờ biển hoàng hôn', iconName: 'waves', bg: 'linear-gradient(180deg, #072947 0%, #0b3c60 52%, #061829 100%)', video: 'https://assets.mixkit.co/videos/7271/7271-720.mp4', audio: [`${MOODIST_CDN}/nature/waves.mp3`] },
-    { id: 'forest', label: 'Rừng thông', subtitle: 'Gió lá & chim hót', iconName: 'trees', bg: 'linear-gradient(160deg, #082c26 0%, #0f3a34 48%, #061816 100%)', video: 'https://assets.mixkit.co/videos/24289/24289-720.mp4', audio: [`${MOODIST_CDN}/nature/wind-in-trees.mp3`] },
-    { id: 'river', label: 'Suối chảy', subtitle: 'Dòng nước trong trẻo', iconName: 'droplets', bg: 'linear-gradient(165deg, #083344 0%, #0e4a5e 48%, #051822 100%)', video: 'https://assets.mixkit.co/videos/2043/2043-720.mp4', audio: [`${MOODIST_CDN}/nature/river.mp3`] },
-    { id: 'cafe', label: 'Quán cà phê', subtitle: 'Tiếng trò chuyện êm', iconName: 'coffee', bg: 'radial-gradient(circle at 30% 25%, #3b2416 0%, #1d1512 52%, #0c0d14 100%)', video: 'https://assets.mixkit.co/videos/43579/43579-720.mp4', audio: [`${MOODIST_CDN}/places/cafe.mp3`] },
-    { id: 'library', label: 'Thư viện yên tĩnh', subtitle: 'Lật sách & gõ phím', iconName: 'bookOpen', bg: 'radial-gradient(circle at 40% 25%, #162a45 0%, #0e1c30 50%, #070f1b 100%)', video: 'https://assets.mixkit.co/videos/8826/8826-720.mp4', audio: [`${MOODIST_CDN}/places/library.mp3`] },
-    { id: 'train', label: 'Chuyến tàu đêm', subtitle: 'Nhịp đường ray êm', iconName: 'train', bg: 'linear-gradient(160deg, #0b1e36 0%, #122c4a 48%, #07101d 100%)', video: 'https://assets.mixkit.co/videos/27365/27365-720.mp4', audio: [`${MOODIST_CDN}/transport/inside-a-train.mp3`] },
-    { id: 'night', label: 'Đêm sao & Dế', subtitle: 'Làng quê yên bình', iconName: 'moonStar', bg: 'radial-gradient(circle at 60% 20%, #0d2a4a 0%, #091a32 50%, #040b16 100%)', video: 'https://assets.mixkit.co/videos/4124/4124-720.mp4', audio: [`${MOODIST_CDN}/places/night-village.mp3`] },
-    { id: 'space', label: 'Vũ trụ Alpha', subtitle: 'Sóng não 10Hz', iconName: 'sparkles', bg: 'radial-gradient(circle at 60% 25%, #172554 0%, #0c1938 48%, #050a17 100%)', video: 'https://assets.mixkit.co/videos/4427/4427-720.mp4', audio: [`${MOODIST_CDN}/binaural/binaural-alpha.wav`] },
+    {
+        id: 'off',
+        label: 'Tĩnh lặng',
+        subtitle: 'Studio xanh trời',
+        iconName: 'volumeX',
+        bg: 'radial-gradient(circle at 22% 18%, #0c4a6e 0%, #0b2239 46%, #07111f 100%)',
+        video: null,
+        audio: [],
+    },
+    {
+        id: 'rain',
+        label: 'Mưa trên kính',
+        subtitle: 'Mưa đêm dịu nhẹ',
+        iconName: 'cloudRain',
+        bg: 'linear-gradient(160deg, #0b2239 0%, #0f2f4d 45%, #071322 100%)',
+        video: 'https://assets.mixkit.co/videos/2846/2846-720.mp4',
+        audio: [`${MOODIST_CDN}/rain/rain-on-window.mp3`],
+    },
+    {
+        id: 'thunder',
+        label: 'Mưa giông & Sấm',
+        subtitle: 'Bão đêm tập trung',
+        iconName: 'cloudLightning',
+        bg: 'linear-gradient(165deg, #0c1d36 0%, #142b4f 48%, #060d19 100%)',
+        video: 'https://assets.mixkit.co/videos/47948/47948-720.mp4',
+        audio: [`${MOODIST_CDN}/rain/heavy-rain.mp3`],
+    },
+    {
+        id: 'fireplace',
+        label: 'Lò sưởi gỗ',
+        subtitle: 'Củi nổ ấm áp',
+        iconName: 'flame',
+        bg: 'radial-gradient(circle at 50% 88%, #7c2d12 0%, #2c1510 45%, #0d1320 100%)',
+        video: 'https://assets.mixkit.co/videos/25027/25027-720.mp4',
+        audio: [`${MOODIST_CDN}/nature/campfire.mp3`],
+    },
+    {
+        id: 'ocean',
+        label: 'Sóng biển',
+        subtitle: 'Bờ biển hoàng hôn',
+        iconName: 'waves',
+        bg: 'linear-gradient(180deg, #072947 0%, #0b3c60 52%, #061829 100%)',
+        video: 'https://assets.mixkit.co/videos/7271/7271-720.mp4',
+        audio: [`${MOODIST_CDN}/nature/waves.mp3`],
+    },
+    {
+        id: 'forest',
+        label: 'Rừng thông',
+        subtitle: 'Gió lá & chim hót',
+        iconName: 'trees',
+        bg: 'linear-gradient(160deg, #082c26 0%, #0f3a34 48%, #061816 100%)',
+        video: 'https://assets.mixkit.co/videos/24289/24289-720.mp4',
+        audio: [`${MOODIST_CDN}/nature/wind-in-trees.mp3`],
+    },
+    {
+        id: 'river',
+        label: 'Suối chảy',
+        subtitle: 'Dòng nước trong trẻo',
+        iconName: 'droplets',
+        bg: 'linear-gradient(165deg, #083344 0%, #0e4a5e 48%, #051822 100%)',
+        video: 'https://assets.mixkit.co/videos/2043/2043-720.mp4',
+        audio: [`${MOODIST_CDN}/nature/river.mp3`],
+    },
+    {
+        id: 'cafe',
+        label: 'Quán cà phê',
+        subtitle: 'Tiếng trò chuyện êm',
+        iconName: 'coffee',
+        bg: 'radial-gradient(circle at 30% 25%, #3b2416 0%, #1d1512 52%, #0c0d14 100%)',
+        video: 'https://assets.mixkit.co/videos/43579/43579-720.mp4',
+        audio: [`${MOODIST_CDN}/places/cafe.mp3`],
+    },
+    {
+        id: 'library',
+        label: 'Thư viện yên tĩnh',
+        subtitle: 'Lật sách & gõ phím',
+        iconName: 'bookOpen',
+        bg: 'radial-gradient(circle at 40% 25%, #162a45 0%, #0e1c30 50%, #070f1b 100%)',
+        video: 'https://assets.mixkit.co/videos/8826/8826-720.mp4',
+        audio: [`${MOODIST_CDN}/places/library.mp3`],
+    },
+    {
+        id: 'train',
+        label: 'Chuyến tàu đêm',
+        subtitle: 'Nhịp đường ray êm',
+        iconName: 'train',
+        bg: 'linear-gradient(160deg, #0b1e36 0%, #122c4a 48%, #07101d 100%)',
+        video: 'https://assets.mixkit.co/videos/27365/27365-720.mp4',
+        audio: [`${MOODIST_CDN}/transport/inside-a-train.mp3`],
+    },
+    {
+        id: 'night',
+        label: 'Đêm sao & Dế',
+        subtitle: 'Làng quê yên bình',
+        iconName: 'moonStar',
+        bg: 'radial-gradient(circle at 60% 20%, #0d2a4a 0%, #091a32 50%, #040b16 100%)',
+        video: 'https://assets.mixkit.co/videos/4124/4124-720.mp4',
+        audio: [`${MOODIST_CDN}/places/night-village.mp3`],
+    },
+    {
+        id: 'space',
+        label: 'Vũ trụ Alpha',
+        subtitle: 'Sóng não 10Hz',
+        iconName: 'sparkles',
+        bg: 'radial-gradient(circle at 60% 25%, #172554 0%, #0c1938 48%, #050a17 100%)',
+        video: 'https://assets.mixkit.co/videos/4427/4427-720.mp4',
+        audio: [`${MOODIST_CDN}/binaural/binaural-alpha.wav`],
+    },
 ];
 
 export class FocusRoomController {
@@ -191,20 +287,28 @@ export class FocusRoomController {
         this.root.innerHTML = `
             <div class="focus-room" data-testid="deep-focus-room" data-scene="${esc(scene.id)}" style="background:${scene.bg}">
                 <div class="focus-bg-layer">
-                    ${this.showVideoBg && scene.video ? `
+                    ${
+                        this.showVideoBg && scene.video
+                            ? `
                         <video class="focus-bg-video" data-testid="focus-bg-video" src="${esc(scene.video)}" autoplay loop muted playsinline></video>
-                    ` : ''}
+                    `
+                            : ''
+                    }
                     <div class="focus-bg-veil"></div>
                 </div>
 
                 <div class="focus-header">
                     <span class="focus-pill active">${icon(scene.iconName, 14)}<span>${esc(scene.label)}</span></span>
                     <div style="display:flex;gap:8px">
-                        ${scene.video ? `
+                        ${
+                            scene.video
+                                ? `
                             <button type="button" class="focus-pill ${this.showVideoBg ? 'active' : ''}" data-testid="btn-toggle-video-bg">
                                 ${this.showVideoBg ? `${icon('video', 14)}<span>Video nền</span>` : `${icon('videoOff', 14)}<span>Tắt video</span>`}
                             </button>
-                        ` : ''}
+                        `
+                                : ''
+                        }
                         <button type="button" class="focus-pill" data-testid="btn-toggle-zen">
                             ${this.zenMode ? `${icon('minimize', 14)}<span>Điều khiển</span>` : `${icon('maximize', 14)}<span>Zen</span>`}
                         </button>
@@ -227,9 +331,13 @@ export class FocusRoomController {
                             <div id="focus-timer-text" class="timer-display tabular-nums">${this.formatMMSS(this.secondsLeft)}</div>
 
                             <div class="preset-row">
-                                ${presets.map((p) => `
+                                ${presets
+                                    .map(
+                                        (p) => `
                                     <button type="button" class="preset-btn ${this.totalSeconds === p.mins * 60 ? 'active' : ''}" data-preset-mins="${p.mins}">${esc(p.label)}</button>
-                                `).join('')}
+                                `,
+                                    )
+                                    .join('')}
                             </div>
 
                             <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
@@ -240,11 +348,15 @@ export class FocusRoomController {
                             </div>
                         </div>
 
-                        ${this.zenMode ? '' : `
+                        ${
+                            this.zenMode
+                                ? ''
+                                : `
                             <div class="sound-panel">
                                 <div style="font-size:13px;font-weight:700;color:#E0F2FE;display:flex;align-items:center;gap:8px">${icon('headphones', 16)}<span>12 Không gian Âm thanh &amp; Video HD</span></div>
                                 <div class="sound-grid">
-                                    ${FOCUS_SCENES.map((sc) => `
+                                    ${FOCUS_SCENES.map(
+                                        (sc) => `
                                         <button type="button" class="sound-btn ${sc.id === this.soundscape ? 'active' : ''}"
                                                 data-testid="soundscape-${sc.id}" data-scene-id="${sc.id}">
                                             <span class="sound-icon-box">${icon(sc.iconName, 15)}</span>
@@ -253,17 +365,23 @@ export class FocusRoomController {
                                                 <div class="sound-btn-sub">${esc(sc.subtitle)}</div>
                                             </div>
                                         </button>
-                                    `).join('')}
+                                    `,
+                                    ).join('')}
                                 </div>
-                                ${this.soundscape !== 'off' ? `
+                                ${
+                                    this.soundscape !== 'off'
+                                        ? `
                                     <div style="display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid rgba(186,230,253,0.16)">
                                         <span style="font-size:12px;opacity:0.85">Âm lượng</span>
                                         <input type="range" min="0.05" max="1" step="0.05" value="${this.volume}" id="focus-volume-slider" style="flex:1;accent-color:#38BDF8" />
                                         <span id="focus-volume-pct" class="tabular-nums" style="font-size:12px;font-weight:700;width:38px;text-align:right">${Math.round(this.volume * 100)}%</span>
                                     </div>
-                                ` : ''}
+                                `
+                                        : ''
+                                }
                             </div>
-                        `}
+                        `
+                        }
                     </div>
                 </div>
             </div>
@@ -280,7 +398,7 @@ export class FocusRoomController {
                 this.root.querySelector('.focus-bg-layer'),
                 { opacity: 0.35 },
                 { opacity: 1 },
-                { duration: 0.34, ease: 'power2.out', clearProps: 'opacity' }
+                { duration: 0.34, ease: 'power2.out', clearProps: 'opacity' },
             );
             const activeIcon = this.root.querySelector('.sound-btn.active .sound-icon-box');
             if (activeIcon) {
@@ -288,7 +406,7 @@ export class FocusRoomController {
                     activeIcon,
                     { scale: 0.72, rotate: -12 },
                     { scale: 1, rotate: 0 },
-                    { duration: 0.28, ease: 'back.out(2.2)' }
+                    { duration: 0.28, ease: 'back.out(2.2)' },
                 );
             }
         } else if (mode === 'preset-switch') {
@@ -296,7 +414,7 @@ export class FocusRoomController {
                 this.root.querySelector('#focus-timer-text'),
                 { opacity: 0.35, y: 6 },
                 { opacity: 1, y: 0 },
-                { duration: 0.22, ease: 'power3.out' }
+                { duration: 0.22, ease: 'power3.out' },
             );
         }
 
@@ -315,7 +433,9 @@ export class FocusRoomController {
             savePreferences({ focusVideoEnabled: this.showVideoBg });
             this.render({ mode: 'scene-switch' });
         });
-        this.root.querySelector('[data-testid="btn-focus-play-toggle"]').addEventListener('click', () => this.togglePlay());
+        this.root
+            .querySelector('[data-testid="btn-focus-play-toggle"]')
+            .addEventListener('click', () => this.togglePlay());
         this.root.querySelector('#btn-focus-reset').addEventListener('click', () => {
             this.isRunning = false;
             this.stopTimer();
@@ -383,8 +503,8 @@ export class FocusRoomController {
         ];
 
         const stars = Array.from({ length: 85 }, (_, i) => ({
-            x: ((i * 53 + 17) % size),
-            y: ((i * 89 + 31) % size),
+            x: (i * 53 + 17) % size,
+            y: (i * 89 + 31) % size,
             r: 0.7 + (i % 3) * 0.5,
             a: 0.3 + (i % 5) * 0.14,
         }));
@@ -465,7 +585,14 @@ export class FocusRoomController {
                         ctx.ellipse(item.px, item.py, rad * 2.0, rad * 0.65, -0.3, 0, Math.PI * 2);
                         ctx.stroke();
                     }
-                    const grad = ctx.createRadialGradient(item.px - rad * 0.3, item.py - rad * 0.3, 1, item.px, item.py, rad);
+                    const grad = ctx.createRadialGradient(
+                        item.px - rad * 0.3,
+                        item.py - rad * 0.3,
+                        1,
+                        item.px,
+                        item.py,
+                        rad,
+                    );
                     grad.addColorStop(0, '#ffffff');
                     grad.addColorStop(0.35, item.color);
                     grad.addColorStop(1, '#0f172a');
@@ -478,7 +605,13 @@ export class FocusRoomController {
                         const ma = t * 3.2;
                         ctx.fillStyle = '#e2e8f0';
                         ctx.beginPath();
-                        ctx.arc(item.px + Math.cos(ma) * (rad + 7), item.py + Math.sin(ma) * (rad + 4) * 0.5, 2.2, 0, Math.PI * 2);
+                        ctx.arc(
+                            item.px + Math.cos(ma) * (rad + 7),
+                            item.py + Math.sin(ma) * (rad + 4) * 0.5,
+                            2.2,
+                            0,
+                            Math.PI * 2,
+                        );
                         ctx.fill();
                     }
                 }

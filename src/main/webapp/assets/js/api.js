@@ -13,7 +13,7 @@ async function request(url, options = {}) {
         ...options,
         headers: {
             'Content-Type': 'application/json',
-            'Accept': 'application/json',
+            Accept: 'application/json',
             ...(options.headers || {}),
         },
     });
@@ -27,11 +27,7 @@ async function request(url, options = {}) {
         if (res.status === 401 && !url.startsWith('api/auth/')) {
             window.dispatchEvent(new CustomEvent('flowplan:unauthorized'));
         }
-        throw new ApiError(
-            res.status,
-            body?.message || `Lỗi máy chủ (HTTP ${res.status})`,
-            body?.field || null
-        );
+        throw new ApiError(res.status, body?.message || `Lỗi máy chủ (HTTP ${res.status})`, body?.field || null);
     }
     return body;
 }
@@ -166,7 +162,7 @@ export const api = {
 
     getFreeSlots(date, duration, period) {
         return request(
-            `api/schedule/free-slots?date=${encodeURIComponent(date)}&duration=${duration}&period=${encodeURIComponent(period)}`
+            `api/schedule/free-slots?date=${encodeURIComponent(date)}&duration=${duration}&period=${encodeURIComponent(period)}`,
         );
     },
 

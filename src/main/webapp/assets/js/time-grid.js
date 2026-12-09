@@ -41,9 +41,7 @@ let activeGridCtrl = null;
  */
 function layoutDayEventsVertical(timedItems, gridStartMins, hourHeight) {
     const sorted = [...timedItems].sort(
-        (a, b) =>
-            a.startMins - b.startMins ||
-            (b.endMins - b.startMins) - (a.endMins - a.startMins)
+        (a, b) => a.startMins - b.startMins || b.endMins - b.startMins - (a.endMins - a.startMins),
     );
 
     const HEADER_PEEK_PX = 28;
@@ -93,25 +91,25 @@ export function renderTimeGridView(container, state, handlers) {
     const totalHours = 24 - startHour;
 
     const weekStart = getStartOfWeek(state.selectedDate);
-    const colDates = mode === 'day'
-        ? [state.selectedDate]
-        : Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+    const colDates = mode === 'day' ? [state.selectedDate] : Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
     const occs = expandItemsInRange(state.items, state.calendars, colDates[0], colDates[colDates.length - 1]);
     const occByKey = new Map();
 
-    const colsHtmlHeader = colDates.map((dStr) => {
-        const dt = parseDateStr(dStr);
-        const wdIdx = (dt.getDay() + 6) % 7;
-        const isToday = dStr === state.todayStr;
-        const isWeekend = wdIdx >= 5;
-        return `
+    const colsHtmlHeader = colDates
+        .map((dStr) => {
+            const dt = parseDateStr(dStr);
+            const wdIdx = (dt.getDay() + 6) % 7;
+            const isToday = dStr === state.todayStr;
+            const isWeekend = wdIdx >= 5;
+            return `
             <button type="button" class="day-header-btn ${isToday ? 'today' : ''} ${isWeekend ? 'weekend' : ''}" data-select-date="${dStr}">
                 <span class="day-wd"><span class="wd-full">${WEEKDAY_HEADER[wdIdx]}</span><span class="wd-short">${WEEKDAY_SHORT[wdIdx]}</span></span>
                 <span class="day-num tabular-nums ${isToday ? 'today-badge' : ''}">${dt.getDate()}</span>
             </button>
         `;
-    }).join('');
+        })
+        .join('');
 
     let axisHtml = '';
     for (let h = startHour; h < 24; h++) {
@@ -120,8 +118,9 @@ export function renderTimeGridView(container, state, handlers) {
         axisHtml += `<div class="time-axis-label tabular-nums" style="${styleTop}">${String(h).padStart(2, '0')}:00</div>`;
     }
 
-    const hourLinesHtml = Array.from({ length: totalHours }, (_, idx) =>
-        `<div class="hour-line" style="top:calc(${idx} * var(--hour-h))"></div>`
+    const hourLinesHtml = Array.from(
+        { length: totalHours },
+        (_, idx) => `<div class="hour-line" style="top:calc(${idx} * var(--hour-h))"></div>`,
     ).join('');
 
     const liveClock = getLiveClockState();
@@ -133,132 +132,147 @@ export function renderTimeGridView(container, state, handlers) {
     const allDayOccs = occs.filter((o) => Boolean(o.item.allDay));
     const timedOccs = occs.filter((o) => !o.item.allDay);
 
-    const allDayRowHtml = allDayOccs.length > 0 ? `
+    const allDayRowHtml =
+        allDayOccs.length > 0
+            ? `
         <div class="allday-row" style="grid-template-columns:var(--gutter-w, 64px) repeat(${colDates.length}, minmax(0, 1fr))">
             <div class="timegrid-gutter-cell">Cả ngày</div>
-            ${colDates.map((dStr) => {
-                const list = allDayOccs.filter((o) => o.occurrenceStartDate <= dStr && dStr <= o.occurrenceEndDate);
-                return `
+            ${colDates
+                .map((dStr) => {
+                    const list = allDayOccs.filter((o) => o.occurrenceStartDate <= dStr && dStr <= o.occurrenceEndDate);
+                    return `
                     <div class="allday-cell">
-                        ${list.map((o) => `
+                        ${list
+                            .map(
+                                (o) => `
                             <button type="button" class="allday-chip" data-allday-key="${esc(o.occurrenceKey)}"
                                     style="background:${esc(o.color)}">${esc(o.item.title)}</button>
-                        `).join('')}
+                        `,
+                            )
+                            .join('')}
                     </div>
                 `;
-            }).join('')}
+                })
+                .join('')}
         </div>
-    ` : '';
+    `
+            : '';
 
     const dayItemsByCol = new Map();
 
-    const colsBodyHtml = colDates.map((dStr) => {
-        const dayItems = timedOccs
-            .filter((o) => o.occurrenceStartDate <= dStr && dStr <= o.occurrenceEndDate)
-            .map((o) => {
-                const s = parseTimeToMinutes(o.item.startTime, 540);
-                const e = Math.max(s + 15, parseTimeToMinutes(o.item.endTime, s + 60));
-                return { occ: o, startMins: s, endMins: e };
-            })
-            .filter((x) => x.endMins > gridStartMins);
+    const colsBodyHtml = colDates
+        .map((dStr) => {
+            const dayItems = timedOccs
+                .filter((o) => o.occurrenceStartDate <= dStr && dStr <= o.occurrenceEndDate)
+                .map((o) => {
+                    const s = parseTimeToMinutes(o.item.startTime, 540);
+                    const e = Math.max(s + 15, parseTimeToMinutes(o.item.endTime, s + 60));
+                    return { occ: o, startMins: s, endMins: e };
+                })
+                .filter((x) => x.endMins > gridStartMins);
 
-        dayItemsByCol.set(dStr, dayItems);
-        const laidOut = layoutDayEventsVertical(dayItems, gridStartMins, hourHeight);
+            dayItemsByCol.set(dStr, dayItems);
+            const laidOut = layoutDayEventsVertical(dayItems, gridStartMins, hourHeight);
 
-        const cardsHtml = laidOut.map((ev, evIdx) => {
-            const { occ, startMins, endMins, visualTopPx, slotHeightPx, visibleHeightPx } = ev;
-            const key = `${dStr}__${occ.occurrenceKey}`;
-            occByKey.set(key, { occ, colDate: dStr, startMins, endMins });
+            const cardsHtml = laidOut
+                .map((ev, evIdx) => {
+                    const { occ, startMins, endMins, visualTopPx, slotHeightPx, visibleHeightPx } = ev;
+                    const key = `${dStr}__${occ.occurrenceKey}`;
+                    occByKey.set(key, { occ, colDate: dStr, startMins, endMins });
 
-            const durationMins = Math.max(15, endMins - startMins);
+                    const durationMins = Math.max(15, endMins - startMins);
 
-            // Sổ dọc: thẻ sau xếp nối tầng lên phần đuôi thẻ trước (z tăng theo thứ tự thời gian)
-            // -> cả đầu thẻ trước lẫn thẻ sau đều lộ rõ 100% bề ngang; rê chuột vào thẻ nào nổi lên z-50 bung hết chi tiết
-            const baseZ = 15 + evIdx;
+                    // Sổ dọc: thẻ sau xếp nối tầng lên phần đuôi thẻ trước (z tăng theo thứ tự thời gian)
+                    // -> cả đầu thẻ trước lẫn thẻ sau đều lộ rõ 100% bề ngang; rê chuột vào thẻ nào nổi lên z-50 bung hết chi tiết
+                    const baseZ = 15 + evIdx;
 
-            const isTask = occ.item.kind === 'task';
-            const checkBtn = isTask
-                ? `<button type="button" class="task-check-btn ${occ.isCompleted ? 'done' : ''}" data-event-control="true" data-task-toggle="${esc(occ.item.id)}" data-occ-date="${dStr}" title="Đánh dấu hoàn thành">${occ.isCompleted ? icon('check', 10) : ''}</button>`
-                : '';
+                    const isTask = occ.item.kind === 'task';
+                    const checkBtn = isTask
+                        ? `<button type="button" class="task-check-btn ${occ.isCompleted ? 'done' : ''}" data-event-control="true" data-task-toggle="${esc(occ.item.id)}" data-occ-date="${dStr}" title="Đánh dấu hoàn thành">${occ.isCompleted ? icon('check', 10) : ''}</button>`
+                        : '';
 
-            const cal = state.calendars.find((c) => c.id === occ.item.calendarId);
-            const firstReminder = Array.isArray(occ.item.reminders) && occ.item.reminders.length > 0
-                ? occ.item.reminders[0]
-                : null;
-            const guestCount = Array.isArray(occ.item.guests) ? occ.item.guests.length : 0;
+                    const cal = state.calendars.find((c) => c.id === occ.item.calendarId);
+                    const firstReminder =
+                        Array.isArray(occ.item.reminders) && occ.item.reminders.length > 0
+                            ? occ.item.reminders[0]
+                            : null;
+                    const guestCount = Array.isArray(occ.item.guests) ? occ.item.guests.length : 0;
 
-            // 3 trường CỐ ĐỊNH LUÔN HIỆN:
-            //   1. Tiêu đề (luôn hiện)
-            //   2. Thời gian (luôn hiện)
-            //   3. Địa điểm (luôn hiện nếu lịch có địa điểm)
-            // Các trường còn lại giữ nguyên logic phân bổ động theo khoảng trống bề dọc thực tế (visibleHeightPx):
-            //   4. Tag Bộ lịch / Lặp / Meet
-            //   5. Mô tả chi tiết (1..3 dòng)
-            //   6. Khách mời & Nhắc nhở
-            const hasLocation = Boolean(occ.item.location);
-            const isShortSlot = visibleHeightPx < 74;
-            const headEstimatedPx = isShortSlot ? 26 : 34;
-            let remPx = visibleHeightPx - headEstimatedPx - 8;
+                    // 3 trường CỐ ĐỊNH LUÔN HIỆN:
+                    //   1. Tiêu đề (luôn hiện)
+                    //   2. Thời gian (luôn hiện)
+                    //   3. Địa điểm (luôn hiện nếu lịch có địa điểm)
+                    // Các trường còn lại giữ nguyên logic phân bổ động theo khoảng trống bề dọc thực tế (visibleHeightPx):
+                    //   4. Tag Bộ lịch / Lặp / Meet
+                    //   5. Mô tả chi tiết (1..3 dòng)
+                    //   6. Khách mời & Nhắc nhở
+                    const hasLocation = Boolean(occ.item.location);
+                    const isShortSlot = visibleHeightPx < 74;
+                    const headEstimatedPx = isShortSlot ? 26 : 34;
+                    let remPx = visibleHeightPx - headEstimatedPx - 8;
 
-            // Trừ phần không gian đã dùng cho Thời gian & Địa điểm (luôn hiện)
-            remPx -= 20; // Thời gian
-            if (hasLocation) remPx -= 18; // Địa điểm
+                    // Trừ phần không gian đã dùng cho Thời gian & Địa điểm (luôn hiện)
+                    remPx -= 20; // Thời gian
+                    if (hasLocation) remPx -= 18; // Địa điểm
 
-            const hasTag = Boolean(cal);
-            const showTag = hasTag && remPx >= 19;
-            if (showTag) remPx -= 22;
+                    const hasTag = Boolean(cal);
+                    const showTag = hasTag && remPx >= 19;
+                    if (showTag) remPx -= 22;
 
-            const hasDesc = Boolean(occ.item.description);
-            const descLines = hasDesc && remPx >= 16
-                ? Math.min(3, Math.floor(remPx / 15))
-                : 0;
-            if (descLines > 0) remPx -= (descLines * 15 + 4);
+                    const hasDesc = Boolean(occ.item.description);
+                    const descLines = hasDesc && remPx >= 16 ? Math.min(3, Math.floor(remPx / 15)) : 0;
+                    if (descLines > 0) remPx -= descLines * 15 + 4;
 
-            const hasExtraMeta = guestCount > 0 || firstReminder !== null;
-            const showExtraMeta = hasExtraMeta && remPx >= 17;
+                    const hasExtraMeta = guestCount > 0 || firstReminder !== null;
+                    const showExtraMeta = hasExtraMeta && remPx >= 17;
 
-            const headIcons = (occ.item.videoLink || (occ.item.recurrence && occ.item.recurrence !== 'none')) ? `
+                    const headIcons =
+                        occ.item.videoLink || (occ.item.recurrence && occ.item.recurrence !== 'none')
+                            ? `
                 <span class="event-head-icons ${isShortSlot ? 'is-compact-hidden' : ''}" style="display:${isShortSlot ? 'none' : 'inline-flex'};align-items:center;gap:4px;opacity:0.9;flex-shrink:0">
                     ${occ.item.videoLink ? icon('video', 12) : ''}
                     ${occ.item.recurrence && occ.item.recurrence !== 'none' ? icon('repeat', 12) : ''}
                 </span>
-            ` : '';
+            `
+                            : '';
 
-            // Tiêu đề, Thời gian, Địa điểm: AUTO HIỆN (không gắn hide-at-rest)
-            const locationHtml = hasLocation
-                ? `<div class="event-meta" style="display:flex;align-items:center;gap:4px">${icon('mapPin', 11)}<span>${esc(occ.item.location)}</span></div>`
-                : '';
+                    // Tiêu đề, Thời gian, Địa điểm: AUTO HIỆN (không gắn hide-at-rest)
+                    const locationHtml = hasLocation
+                        ? `<div class="event-meta" style="display:flex;align-items:center;gap:4px">${icon('mapPin', 11)}<span>${esc(occ.item.location)}</span></div>`
+                        : '';
 
-            // Tag, Mô tả, Khách mời & Nhắc nhở: giữ logic ẩn nếu thiếu khoảng trống dọc, tự bung khi rê chuột
-            const tagHtml = hasTag
-                ? `<div class="event-tag-row ${showTag ? '' : 'hide-at-rest'}">
+                    // Tag, Mô tả, Khách mời & Nhắc nhở: giữ logic ẩn nếu thiếu khoảng trống dọc, tự bung khi rê chuột
+                    const tagHtml = hasTag
+                        ? `<div class="event-tag-row ${showTag ? '' : 'hide-at-rest'}">
                         <span class="event-cal-pill" style="--pill-color:${esc(occ.color)}">${esc(cal.name)}</span>
                         ${occ.item.recurrence && occ.item.recurrence !== 'none' ? `<span class="event-sub-tag">Lặp</span>` : ''}
                         ${occ.item.videoLink ? `<span class="event-sub-tag">Meet</span>` : ''}
                    </div>`
-                : '';
+                        : '';
 
-            const descHtml = hasDesc
-                ? `<div class="event-desc ${descLines > 0 ? '' : 'hide-at-rest'}" style="${descLines > 0 ? `-webkit-line-clamp:${descLines}` : ''}">${esc(occ.item.description)}</div>`
-                : '';
+                    const descHtml = hasDesc
+                        ? `<div class="event-desc ${descLines > 0 ? '' : 'hide-at-rest'}" style="${descLines > 0 ? `-webkit-line-clamp:${descLines}` : ''}">${esc(occ.item.description)}</div>`
+                        : '';
 
-            const metaBits = [];
-            if (guestCount > 0) metaBits.push(`${guestCount} khách`);
-            if (firstReminder !== null) metaBits.push(firstReminder === 0 ? 'Nhắc đúng giờ' : `Nhắc ${firstReminder}p`);
-            const extraMetaHtml = hasExtraMeta
-                ? `<div class="event-footer-bar ${showExtraMeta ? '' : 'hide-at-rest'}"><span class="tabular-nums">${esc(metaBits.join(' • '))}</span></div>`
-                : '';
+                    const metaBits = [];
+                    if (guestCount > 0) metaBits.push(`${guestCount} khách`);
+                    if (firstReminder !== null)
+                        metaBits.push(firstReminder === 0 ? 'Nhắc đúng giờ' : `Nhắc ${firstReminder}p`);
+                    const extraMetaHtml = hasExtraMeta
+                        ? `<div class="event-footer-bar ${showExtraMeta ? '' : 'hide-at-rest'}"><span class="tabular-nums">${esc(metaBits.join(' • '))}</span></div>`
+                        : '';
 
-            // Thẻ ngắn (< 64px) cho phép tự vừa khít 3 dòng cố định (Tiêu đề + Giờ + Địa điểm) không bị cắt chữ; thẻ dài khóa đúng chiều cao khung giờ
-            const minAutoHeight = hasLocation ? 62 : 46;
-            const restH = slotHeightPx < minAutoHeight ? '' : `${slotHeightPx}px`;
-            const restMinH = `${slotHeightPx}px`;
-            const heightRule = slotHeightPx < minAutoHeight
-                ? `min-height:${slotHeightPx}px`
-                : `height:${slotHeightPx}px;min-height:${slotHeightPx}px`;
-            const cardSizeClass = isShortSlot ? 'tier-compact' : 'tier-rich';
+                    // Thẻ ngắn (< 64px) cho phép tự vừa khít 3 dòng cố định (Tiêu đề + Giờ + Địa điểm) không bị cắt chữ; thẻ dài khóa đúng chiều cao khung giờ
+                    const minAutoHeight = hasLocation ? 62 : 46;
+                    const restH = slotHeightPx < minAutoHeight ? '' : `${slotHeightPx}px`;
+                    const restMinH = `${slotHeightPx}px`;
+                    const heightRule =
+                        slotHeightPx < minAutoHeight
+                            ? `min-height:${slotHeightPx}px`
+                            : `height:${slotHeightPx}px;min-height:${slotHeightPx}px`;
+                    const cardSizeClass = isShortSlot ? 'tier-compact' : 'tier-rich';
 
-            return `
+                    return `
                 <div class="event-card ${cardSizeClass}"
                      data-gcal-event="true"
                      data-testid="gcal-event-${esc(occ.item.id)}"
@@ -287,23 +301,27 @@ export function renderTimeGridView(container, state, handlers) {
                     <div class="event-resize-handle" data-event-control="true" data-resize-key="${esc(key)}" title="Kéo để thay đổi giờ kết thúc"></div>
                 </div>
             `;
-        }).join('');
+                })
+                .join('');
 
-        return `
+            return `
             <div class="time-col ${dStr === state.todayStr ? 'today-col' : ''}"
                  data-testid="timegrid-col-${dStr}"
                  data-col-date="${dStr}"
                  style="height:calc(var(--total-hours) * var(--hour-h))">
                 ${hourLinesHtml}
-                ${dStr === state.todayStr && showNowLine
-                    ? `<div class="now-line" data-testid="gcal-now-line" style="--now-offset:${nowHoursOffset.toFixed(4)};top:calc(var(--now-offset) * var(--hour-h))">
+                ${
+                    dStr === state.todayStr && showNowLine
+                        ? `<div class="now-line" data-testid="gcal-now-line" style="--now-offset:${nowHoursOffset.toFixed(4)};top:calc(var(--now-offset) * var(--hour-h))">
                            <span class="now-time-badge tabular-nums">${liveClock.timeLabel}</span>
                        </div>`
-                    : ''}
+                        : ''
+                }
                 ${cardsHtml}
             </div>
         `;
-    }).join('');
+        })
+        .join('');
 
     // Cột tóm tắt chế độ Ngày (Daily Studio Panel)
     const dailyPanelHtml = mode === 'day' ? buildDailyStudioPanel(state, occs) : '';
@@ -332,10 +350,12 @@ export function renderTimeGridView(container, state, handlers) {
                             <div class="density-control" data-testid="grid-density-control">
                                 <span class="density-label">Cỡ lưới</span>
                                 <div class="density-group">
-                                    ${DENSITY_OPTIONS.map((opt) => `
+                                    ${DENSITY_OPTIONS.map(
+                                        (opt) => `
                                         <button type="button" data-testid="grid-density-${opt.id}" data-density="${opt.id}"
                                                 class="${state.gridDensity === opt.id ? 'active' : ''}">${opt.label}</button>
-                                    `).join('')}
+                                    `,
+                                    ).join('')}
                                 </div>
                             </div>
                         </div>
@@ -397,7 +417,7 @@ export function renderTimeGridView(container, state, handlers) {
                 nextBody,
                 { opacity: 0.72, y: state.showEarlyHours ? -18 : 14 },
                 { opacity: 1, y: 0 },
-                { duration: 0.28, ease: 'expo.out', clearProps: 'transform,opacity' }
+                { duration: 0.28, ease: 'expo.out', clearProps: 'transform,opacity' },
             );
         }
     });
@@ -552,7 +572,7 @@ export function animateTimeGridDensity(container, state, nextDensity) {
         if (showTag) remPx -= 22;
 
         const descLines = refs.descEl && remPx >= 16 ? Math.min(3, Math.floor(remPx / 15)) : 0;
-        if (descLines > 0) remPx -= (descLines * 15 + 4);
+        if (descLines > 0) remPx -= descLines * 15 + 4;
 
         const showExtraMeta = Boolean(refs.footerEl) && remPx >= 17;
 
@@ -659,7 +679,7 @@ export function animateTimeGridDensity(container, state, nextDensity) {
             const wasHeadIcons = Boolean(headIconsEl) && headIconsEl.style.display !== 'none';
             const wasTag = Boolean(tagRowEl) && !tagRowEl.classList.contains('hide-at-rest');
             const wasDesc = Boolean(descEl) && !descEl.classList.contains('hide-at-rest');
-            const wasDescLines = wasDesc ? (parseInt(descEl.style.webkitLineClamp, 10) || 2) : 0;
+            const wasDescLines = wasDesc ? parseInt(descEl.style.webkitLineClamp, 10) || 2 : 0;
             const wasFooter = Boolean(footerEl) && !footerEl.classList.contains('hide-at-rest');
 
             cardPlans.push({
@@ -721,7 +741,13 @@ export function animateTimeGridDensity(container, state, nextDensity) {
         }
 
         const candidates = [
-            { el: headIconsEl, kind: 'icons', fromA: startAlphas.icons, toA: targetSpec.showHeadIcons ? 0.9 : 0, shiftPx: 3 },
+            {
+                el: headIconsEl,
+                kind: 'icons',
+                fromA: startAlphas.icons,
+                toA: targetSpec.showHeadIcons ? 0.9 : 0,
+                shiftPx: 3,
+            },
             { el: tagRowEl, kind: 'row', fromA: startAlphas.tag, toA: targetSpec.showTag ? 1 : 0, shiftPx: 6 },
             { el: descEl, kind: 'desc', fromA: startAlphas.desc, toA: targetSpec.showDesc ? 1 : 0, shiftPx: 7 },
             { el: footerEl, kind: 'row', fromA: startAlphas.footer, toA: targetSpec.showExtraMeta ? 1 : 0, shiftPx: 6 },
@@ -808,9 +834,7 @@ export function animateTimeGridDensity(container, state, nextDensity) {
                 const tr = plan.tracks[tIdx];
                 const u = smoothStep((p - tr.pStart) / tr.pSpan);
                 const alpha = tr.fromA + (tr.toA - tr.fromA) * u;
-                const dy = tr.mode === 'reveal'
-                    ? (1 - u) * tr.shiftPx
-                    : -u * 4;
+                const dy = tr.mode === 'reveal' ? (1 - u) * tr.shiftPx : -u * 4;
                 tr.el.style.opacity = alpha.toFixed(3);
                 tr.el.style.transform = Math.abs(dy) < 0.05 ? '' : `translateY(${dy.toFixed(2)}px)`;
                 tr.el._morphAlpha = alpha;
@@ -922,14 +946,19 @@ function buildDailyStudioPanel(state, occs) {
             </div>
             <div class="daily-card" style="display:flex;flex-direction:column;gap:8px">
                 <div style="font-size:12px;font-weight:700">Lịch trình chi tiết</div>
-                ${dayOccs.length === 0
-                    ? `<div style="font-size:12px;color:var(--text-muted)">Ngày này hiện đang trống lịch.</div>`
-                    : dayOccs.map((o) => `
+                ${
+                    dayOccs.length === 0
+                        ? `<div style="font-size:12px;color:var(--text-muted)">Ngày này hiện đang trống lịch.</div>`
+                        : dayOccs
+                              .map(
+                                  (o) => `
                         <div style="padding:8px 10px;border-radius:12px;background:var(--bg-subtle);border-left:3px solid ${esc(o.color)}">
                             <div style="font-size:12px;font-weight:600">${esc(o.item.title)}</div>
                             <div class="tabular-nums" style="font-size:11px;color:var(--text-muted)">${esc(o.item.startTime)} – ${esc(o.item.endTime)}</div>
                         </div>
-                    `).join('')
+                    `,
+                              )
+                              .join('')
                 }
             </div>
         </aside>
@@ -982,7 +1011,7 @@ function bindGridPointerInteractions(container, columnsContainer, scrollEl, colD
         const onMove = (e) => {
             const dx = e.clientX - session.startX;
             const currentScrollTop = scrollEl ? scrollEl.scrollTop : 0;
-            const dy = (e.clientY - session.startY) + (currentScrollTop - originScrollTop);
+            const dy = e.clientY - session.startY + (currentScrollTop - originScrollTop);
             if (!session.hasMoved && Math.hypot(dx, dy) > 5) {
                 session.hasMoved = true;
                 if (session.cardEl) {
@@ -998,7 +1027,10 @@ function bindGridPointerInteractions(container, columnsContainer, scrollEl, colD
             const deltaMins = Math.round(((dy / hourHeight) * 60) / 15) * 15;
 
             if (session.type === 'create') {
-                const targetEnd = Math.max(gridStartMins + 30, Math.min(23 * 60 + 55, session.originStartMins + deltaMins));
+                const targetEnd = Math.max(
+                    gridStartMins + 30,
+                    Math.min(23 * 60 + 55, session.originStartMins + deltaMins),
+                );
                 if (targetEnd >= session.originStartMins) {
                     session.currentStartMins = session.originStartMins;
                     session.currentEndMins = Math.max(session.originStartMins + 30, targetEnd);
@@ -1016,13 +1048,16 @@ function bindGridPointerInteractions(container, columnsContainer, scrollEl, colD
                 if (columnsContainer && colDates.length > 1) {
                     const rect = columnsContainer.getBoundingClientRect();
                     const colWidth = rect.width / colDates.length;
-                    const idx = Math.max(0, Math.min(colDates.length - 1, Math.floor((e.clientX - rect.left) / colWidth)));
+                    const idx = Math.max(
+                        0,
+                        Math.min(colDates.length - 1, Math.floor((e.clientX - rect.left) / colWidth)),
+                    );
                     session.currentDateStr = colDates[idx];
                 }
             } else if (session.type === 'resize') {
                 session.currentEndMins = Math.max(
                     session.originStartMins + 15,
-                    Math.min(23 * 60 + 55, session.originEndMins + deltaMins)
+                    Math.min(23 * 60 + 55, session.originEndMins + deltaMins),
                 );
             }
 
@@ -1031,7 +1066,7 @@ function bindGridPointerInteractions(container, columnsContainer, scrollEl, colD
                 floatingPreview.move(
                     e.clientX,
                     e.clientY,
-                    `${minutesToTimeStr(session.currentStartMins)} – ${minutesToTimeStr(session.currentEndMins)}`
+                    `${minutesToTimeStr(session.currentStartMins)} – ${minutesToTimeStr(session.currentEndMins)}`,
                 );
             }
         };
@@ -1043,7 +1078,7 @@ function bindGridPointerInteractions(container, columnsContainer, scrollEl, colD
                 handlers.onQuickCreateSlot(
                     session.currentDateStr,
                     minutesToTimeStr(session.currentStartMins),
-                    minutesToTimeStr(Math.min(23 * 60 + 55, session.currentEndMins))
+                    minutesToTimeStr(Math.min(23 * 60 + 55, session.currentEndMins)),
                 );
             } else if ((session.type === 'move' || session.type === 'resize') && session.hasMoved) {
                 const finalEndMins = Math.min(23 * 60 + 55, session.currentEndMins);
@@ -1058,7 +1093,7 @@ function bindGridPointerInteractions(container, columnsContainer, scrollEl, colD
                         session.currentDateStr,
                         minutesToTimeStr(session.currentStartMins),
                         minutesToTimeStr(finalEndMins),
-                        session.originDate
+                        session.originDate,
                     );
                 }
             } else if (session.type === 'move' && !session.hasMoved && session.occ) {
@@ -1088,11 +1123,14 @@ function bindGridPointerInteractions(container, columnsContainer, scrollEl, colD
                 const onTouchUp = (upEv) => {
                     window.removeEventListener('pointerup', onTouchUp);
                     window.removeEventListener('pointercancel', onTouchCancel);
-                    if (Math.hypot(upEv.clientX - downX, upEv.clientY - downY) < 10 && performance.now() - downTs < 380) {
+                    if (
+                        Math.hypot(upEv.clientX - downX, upEv.clientY - downY) < 10 &&
+                        performance.now() - downTs < 380
+                    ) {
                         handlers.onQuickCreateSlot(
                             colEl.dataset.colDate,
                             minutesToTimeStr(startMins),
-                            minutesToTimeStr(Math.min(23 * 60 + 55, startMins + 60))
+                            minutesToTimeStr(Math.min(23 * 60 + 55, startMins + 60)),
                         );
                     }
                 };

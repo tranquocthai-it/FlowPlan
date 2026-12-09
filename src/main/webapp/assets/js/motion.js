@@ -15,8 +15,7 @@
 const pillSnapshots = new Map();
 
 export function prefersReducedMotion() {
-    return typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+    return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
 }
 
 function getGsap() {
@@ -44,9 +43,8 @@ export function tweenFromTo(target, fromVars, toVars, options = {}) {
         return null;
     }
 
-    const elements = (target instanceof NodeList || Array.isArray(target))
-        ? Array.from(target).filter(Boolean)
-        : [target];
+    const elements =
+        target instanceof NodeList || Array.isArray(target) ? Array.from(target).filter(Boolean) : [target];
     if (elements.length === 0) {
         if (options.onComplete) options.onComplete();
         return null;
@@ -74,9 +72,7 @@ export function tweenFromTo(target, fromVars, toVars, options = {}) {
     }
 
     // Fallback Web Animations API khi chạy offline không có CDN
-    const bezier = ease.includes('back')
-        ? 'cubic-bezier(0.34, 1.56, 0.64, 1)'
-        : 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const bezier = ease.includes('back') ? 'cubic-bezier(0.34, 1.56, 0.64, 1)' : 'cubic-bezier(0.22, 1, 0.36, 1)';
 
     elements.forEach((el, idx) => {
         const kfFrom = buildWaapiFrame(fromVars);
@@ -100,8 +96,8 @@ export function tweenFromTo(target, fromVars, toVars, options = {}) {
 function buildWaapiFrame(vars) {
     const frame = {};
     const transforms = [];
-    if (vars.x !== undefined) transforms.push(`translateX(${ typeof vars.x === 'number' ? `${vars.x}px` : vars.x })`);
-    if (vars.y !== undefined) transforms.push(`translateY(${ typeof vars.y === 'number' ? `${vars.y}px` : vars.y })`);
+    if (vars.x !== undefined) transforms.push(`translateX(${typeof vars.x === 'number' ? `${vars.x}px` : vars.x})`);
+    if (vars.y !== undefined) transforms.push(`translateY(${typeof vars.y === 'number' ? `${vars.y}px` : vars.y})`);
     if (vars.scale !== undefined) transforms.push(`scale(${vars.scale})`);
     if (vars.scaleX !== undefined) transforms.push(`scaleX(${vars.scaleX})`);
     if (vars.scaleY !== undefined) transforms.push(`scaleY(${vars.scaleY})`);
@@ -185,7 +181,7 @@ export function mountSlidingPill(key, container, activeSelector = 'button.active
                 duration: 0.32,
                 ease: 'expo.out',
                 clearProps: 'transform',
-            }
+            },
         );
     } else {
         const anim = glider.animate(
@@ -193,7 +189,7 @@ export function mountSlidingPill(key, container, activeSelector = 'button.active
                 { transform: `translate(${dx}px, ${dy}px)`, width: `${prev.width}px`, height: `${prev.height}px` },
                 { transform: 'translate(0, 0)', width: `${next.width}px`, height: `${next.height}px` },
             ],
-            { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
         );
         anim.onfinish = () => anim.cancel();
     }
@@ -245,10 +241,11 @@ export function animateGhostExit(sourceEl, toVars = {}, duration = 0.22) {
             onComplete: () => clone.remove(),
         });
     } else {
-        const anim = clone.animate(
-            [{ opacity: 1, transform: 'translate(0, 0) scale(1)' }, buildWaapiFrame(cleanTo)],
-            { duration: duration * 1000, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
-        );
+        const anim = clone.animate([{ opacity: 1, transform: 'translate(0, 0) scale(1)' }, buildWaapiFrame(cleanTo)], {
+            duration: duration * 1000,
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+            fill: 'forwards',
+        });
         anim.onfinish = () => clone.remove();
     }
 }
@@ -265,7 +262,7 @@ export function animateHeaderTitle(titleEl, dir = 0) {
         titleEl,
         { opacity: 0.15, x: offsetX, y: offsetY },
         { opacity: 1, x: 0, y: 0 },
-        { duration: 0.26, ease: 'power3.out' }
+        { duration: 0.26, ease: 'power3.out' },
     );
 }
 
@@ -285,7 +282,7 @@ export function animateWorkspaceSwitch(workspaceEl, { direction = 0, viewKey = '
                 scrollBody,
                 { opacity: 0.2 },
                 { opacity: 1 },
-                { duration: 0.22, ease: 'power2.out', clearProps: 'opacity' }
+                { duration: 0.22, ease: 'power2.out', clearProps: 'opacity' },
             );
         }
         if (dailyPanel) {
@@ -293,7 +290,7 @@ export function animateWorkspaceSwitch(workspaceEl, { direction = 0, viewKey = '
                 dailyPanel,
                 { opacity: 0.1, x: 18 },
                 { opacity: 1, x: 0 },
-                { duration: 0.28, ease: 'expo.out' }
+                { duration: 0.28, ease: 'expo.out' },
             );
         }
         return;
@@ -305,7 +302,7 @@ export function animateWorkspaceSwitch(workspaceEl, { direction = 0, viewKey = '
         rootView,
         { opacity: 0.08, x: slideX, y: slideY },
         { opacity: 1, x: 0, y: 0 },
-        { duration: 0.26, ease: 'expo.out' }
+        { duration: 0.26, ease: 'expo.out' },
     );
 
     if (viewKey === 'year') {
@@ -314,7 +311,7 @@ export function animateWorkspaceSwitch(workspaceEl, { direction = 0, viewKey = '
             cards,
             { opacity: 0.12, y: 10 },
             { opacity: 1, y: 0 },
-            { duration: 0.28, stagger: 0.016, ease: 'power3.out' }
+            { duration: 0.28, stagger: 0.016, ease: 'power3.out' },
         );
     } else if (viewKey === 'schedule') {
         const groups = rootView.querySelectorAll('.agenda-group');
@@ -322,7 +319,7 @@ export function animateWorkspaceSwitch(workspaceEl, { direction = 0, viewKey = '
             groups,
             { opacity: 0.12, y: 10 },
             { opacity: 1, y: 0 },
-            { duration: 0.26, stagger: 0.025, ease: 'power3.out' }
+            { duration: 0.26, stagger: 0.025, ease: 'power3.out' },
         );
     } else if (viewKey === 'tasks') {
         const rows = rootView.querySelectorAll('.task-row');
@@ -330,7 +327,7 @@ export function animateWorkspaceSwitch(workspaceEl, { direction = 0, viewKey = '
             rows,
             { opacity: 0.12, y: 8 },
             { opacity: 1, y: 0 },
-            { duration: 0.24, stagger: 0.022, ease: 'power3.out' }
+            { duration: 0.24, stagger: 0.022, ease: 'power3.out' },
         );
     }
 }
@@ -339,12 +336,7 @@ export function animateMiniCalendar(sidebarEl, { monthDir = 0, selectedDate = nu
     if (!sidebarEl || prefersReducedMotion()) return;
 
     if (sidebarJustOpened) {
-        tweenFromTo(
-            sidebarEl,
-            { opacity: 0.15, x: -22 },
-            { opacity: 1, x: 0 },
-            { duration: 0.28, ease: 'expo.out' }
-        );
+        tweenFromTo(sidebarEl, { opacity: 0.15, x: -22 }, { opacity: 1, x: 0 }, { duration: 0.28, ease: 'expo.out' });
     }
 
     if (monthDir !== 0) {
@@ -355,7 +347,7 @@ export function animateMiniCalendar(sidebarEl, { monthDir = 0, selectedDate = nu
                 title,
                 { opacity: 0.15, x: monthDir * 14 },
                 { opacity: 1, x: 0 },
-                { duration: 0.25, ease: 'power3.out' }
+                { duration: 0.25, ease: 'power3.out' },
             );
         }
         if (grid) {
@@ -363,7 +355,7 @@ export function animateMiniCalendar(sidebarEl, { monthDir = 0, selectedDate = nu
                 grid,
                 { opacity: 0.12, x: monthDir * 22 },
                 { opacity: 1, x: 0 },
-                { duration: 0.28, ease: 'expo.out' }
+                { duration: 0.28, ease: 'expo.out' },
             );
         }
     }
@@ -375,7 +367,7 @@ export function animateMiniCalendar(sidebarEl, { monthDir = 0, selectedDate = nu
                 dayBtn,
                 { scale: 0.72 },
                 { scale: 1 },
-                { duration: 0.34, ease: 'back.out(2.4)', clearProps: 'transform' }
+                { duration: 0.34, ease: 'back.out(2.4)', clearProps: 'transform' },
             );
         }
     }
@@ -387,7 +379,7 @@ export function animateDropdownMenu(menuEl) {
         menuEl,
         { opacity: 0.08, y: -8, scale: 0.94 },
         { opacity: 1, y: 0, scale: 1 },
-        { duration: 0.2, ease: 'back.out(1.7)' }
+        { duration: 0.2, ease: 'back.out(1.7)' },
     );
 }
 
@@ -398,7 +390,7 @@ export function animateUserMenuEnter(menuEl, triggerBtn = null) {
         menuEl,
         { opacity: 0, y: -8, scale: 0.95 },
         { opacity: 1, y: 0, scale: 1 },
-        { duration: 0.2, ease: 'back.out(1.4)' }
+        { duration: 0.2, ease: 'back.out(1.4)' },
     );
 
     const blocks = menuEl.querySelectorAll('.user-dropdown-head, .user-session-badge, .user-logout-btn');
@@ -407,7 +399,7 @@ export function animateUserMenuEnter(menuEl, triggerBtn = null) {
             blocks,
             { opacity: 0.3, y: -5 },
             { opacity: 1, y: 0 },
-            { duration: 0.18, stagger: 0.025, delay: 0.015, ease: 'power3.out' }
+            { duration: 0.18, stagger: 0.025, delay: 0.015, ease: 'power3.out' },
         );
     }
 
@@ -415,20 +407,10 @@ export function animateUserMenuEnter(menuEl, triggerBtn = null) {
         const chevron = triggerBtn.querySelector('.user-avatar-chevron');
         const badge = triggerBtn.querySelector('.user-avatar-circle');
         if (chevron) {
-            tweenFromTo(
-                chevron,
-                { rotate: 0 },
-                { rotate: 180 },
-                { duration: 0.24, ease: 'expo.out' }
-            );
+            tweenFromTo(chevron, { rotate: 0 }, { rotate: 180 }, { duration: 0.24, ease: 'expo.out' });
         }
         if (badge) {
-            tweenFromTo(
-                badge,
-                { scale: 0.88 },
-                { scale: 1 },
-                { duration: 0.26, ease: 'back.out(2)' }
-            );
+            tweenFromTo(badge, { scale: 0.88 }, { scale: 1 }, { duration: 0.26, ease: 'back.out(2)' });
         }
     }
 }
@@ -437,12 +419,7 @@ export function animateUserMenuCloseChevron(triggerBtn) {
     if (!triggerBtn) return;
     const chevron = triggerBtn.querySelector('.user-avatar-chevron');
     if (chevron) {
-        tweenFromTo(
-            chevron,
-            { rotate: 180 },
-            { rotate: 0 },
-            { duration: 0.22, ease: 'expo.out' }
-        );
+        tweenFromTo(chevron, { rotate: 180 }, { rotate: 0 }, { duration: 0.22, ease: 'expo.out' });
     }
 }
 
@@ -493,7 +470,7 @@ export function createFloatingDragCard(sourceCardEl, startX, startY) {
         gsap.fromTo(
             preview,
             { scale: 1, rotate: 0, opacity: 0.92 },
-            { scale: 1.03, rotate: -1.2, opacity: 0.96, duration: 0.18, ease: 'back.out(2)' }
+            { scale: 1.03, rotate: -1.2, opacity: 0.96, duration: 0.18, ease: 'back.out(2)' },
         );
         xTo = gsap.quickTo(preview, 'x', { duration: 0.08, ease: 'power3.out' });
         yTo = gsap.quickTo(preview, 'y', { duration: 0.08, ease: 'power3.out' });
@@ -503,8 +480,8 @@ export function createFloatingDragCard(sourceCardEl, startX, startY) {
 
     return {
         move(clientX, clientY, timeLabel) {
-            const dx = (clientX - grabOffsetX) - rect.left;
-            const dy = (clientY - grabOffsetY) - rect.top;
+            const dx = clientX - grabOffsetX - rect.left;
+            const dy = clientY - grabOffsetY - rect.top;
             if (xTo && yTo) {
                 xTo(dx);
                 yTo(dy);
@@ -567,15 +544,7 @@ export function spawnCardBorderConfetti(cardEl, accentColor = '#0EA5E9') {
     }
     ctx.scale(dpr, dpr);
 
-    const palette = [
-        accentColor || '#0EA5E9',
-        '#38BDF8',
-        '#FBBF24',
-        '#FB7185',
-        '#34D399',
-        '#A78BFA',
-        '#F97316',
-    ];
+    const palette = [accentColor || '#0EA5E9', '#38BDF8', '#FBBF24', '#FB7185', '#34D399', '#A78BFA', '#F97316'];
 
     const x0 = pad;
     const y0 = pad;
@@ -595,7 +564,7 @@ export function spawnCardBorderConfetti(cardEl, accentColor = '#0EA5E9') {
             // Viền trên
             px = x0 + d;
             py = y0;
-            nx = ((d / w) - 0.5) * 0.9 + (Math.random() - 0.5) * 0.35;
+            nx = (d / w - 0.5) * 0.9 + (Math.random() - 0.5) * 0.35;
             ny = -1;
         } else if (d < w + h) {
             // Viền phải
@@ -603,13 +572,13 @@ export function spawnCardBorderConfetti(cardEl, accentColor = '#0EA5E9') {
             px = x0 + w;
             py = y0 + seg;
             nx = 1;
-            ny = ((seg / h) - 0.55) * 0.9 + (Math.random() - 0.5) * 0.35;
+            ny = (seg / h - 0.55) * 0.9 + (Math.random() - 0.5) * 0.35;
         } else if (d < 2 * w + h) {
             // Viền dưới
             const seg = d - w - h;
             px = x0 + w - seg;
             py = y0 + h;
-            nx = (0.5 - (seg / w)) * 0.95 + (Math.random() - 0.5) * 0.35;
+            nx = (0.5 - seg / w) * 0.95 + (Math.random() - 0.5) * 0.35;
             ny = 0.85;
         } else {
             // Viền trái
@@ -617,7 +586,7 @@ export function spawnCardBorderConfetti(cardEl, accentColor = '#0EA5E9') {
             px = x0;
             py = y0 + h - seg;
             nx = -1;
-            ny = (0.45 - (seg / h)) * 0.9 + (Math.random() - 0.5) * 0.35;
+            ny = (0.45 - seg / h) * 0.9 + (Math.random() - 0.5) * 0.35;
         }
 
         const len = Math.hypot(nx, ny) || 1;
@@ -715,7 +684,7 @@ export function animateLandedCard(cardEl, accentColor = '#0EA5E9') {
             [innerHead, innerBody].filter(Boolean),
             { opacity: 0.65, y: -3 },
             { opacity: 1, y: 0 },
-            { duration: 0.26, ease: 'back.out(2)' }
+            { duration: 0.26, ease: 'back.out(2)' },
         );
     }
     setTimeout(() => cardEl.classList.remove('just-landed'), 650);
@@ -757,7 +726,7 @@ export function bindSmoothCardHover(container) {
                         onComplete: () => {
                             cardEl.style.height = cardEl.dataset.restHeight || '';
                         },
-                    }
+                    },
                 );
             }
 
@@ -766,7 +735,7 @@ export function bindSmoothCardHover(container) {
                     hiddenRows,
                     { opacity: 0.08, y: 5 },
                     { opacity: 1, y: 0 },
-                    { duration: 0.2, stagger: 0.028, ease: 'power2.out' }
+                    { duration: 0.2, stagger: 0.028, ease: 'power2.out' },
                 );
             }
         });
@@ -785,12 +754,7 @@ export function bindSmoothCardHover(container) {
 
 export function animateInsightsDrawerOpen(drawerEl) {
     if (!drawerEl || prefersReducedMotion()) return;
-    tweenFromTo(
-        drawerEl,
-        { opacity: 0.1, x: 34 },
-        { opacity: 1, x: 0 },
-        { duration: 0.3, ease: 'expo.out' }
-    );
+    tweenFromTo(drawerEl, { opacity: 0.1, x: 34 }, { opacity: 1, x: 0 }, { duration: 0.3, ease: 'expo.out' });
 }
 
 export function animateInsightsContent(bodyEl) {
@@ -806,7 +770,7 @@ export function animateInsightsContent(bodyEl) {
             barSegments,
             { scaleX: 0, opacity: 0.35 },
             { scaleX: 1, opacity: 1 },
-            { duration: 0.48, stagger: 0.055, ease: 'expo.out' }
+            { duration: 0.48, stagger: 0.055, ease: 'expo.out' },
         );
     }
 
@@ -817,7 +781,7 @@ export function animateInsightsContent(bodyEl) {
             cards,
             { opacity: 0.1, y: 10 },
             { opacity: 1, y: 0 },
-            { duration: 0.26, stagger: 0.032, ease: 'power3.out' }
+            { duration: 0.26, stagger: 0.032, ease: 'power3.out' },
         );
     }
 }
@@ -835,7 +799,7 @@ export function animateThemeSwitch(triggerBtn, applyThemeAndRender) {
                 svg,
                 { rotate: -90, scale: 0.72, opacity: 0.25 },
                 { rotate: 0, scale: 1, opacity: 1 },
-                { duration: 0.28, ease: 'power3.out' }
+                { duration: 0.28, ease: 'power3.out' },
             );
         }
     };
@@ -861,7 +825,7 @@ export function animateThemeSwitch(triggerBtn, applyThemeAndRender) {
                     duration: 320,
                     easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
                     pseudoElement: '::view-transition-new(root)',
-                }
+                },
             );
             spinIcon();
         })
@@ -889,15 +853,12 @@ export function animateFocusRoomEnter(roomEl, triggerRect = null) {
     roomEl.style.willChange = 'clip-path';
     const anim = roomEl.animate(
         {
-            clipPath: [
-                `circle(0px at ${cx}px ${cy}px)`,
-                `circle(${maxRadius}px at ${cx}px ${cy}px)`,
-            ],
+            clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${maxRadius}px at ${cx}px ${cy}px)`],
         },
         {
             duration: 460,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        }
+        },
     );
     anim.onfinish = () => {
         roomEl.style.willChange = '';
@@ -942,16 +903,13 @@ export function animateFocusRoomExit(sourceRoomEl, triggerRect = null) {
 
     clone.animate(
         {
-            clipPath: [
-                `circle(${maxRadius}px at ${cx}px ${cy}px)`,
-                `circle(0px at ${cx}px ${cy}px)`,
-            ],
+            clipPath: [`circle(${maxRadius}px at ${cx}px ${cy}px)`, `circle(0px at ${cx}px ${cy}px)`],
         },
         {
             duration: 380,
             easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
             fill: 'forwards',
-        }
+        },
     ).onfinish = () => clone.remove();
 }
 
@@ -961,7 +919,7 @@ export function animateSoundPanelEnter(panelEl) {
         panelEl,
         { opacity: 0.1, x: 24, scale: 0.98 },
         { opacity: 1, x: 0, scale: 1 },
-        { duration: 0.28, ease: 'expo.out' }
+        { duration: 0.28, ease: 'expo.out' },
     );
 }
 
@@ -971,7 +929,7 @@ export function animateOverlayEnter(backdropEl, cardSelector) {
         backdropEl,
         { opacity: 0.1 },
         { opacity: 1 },
-        { duration: 0.18, ease: 'power2.out', clearProps: 'opacity' }
+        { duration: 0.18, ease: 'power2.out', clearProps: 'opacity' },
     );
     const card = backdropEl.querySelector(cardSelector);
     if (card) {
@@ -979,7 +937,7 @@ export function animateOverlayEnter(backdropEl, cardSelector) {
             card,
             { opacity: 0.12, y: 12, scale: 0.94 },
             { opacity: 1, y: 0, scale: 1 },
-            { duration: 0.24, ease: 'back.out(1.55)' }
+            { duration: 0.24, ease: 'back.out(1.55)' },
         );
     }
 }
@@ -990,6 +948,6 @@ export function animateSnackbarEnter(snackEl) {
         snackEl,
         { y: 16, opacity: 0.08, scale: 0.95 },
         { y: 0, opacity: 1, scale: 1 },
-        { duration: 0.26, ease: 'back.out(1.7)' }
+        { duration: 0.26, ease: 'back.out(1.7)' },
     );
 }
