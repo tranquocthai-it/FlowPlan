@@ -1,7 +1,7 @@
 # ADR 0004: Hợp đồng API v1 (router khai báo, DTO, OpenAPI, problem+json)
 
 - **Ngày:** 2026-12-09
-- **Trạng thái:** Đề xuất
+- **Trạng thái:** Đã chấp nhận (2026-12-09)
 
 ## Bối cảnh
 Servlet trả thẳng model, định tuyến bằng so chuỗi `pathSegments`, lỗi có định dạng riêng, không có version.

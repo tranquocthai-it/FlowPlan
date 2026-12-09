@@ -1,7 +1,7 @@
 # ADR 0005: PostgreSQL với schema quan hệ và Flyway migration
 
 - **Ngày:** 2026-12-09
-- **Trạng thái:** Đề xuất
+- **Trạng thái:** Đã chấp nhận (2026-12-09)
 
 ## Bối cảnh
 Bảng `fp_items` lưu cả sự kiện trong cột `payload` (JSON dạng chuỗi), tạo bảng bằng `CREATE TABLE IF NOT EXISTS`.

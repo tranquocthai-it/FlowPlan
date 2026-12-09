@@ -1,7 +1,7 @@
 # ADR 0007: Logging và khả năng quan sát
 
 - **Ngày:** 2026-12-09
-- **Trạng thái:** Đề xuất
+- **Trạng thái:** Đã chấp nhận (2026-12-09)
 
 ## Bối cảnh
 Log dùng `java.util.logging` thô, không gắn được log với request; lỗi 500 trả nguyên message nội bộ cho trình duyệt.

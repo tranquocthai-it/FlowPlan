@@ -1,7 +1,7 @@
 # Thiết kế kiến trúc đích (v2)
 
 - **Ngày:** 2026-12-09
-- **Trạng thái:** Đề xuất, chờ chủ dự án duyệt
+- **Trạng thái:** Đã duyệt (2026-12-09)
 - **Mục tiêu:** đưa kiến trúc từ khoảng 7/10 lên 9–10/10 mà không viết lại từ đầu.
 - **Liên quan:** ADR 0001 (giữ Servlet), ADR 0002–0007 (đề xuất trong tài liệu này), `docs/ARCHITECTURE.md` (hiện trạng).
 

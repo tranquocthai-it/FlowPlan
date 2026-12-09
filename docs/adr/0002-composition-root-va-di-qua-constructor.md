@@ -1,7 +1,7 @@
 # ADR 0002: Composition root và truyền phụ thuộc qua constructor
 
 - **Ngày:** 2026-12-09
-- **Trạng thái:** Đề xuất
+- **Trạng thái:** Đã chấp nhận (2026-12-09)
 
 ## Bối cảnh
 Servlet tự lấy service qua `AppContext.getInstance()` (Service Locator, singleton tĩnh). Phụ thuộc bị ẩn,

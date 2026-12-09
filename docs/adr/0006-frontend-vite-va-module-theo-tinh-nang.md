@@ -1,7 +1,7 @@
 # ADR 0006: Frontend dùng Vite, chia module theo tính năng, một store
 
 - **Ngày:** 2026-12-09
-- **Trạng thái:** Đề xuất
+- **Trạng thái:** Đã chấp nhận (2026-12-09)
 
 ## Bối cảnh
 Không có bước build: phải sửa `?v=` bằng tay để phá cache, GSAP và font tải từ CDN. `app.js` khoảng 1.500 dòng

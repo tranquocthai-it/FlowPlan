@@ -1,7 +1,7 @@
 # ADR 0003: Chia gói theo tính năng, phân tầng bên trong, kiểm tra bằng ArchUnit
 
 - **Ngày:** 2026-12-09
-- **Trạng thái:** Đề xuất
+- **Trạng thái:** Đã chấp nhận (2026-12-09)
 
 ## Bối cảnh
 Code chia theo tầng kỹ thuật (`servlet/`, `service/`, `repository/`). Khi thêm tính năng, phải sửa rải rác
