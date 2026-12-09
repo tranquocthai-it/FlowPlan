@@ -5,25 +5,25 @@
 > Danh sách tổng nằm ở `docs/ROADMAP.md`; file này chỉ theo dõi việc đang chạy.
 
 **Cập nhật lần cuối:** 2026-12-09
-**Giai đoạn hiện tại:** Giai đoạn 0 — Nền móng repo (gần xong: còn bảo vệ nhánh, GitHub Issue)
+**Giai đoạn hiện tại:** Giai đoạn 0 — Nền móng repo (gần xong: còn bảo vệ nhánh)
 **Kế hoạch tổng:** 8 giai đoạn, khoảng 15 tuần (tài liệu "FlowPlan — Quy trình hoàn thiện dự án")
 
 ## Đang làm
 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| Giai đoạn 0: bảo vệ nhánh `main`, chuyển ROADMAP thành Issue | Chưa bắt đầu | Mọi PR Dependabot đã xử lý, `main` xanh |
+| Giai đoạn 0: bảo vệ nhánh `main` | Chờ chủ dự án bật trên GitHub | Agent không có quyền đổi cài đặt repo |
 
 ## Việc tiếp theo (theo thứ tự)
 
 1. Giai đoạn 0: bật bảo vệ nhánh `main` (bắt buộc job CI, CodeQL, frontend xanh) trên GitHub.
-2. Giai đoạn 0: chuyển các mục ROADMAP thành GitHub Issue.
-3. Thử deploy lên Render với Tomcat 11 (chưa kiểm tra sau nâng cấp).
-4. Giai đoạn 1: BUG-01 + TEST-01 (test parser trước, rồi sửa mốc ngày).
-5. Sau khi giai đoạn 0 xong: bắt đầu ARCH-01 (xem `docs/ROADMAP.md` mục 4b).
+2. Thử deploy lên Render với Tomcat 11 (chưa kiểm tra sau nâng cấp).
+3. Giai đoạn 1: BUG-01 (#18) + TEST-01 (#27) (test parser trước, rồi sửa mốc ngày).
+4. Sau khi giai đoạn 0 xong: bắt đầu ARCH-01 (xem `docs/ROADMAP.md` mục 4b).
 
 ## Đang chờ chủ dự án
 
+- Bật bảo vệ nhánh `main` (Settings → Branches), chỉ cho squash merge, tự xóa nhánh sau merge.
 - `git pull` trên máy để đồng bộ `main` (đã merge #11, #13, #14, #15 trên GitHub).
 
 ## Ghi chú cho phiên sau
@@ -40,6 +40,7 @@
 
 | Ngày | Việc đã làm | Commit |
 |---|---|---|
+| 2026-12-09 | Tạo 42 GitHub Issue (#18–#59) từ ROADMAP, nhãn loại / P0–P3 / size, 7 milestone theo giai đoạn 1–7; thêm cột Issue vào ROADMAP | `docs: link roadmap items to GitHub issues` |
 | 2026-12-09 | ROADMAP: đánh dấu TEST-02 xong, hạ SEC-04 xuống P2, thêm SEC-06/07/08, BUG-05, TECH-04 từ kết quả đánh giá | `docs: update roadmap with review findings` |
 | 2026-12-09 | Xử lý PR Dependabot: merge #11 (Actions); thay #12 bằng #14 (Tomcat 11, Playwright 1.65, Spotless 3, định dạng lại Java; 15/15 test); #13 sửa 5 lỗi luật `no-useless-assignment` của ESLint 10; thay #10 bằng #15 (ESLint 10) | #11, #13, #14, #15 |
 | 2026-12-09 | Giai đoạn 0: thêm ESLint + Prettier (đo trước: ESLint 1 lỗi, Prettier 11 file lệch), định dạng lại frontend, job CI `frontend`; sửa CodeQL tải Maven trước tracer; Dependabot gom nhóm và theo dõi npm | `ci: pre-download Maven…`, `build: add ESLint…`, `style: format frontend…`, `ci: lint and format-check…` |
