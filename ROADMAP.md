@@ -1,0 +1,214 @@
+# FlowPlan Studio — Danh sách cần sửa & Lộ trình nâng cấp
+
+> File tổng hợp mọi lỗi, việc cần sửa, nâng cấp kỹ thuật và tính năng mới.
+> Đánh dấu `[x]` khi xong, ghi commit / ngày vào cột **Ghi chú**.
+>
+> Lập ngày: 2026-12-08 · Nguồn: chạy thử thực tế trên localhost + đọc code.
+
+## Cách dùng
+
+- **Mã mục**: `BUG-xx` lỗi · `UI-xx` giao diện · `SEC-xx` bảo mật / dữ liệu · `TECH-xx` kỹ thuật · `TEST-xx` kiểm thử · `FEAT-xx` tính năng mới.
+- **Ưu tiên**: 🔴 P0 làm ngay · 🟠 P1 nên làm sớm · 🟡 P2 khi có thời gian · ⚪ P3 ý tưởng.
+- **Công sức**: S (< 1 giờ) · M (nửa ngày) · L (1–3 ngày) · XL (> 3 ngày).
+- Khi sửa xong: đánh `[x]`, điền ghi chú, chạy `mvn test`.
+
+## Bảng tổng quan
+
+| Mã | Ưu tiên | Công sức | Tiêu đề | Trạng thái |
+|---|---|---|---|---|
+| BUG-01 | 🔴 P0 | S | "Thứ X" trong Gõ nhanh tính sai mốc ngày | ⬜ |
+| SEC-01 | 🔴 P0 | M | Mất dữ liệu khi deploy Render free không có DB | ⬜ |
+| SEC-02 | 🔴 P0 | S | Ghi file JSON không nguyên tử, dễ hỏng file | ⬜ |
+| BUG-02 | 🟠 P1 | S | Gõ nhanh luôn chọn "Lịch cá nhân" | ⬜ |
+| BUG-03 | 🟠 P1 | S | Mô tả tự sinh làm rối thẻ sự kiện | ⬜ |
+| BUG-04 | 🟠 P1 | S | Dropdown chọn lịch che chip lặp lại | ⬜ |
+| UI-01 | 🟠 P1 | M | Lịch tuần trên điện thoại quá chật | ⬜ |
+| SEC-03 | 🟠 P1 | M | Chưa giới hạn số lần đăng nhập sai | ⬜ |
+| SEC-04 | 🟠 P1 | S | CORS mở cho mọi nguồn (`*`) | ⬜ |
+| TECH-01 | 🟠 P1 | M | Cache-busting `?v=` sửa tay, dễ quên | ⬜ |
+| TEST-01 | 🟠 P1 | M | Thiếu unit test cho bộ phân tích tiếng Việt | ⬜ |
+| TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ⬜ |
+| UI-02 | 🟡 P2 | S | Màu "Lịch cá nhân" trùng màu chủ đạo | ⬜ |
+| UI-03 | 🟡 P2 | M | Sự kiện lặp mỗi ngày lấp đầy chế độ Tháng | ⬜ |
+| UI-04 | 🟡 P2 | M | Ô "Thêm ảnh góc riêng" chiếm chỗ, ít giá trị | ⬜ |
+| SEC-05 | 🟡 P2 | M | Chưa có quên mật khẩu | ⬜ |
+| TECH-02 | 🟡 P2 | M | Media Focus Room tải trực tiếp từ mixkit | ⬜ |
+| TECH-03 | 🟡 P2 | L | File quá lớn, style inline trong JS | ⬜ |
+| FEAT-01 | 🟠 P1 | L | PWA: cài lên điện thoại, offline, thông báo đẩy | ⬜ |
+| FEAT-02 | 🟠 P1 | L | Ghép Focus Room với Task + thống kê giờ tập trung | ⬜ |
+| FEAT-03 | 🟡 P2 | M | Kéo task vào khung giờ trống (time-blocking) | ⬜ |
+| FEAT-04 | 🟡 P2 | XL | Đồng bộ hai chiều Google Calendar | ⬜ |
+| FEAT-05 | 🟡 P2 | L | Đăng nhập bằng Google | ⬜ |
+| FEAT-06 | ⚪ P3 | M | Gõ nhanh nhiều sự kiện một lần / gợi ý khi gõ | ⬜ |
+| FEAT-07 | ⚪ P3 | M | Báo cáo tuần / tháng gửi email hoặc xuất PDF | ⬜ |
+| FEAT-08 | ⚪ P3 | L | Chia sẻ lịch / lịch nhóm | ⬜ |
+
+---
+
+## 1. Lỗi (BUG)
+
+### BUG-01 🔴 "Thứ X" trong Gõ nhanh tính sai mốc ngày
+- **Hiện tượng**: Hôm nay Thứ 2 (7/12), gõ "Họp 1:1 thứ 4 10h" → lịch bị xếp vào **16/12** thay vì **9/12**.
+- **Nguyên nhân**: modal gửi `state.selectedDate` (ngày đang xem) làm mốc thay vì ngày hôm nay; sau mỗi lần tạo, `selectedDate` lại nhảy theo sự kiện vừa tạo nên mốc trôi dần.
+- **Vị trí**:
+  - [modals.js:821](src/main/webapp/assets/js/modals.js:821) — `api.parseNaturalSchedule(val, state.selectedDate)`
+  - [app.js:1221](src/main/webapp/assets/js/app.js:1221) — `state.selectedDate = created.startDate`
+- **Cách sửa**: gửi ngày hôm nay (theo giờ GMT+7) làm mốc cho các cụm tương đối (`thứ X`, `ngày mai`, `tuần sau`). Chỉ dùng ngày đang xem khi câu không có thông tin ngày.
+- **Hoàn thành khi**: gõ "thứ 4" vào Thứ 2 → luôn ra Thứ 4 cùng tuần, bất kể đang xem tuần nào. Có unit test (xem TEST-01).
+- **Ghi chú**:
+
+### BUG-02 🟠 Gõ nhanh luôn chọn "Lịch cá nhân"
+- **Hiện tượng**: mọi sự kiện tạo bằng Gõ nhanh cùng một màu xanh.
+- **Vị trí**: [modals.js:715](src/main/webapp/assets/js/modals.js:715) — `selectedMagicCalId = state.calendars[0]?.id`
+- **Cách sửa**: backend trả về `suggestedCalendarId` theo từ khóa (họp/review/khách hàng → Công việc; học/ôn/đồ án → Học tập & Dự án; lễ/sinh nhật → Ngày lễ). Người dùng vẫn đổi được bằng dropdown.
+- **Ghi chú**:
+
+### BUG-03 🟠 Mô tả tự sinh làm rối thẻ sự kiện
+- **Hiện tượng**: thẻ sự kiện hiện "Tạo nhanh từ câu lệnh: …".
+- **Vị trí**: [modals.js:849](src/main/webapp/assets/js/modals.js:849)
+- **Cách sửa**: để `description` rỗng, hoặc lưu câu gốc vào trường riêng (vd `sourceText`) không hiển thị trên thẻ.
+- **Ghi chú**:
+
+### BUG-04 🟠 Dropdown chọn lịch che chip lặp lại
+- **Hiện tượng**: trong modal Gõ nhanh, chip "Hằng tuần vào Thứ Ba" bị dropdown đè lên.
+- **Vị trí**: [modals.js:767-785](src/main/webapp/assets/js/modals.js:767), `.chip-row` ở [style.css:2197](src/main/webapp/assets/css/style.css:2197)
+- **Cách sửa**: cho `.chip-row` xuống dòng (`flex-wrap: wrap`) và không nằm chung hàng / vùng với dropdown; hoặc chuyển dropdown xuống hàng riêng trên màn hình hẹp.
+- **Ghi chú**:
+
+---
+
+## 2. Giao diện (UI)
+
+### UI-01 🟠 Lịch tuần trên điện thoại quá chật
+- **Hiện tượng**: 375px chia 7 cột → chữ bị cắt ("Họ… tiến…").
+- **Vị trí**: [app.js:50](src/main/webapp/assets/js/app.js:50) `isCompactViewport`, [time-grid.js](src/main/webapp/assets/js/time-grid.js)
+- **Cách sửa**: màn hình ≤ 640px mặc định xem **Ngày** hoặc thêm chế độ **3 ngày**; vuốt trái/phải để đổi ngày.
+- **Ghi chú**:
+
+### UI-02 🟡 Màu "Lịch cá nhân" trùng màu chủ đạo
+- **Cách sửa**: đổi màu mặc định của Lịch cá nhân (vd teal / indigo) để sự kiện tách khỏi nút và trạng thái chọn.
+- **Ghi chú**:
+
+### UI-03 🟡 Sự kiện lặp mỗi ngày lấp đầy chế độ Tháng
+- **Cách sửa**: tùy chọn "Ẩn sự kiện lặp hằng ngày trong chế độ Tháng" hoặc gộp thành "+N sự kiện"; giới hạn số dòng mỗi ô.
+- **Ghi chú**:
+
+### UI-04 🟡 Ô "Thêm ảnh góc riêng" chiếm chỗ
+- **Vị trí**: [app.js:307](src/main/webapp/assets/js/app.js:307)
+- **Cách sửa**: thay bằng widget "Hôm nay" (việc cần làm + sự kiện sắp tới), hoặc cho thu gọn.
+- **Ghi chú**:
+
+---
+
+## 3. Bảo mật & Dữ liệu (SEC)
+
+### SEC-01 🔴 Mất dữ liệu khi deploy Render free không có DB
+- **Hiện tượng**: ổ đĩa Render free bị xóa mỗi lần deploy/restart → mất `users.json`, lịch, `.auth-secret`.
+- **Vị trí**: [render.yaml](render.yaml), [AppContext.java](src/main/java/com/flowplan/config/AppContext.java)
+- **Cách sửa**: bắt buộc `DATABASE_URL` khi chạy production (Neon / Supabase PostgreSQL free); log cảnh báo rõ nếu đang dùng JSON trên môi trường deploy; `AUTH_SECRET` luôn lấy từ biến môi trường.
+- **Ghi chú**:
+
+### SEC-02 🔴 Ghi file JSON không nguyên tử
+- **Vị trí**: [JsonFileScheduleRepository.java:201](src/main/java/com/flowplan/repository/JsonFileScheduleRepository.java:201), [JsonUserRepository.java:98](src/main/java/com/flowplan/repository/JsonUserRepository.java:98)
+- **Cách sửa**: ghi ra `*.tmp` rồi `Files.move(tmp, target, ATOMIC_MOVE, REPLACE_EXISTING)`; giữ thêm 1 bản `.bak`.
+- **Ghi chú**:
+
+### SEC-03 🟠 Chưa giới hạn số lần đăng nhập sai
+- **Vị trí**: [AuthServlet.java:80](src/main/java/com/flowplan/servlet/AuthServlet.java:80)
+- **Cách sửa**: đếm lần sai theo email + IP; khóa tạm 5–15 phút sau 5 lần sai; trả HTTP 429.
+- **Ghi chú**:
+
+### SEC-04 🟠 CORS mở cho mọi nguồn
+- **Vị trí**: [ApiEncodingAndCorsFilter.java:25](src/main/java/com/flowplan/filter/ApiEncodingAndCorsFilter.java:25)
+- **Cách sửa**: frontend và API cùng origin → bỏ header CORS, hoặc chỉ cho phép danh sách origin từ biến môi trường `ALLOWED_ORIGINS`.
+- **Ghi chú**:
+
+### SEC-05 🟡 Chưa có quên mật khẩu
+- **Cách sửa**: token đặt lại mật khẩu có hạn 30 phút, gửi qua email (SMTP / Resend); đổi mật khẩu trong trang hồ sơ.
+- **Ghi chú**:
+
+---
+
+## 4. Kỹ thuật (TECH)
+
+### TECH-01 🟠 Cache-busting `?v=` sửa tay
+- **Hiện tượng**: quên tăng `?v=` → trình duyệt chạy JS/CSS cũ (đã gặp với dropdown Gõ nhanh).
+- **Vị trí**: [index.html](src/main/webapp/index.html) và mọi dòng `import ... ?v=` trong `assets/js/*.js`
+- **Cách sửa**: một hằng `APP_VERSION` duy nhất (vd lấy từ `pom.xml` lúc build), hoặc gửi header `Cache-Control: no-cache` cho `.js/.css` khi dev; về lâu dài dùng bundler (Vite) để tự gắn hash.
+- **Ghi chú**:
+
+### TECH-02 🟡 Media Focus Room phụ thuộc mixkit
+- **Vị trí**: [focus-room.js](src/main/webapp/assets/js/focus-room.js) — 11 link `assets.mixkit.co`
+- **Cách sửa**: tải file về `webapp/assets/media/` (kiểm tra giấy phép), có ảnh/âm thanh dự phòng khi lỗi mạng.
+- **Ghi chú**:
+
+### TECH-03 🟡 File quá lớn, style inline trong JS
+- **Hiện trạng**: `style.css` ~4.700 dòng, `app.js` ~1.500 dòng, `time-grid.js` ~1.200 dòng; `modals.js` dùng nhiều `style="..."`.
+- **Cách sửa**: tách CSS theo khu vực (`sidebar.css`, `grid.css`, `modals.css`, `focus.css`); chuyển style inline thành class; tách `app.js` thành `state.js`, `sidebar.js`, `header.js`.
+- **Ghi chú**:
+
+---
+
+## 5. Kiểm thử (TEST)
+
+### TEST-01 🟠 Unit test cho bộ phân tích tiếng Việt
+- **Vị trí**: [SmartSchedulerService.java](src/main/java/com/flowplan/service/SmartSchedulerService.java) (~570 dòng, ít test riêng)
+- **Cần test**: `thứ 2..7`, `chủ nhật`, `ngày mai`, `ngày kia`, `tuần sau`, `14h-15h30`, `14 giờ 30 phút`, `từ 9 đến 11`, `trong 45 phút`, `tại ...`, `lặp hàng tuần`, `mỗi ngày`, `T2-T6`, nhận diện task, chữ có dấu NFC/NFD.
+- **Ghi chú**:
+
+### TEST-02 🟠 CI chạy test tự động
+- **Cách sửa**: `.github/workflows/ci.yml` chạy `mvn -B test` (cài trình duyệt Playwright) trên mỗi push / PR.
+- **Ghi chú**:
+
+---
+
+## 6. Tính năng mới (FEAT)
+
+### FEAT-01 🟠 PWA
+- `manifest.json`, icon, service worker cache giao diện; cài lên màn hình chính; xem lịch offline; Web Push nhắc lịch kể cả khi đóng tab.
+- **Ghi chú**:
+
+### FEAT-02 🟠 Ghép Focus Room với Task
+- Chọn task trước khi bắt đầu phiên → hết phiên hỏi "Đã xong?" → tự đánh dấu hoàn thành.
+- Lưu lịch sử phiên (task, thời lượng, không gian) → đưa "giờ tập trung thực tế" vào Time DNA, biểu đồ streak theo ngày.
+- **Ghi chú**:
+
+### FEAT-03 🟡 Time-blocking
+- Danh sách task chưa xếp giờ ở thanh bên; kéo thả vào khung giờ trống; nút "Tự xếp" dùng `/api/schedule/free-slots`.
+- **Ghi chú**:
+
+### FEAT-04 🟡 Đồng bộ Google Calendar
+- OAuth Google, đồng bộ hai chiều (hiện chỉ có nhập/xuất `.ics` thủ công trong [calendar-engine.js](src/main/webapp/assets/js/calendar-engine.js)).
+- **Ghi chú**:
+
+### FEAT-05 🟡 Đăng nhập bằng Google
+- **Ghi chú**:
+
+### FEAT-06 ⚪ Gõ nhanh nâng cao
+- Nhiều sự kiện trong một câu ("Họp 9h, ăn trưa 12h"); gợi ý tự hoàn thành khi gõ; nhập bằng giọng nói (Web Speech API, tiếng Việt).
+- **Ghi chú**:
+
+### FEAT-07 ⚪ Báo cáo tuần / tháng
+- Tổng hợp giờ theo bộ lịch, task hoàn thành, giờ tập trung; gửi email hoặc xuất PDF.
+- **Ghi chú**:
+
+### FEAT-08 ⚪ Chia sẻ lịch / lịch nhóm
+- Chia sẻ bộ lịch chỉ xem / chỉnh sửa; mời khách vào sự kiện qua email.
+- **Ghi chú**:
+
+---
+
+## 7. Điểm mạnh cần giữ (không phá khi sửa)
+
+- Gõ nhanh tiếng Việt nhận đúng giờ, địa điểm, lặp lại, phân biệt Task.
+- Giao diện sáng / tối chăm chút, font Lexend, Thứ 7 / CN màu đỏ, hiệu ứng mượt.
+- Dropdown tùy biến `fp-select` ([modals.js:81](src/main/webapp/assets/js/modals.js:81)).
+- Mật khẩu PBKDF2, cookie `HttpOnly` + `SameSite=Lax`, chữ ký HMAC.
+- Phòng Tập Trung 3D, 12 không gian, Pomodoro, Zen mode.
+- Nhập / xuất `.ics`, thông báo nhắc lịch trên trình duyệt.
+
+## 8. Nhật ký thay đổi
+
+| Ngày | Mã | Việc đã làm | Commit |
+|---|---|---|---|
+| | | | |

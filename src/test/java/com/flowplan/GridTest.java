@@ -13,6 +13,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.BoundingBox;
 import java.lang.reflect.Method;
+import java.util.List;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.AfterMethod;
@@ -38,12 +39,12 @@ public class GridTest {
         playwright = Playwright.create();
         try {
             browser = playwright.chromium().launch(
-                    new BrowserType.LaunchOptions().setChannel("chrome").setHeadless(false).setSlowMo(400)
-            );
+                    new BrowserType.LaunchOptions().setChannel("chrome").setHeadless(false).setSlowMo(2000)
+                            .setArgs(List.of("--start-maximized")));
         } catch (RuntimeException e) {
             browser = playwright.chromium().launch(
-                    new BrowserType.LaunchOptions().setHeadless(false).setSlowMo(400)
-            );
+                    new BrowserType.LaunchOptions().setHeadless(false).setSlowMo(1000)
+                            .setArgs(List.of("--start-maximized")));
         }
     }
 
@@ -53,7 +54,7 @@ public class GridTest {
         if (method.getName().endsWith("Unit")) {
             return;
         }
-        context = browser.newContext(new Browser.NewContextOptions().setViewportSize(1440, 900));
+        context = browser.newContext(new Browser.NewContextOptions().setViewportSize(null));
         context.addInitScript("window.__FLOWPLAN_TEST_NOW__ = '2026-12-01T08:30:00';");
         page = context.newPage();
         page.setDefaultTimeout(10_000);
@@ -101,7 +102,9 @@ public class GridTest {
         page.getByTestId("btn-gcal-save").click();
         assertThat(page.getByTestId("gcal-event-modal")).isHidden();
 
-        assertThat(col.locator("[data-gcal-event='true']", new Locator.LocatorOptions().setHasText("Thiết kế giao diện"))).isVisible();
+        assertThat(
+                col.locator("[data-gcal-event='true']", new Locator.LocatorOptions().setHasText("Thiết kế giao diện")))
+                .isVisible();
     }
 
     @Test(priority = 2, description = "TC-GRID-02")

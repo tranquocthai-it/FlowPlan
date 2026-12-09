@@ -14,6 +14,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import java.lang.reflect.Method;
+import java.util.List;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.AfterMethod;
@@ -39,12 +40,12 @@ public class ScheduleTest {
         playwright = Playwright.create();
         try {
             browser = playwright.chromium().launch(
-                    new BrowserType.LaunchOptions().setChannel("chrome").setHeadless(false).setSlowMo(400)
-            );
+                    new BrowserType.LaunchOptions().setChannel("chrome").setHeadless(false).setSlowMo(2000)
+                            .setArgs(List.of("--start-maximized")));
         } catch (RuntimeException e) {
             browser = playwright.chromium().launch(
-                    new BrowserType.LaunchOptions().setHeadless(false).setSlowMo(400)
-            );
+                    new BrowserType.LaunchOptions().setHeadless(false).setSlowMo(1000)
+                            .setArgs(List.of("--start-maximized")));
         }
     }
 
@@ -54,7 +55,7 @@ public class ScheduleTest {
         if (method.getName().endsWith("Unit")) {
             return;
         }
-        context = browser.newContext(new Browser.NewContextOptions().setViewportSize(1440, 900));
+        context = browser.newContext(new Browser.NewContextOptions().setViewportSize(null));
         context.addInitScript("window.__FLOWPLAN_TEST_NOW__ = '2026-12-01T08:30:00';");
         page = context.newPage();
         page.setDefaultTimeout(10_000);
@@ -101,13 +102,16 @@ public class ScheduleTest {
 
         assertThat(page.getByTestId("gcal-event-modal")).isHidden();
 
-        Locator card = page.locator("[data-gcal-event='true']", new Page.LocatorOptions().setHasText("Họp nhóm ASM")).first();
+        Locator card = page.locator("[data-gcal-event='true']", new Page.LocatorOptions().setHasText("Họp nhóm ASM"))
+                .first();
         assertThat(card).isVisible();
         assertThat(card).containsText("08:00 – 09:30");
         assertThat(card).containsText("Phòng họp B1");
 
         page.reload();
-        assertThat(page.locator("[data-gcal-event='true']", new Page.LocatorOptions().setHasText("Họp nhóm ASM")).first()).isVisible();
+        assertThat(
+                page.locator("[data-gcal-event='true']", new Page.LocatorOptions().setHasText("Họp nhóm ASM")).first())
+                .isVisible();
     }
 
     @Test(priority = 2, description = "TC-SCHEDULE-02")
@@ -139,7 +143,8 @@ public class ScheduleTest {
 
         page.getByTestId("btn-magic-submit").click();
         assertThat(page.getByTestId("magic-schedule-modal")).isHidden();
-        assertThat(page.locator("[data-gcal-event='true']", new Page.LocatorOptions().setHasText("Ôn tập SOF3033")).first()).isVisible();
+        assertThat(page.locator("[data-gcal-event='true']", new Page.LocatorOptions().setHasText("Ôn tập SOF3033"))
+                .first()).isVisible();
     }
 
     @Test(priority = 4, description = "TC-SCHEDULE-08")

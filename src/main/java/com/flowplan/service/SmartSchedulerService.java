@@ -7,6 +7,7 @@ import com.flowplan.model.ParsedSchedule;
 import com.flowplan.model.TimeConflict;
 import com.flowplan.model.UserCalendar;
 import com.flowplan.model.WeeklyTimeDna;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,7 +30,7 @@ public class SmartSchedulerService {
             "(?iu)(?:^|\\s)(việc cần làm|task|nộp bài|nộp báo cáo|mua sắm|nhắc nhở)(?:\\s|$)"
     );
     private static final Pattern LOCATION_PATTERN = Pattern.compile(
-            "(?iu)(?:^|\\s)(?:tại|ở)\\s+([^,;]+?)(?=\\s+(?:lặp|mỗi|hàng|hằng|cả ngày|hôm nay|ngày mai|ngày kia|thứ\\s+[2-7]|chủ nhật|\\d{1,2}[h:]|\\d{1,2}/\\d{1,2})|$)"
+            "(?iu)(?:^|\\s)(?:tại|ở)\\s+([^,;]+?)(?=\\s+(?:lặp|mỗi|hàng|hằng|cả ngày|hôm nay|ngày mai|ngày kia|thứ\\s+[2-7]|chủ nhật|\\d{1,2}(?:[h:]|\\s*giờ)|\\d{1,2}/\\d{1,2})|$)"
     );
     private static final Pattern DAILY_PATTERN = Pattern.compile("(?iu)(?:lặp\\s+)?(?:mỗi ngày|hằng ngày|hàng ngày)");
     private static final Pattern WEEKDAYS_PATTERN = Pattern.compile("(?iu)(?:lặp\\s+)?(?:t2\\s*[-–]\\s*t6|thứ\\s*2\\s*(?:đến|-|–)\\s*thứ\\s*6|ngày làm việc)");
@@ -48,10 +49,10 @@ public class SmartSchedulerService {
     private static final Pattern WEEKDAY_PATTERN = Pattern.compile("(?iu)(?:^|\\s)(?:thứ\\s*([2-7])|t([2-7])|chủ nhật|cn)(?=\\s|$)");
 
     private static final Pattern TIME_RANGE_PATTERN = Pattern.compile(
-            "(?iu)(\\d{1,2})(?:[h:](\\d{1,2})?)?\\s*(?:-|–|đến|tới)\\s*(\\d{1,2})(?:[h:](\\d{1,2})?)?(?!\\d)"
+            "(?iu)(?:từ\\s+)?(\\d{1,2})(?:(?:[h:]|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?)?\\s*(?:-|–|đến|tới)\\s*(\\d{1,2})(?:(?:[h:]|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?)?(?!\\d)"
     );
     private static final Pattern SINGLE_TIME_PATTERN = Pattern.compile(
-            "(?iu)(?:lúc\\s+)?(\\d{1,2})(?:h(\\d{1,2})?|:(\\d{2}))(?!\\d)"
+            "(?iu)(?:lúc\\s+)?(\\d{1,2})(?:(?:h|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?|:(\\d{2}))(?!\\d)"
     );
     private static final Pattern DURATION_PATTERN = Pattern.compile(
             "(?iu)(?:trong\\s+)?(\\d+(?:[.,]\\d+)?)\\s*(phút|p|tiếng|giờ|g)(?=\\s|$)"
@@ -73,7 +74,8 @@ public class SmartSchedulerService {
             List<CalendarItem> existingItems,
             List<UserCalendar> calendars
     ) {
-        String text = rawInput == null ? "" : rawInput.trim();
+        String normalizedRaw = rawInput == null ? "" : Normalizer.normalize(rawInput.trim(), Normalizer.Form.NFC);
+        String text = normalizedRaw;
         String startDate = baseDateStr;
         String endDate = baseDateStr;
         int startMins = 9 * 60;
@@ -259,7 +261,7 @@ public class SmartSchedulerService {
                 .trim();
 
         ParsedSchedule result = new ParsedSchedule();
-        result.setTitle(cleanTitle.isEmpty() ? (rawInput == null ? "" : rawInput.trim()) : cleanTitle);
+        result.setTitle(cleanTitle.isEmpty() ? normalizedRaw : cleanTitle);
         result.setStartDate(startDate);
         result.setEndDate(endDate);
         result.setStartTime(CalendarEngineService.minutesToTimeStr(startMins));
@@ -555,7 +557,7 @@ public class SmartSchedulerService {
 
     private boolean hasTimeMarker(String matched) {
         String lower = matched.toLowerCase(Locale.ROOT);
-        return lower.contains("h") || lower.contains(":") || lower.contains("đến") || lower.contains("tới");
+        return lower.contains("h") || lower.contains(":") || lower.contains("giờ") || lower.contains("đến") || lower.contains("tới");
     }
 
     private String replaceFirstLiteral(String source, String target, String replacement) {

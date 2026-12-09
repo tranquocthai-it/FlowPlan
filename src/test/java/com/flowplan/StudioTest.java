@@ -14,6 +14,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import java.lang.reflect.Method;
+import java.util.List;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.AfterMethod;
@@ -41,12 +42,12 @@ public class StudioTest {
         playwright = Playwright.create();
         try {
             browser = playwright.chromium().launch(
-                    new BrowserType.LaunchOptions().setChannel("chrome").setHeadless(false).setSlowMo(400)
-            );
+                    new BrowserType.LaunchOptions().setChannel("chrome").setHeadless(false).setSlowMo(2000)
+                            .setArgs(List.of("--start-maximized")));
         } catch (RuntimeException e) {
             browser = playwright.chromium().launch(
-                    new BrowserType.LaunchOptions().setHeadless(false).setSlowMo(400)
-            );
+                    new BrowserType.LaunchOptions().setHeadless(false).setSlowMo(1000)
+                            .setArgs(List.of("--start-maximized")));
         }
     }
 
@@ -56,7 +57,7 @@ public class StudioTest {
         if (method.getName().endsWith("Unit")) {
             return;
         }
-        context = browser.newContext(new Browser.NewContextOptions().setViewportSize(1440, 900));
+        context = browser.newContext(new Browser.NewContextOptions().setViewportSize(null));
         context.addInitScript("window.__FLOWPLAN_TEST_NOW__ = '2026-12-01T08:30:00';");
         page = context.newPage();
         page.setDefaultTimeout(10_000);
@@ -138,8 +139,7 @@ public class StudioTest {
         WeeklyTimeDna dna = smartService.analyzeWeeklyTimeDna(
                 scheduleService.listItems(null),
                 scheduleService.listCalendars(),
-                "2026-12-01"
-        );
+                "2026-12-01");
         Assert.assertEquals(dna.getWeekStart(), "2026-11-30");
         Assert.assertEquals(dna.getWeekEnd(), "2026-12-06");
         Assert.assertTrue(dna.getTotalMinutes() > 0);
@@ -166,6 +166,9 @@ public class StudioTest {
         page.getByTestId("btn-gcal-save").click();
         assertThat(page.getByTestId("gcal-event-modal")).isHidden();
 
-        assertThat(page.locator("[data-gcal-event='true']", new Page.LocatorOptions().setHasText("Tự học React nâng cao")).first()).isVisible();
+        assertThat(
+                page.locator("[data-gcal-event='true']", new Page.LocatorOptions().setHasText("Tự học React nâng cao"))
+                        .first())
+                .isVisible();
     }
 }

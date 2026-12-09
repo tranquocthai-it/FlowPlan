@@ -11,8 +11,257 @@ import {
     animateOverlayEnter,
     capturePillState,
     mountSlidingPill,
+    prefersReducedMotion,
     tweenFromTo,
-} from './motion.js?v=20261207-1';
+} from './motion.js?v=20261207-22';
+
+let activeFpSelect = null;
+let fpGlobalBound = false;
+
+function getSelectPortal() {
+    let portal = document.getElementById('fp-select-portal');
+    if (!portal) {
+        portal = document.createElement('div');
+        portal.id = 'fp-select-portal';
+        portal.className = 'fp-select-portal';
+        document.body.appendChild(portal);
+    }
+    return portal;
+}
+
+export function closeActiveCustomSelect(animate = true) {
+    if (activeFpSelect) {
+        activeFpSelect.close(animate);
+    }
+}
+
+function ensureCustomSelectGlobals() {
+    if (fpGlobalBound || typeof window === 'undefined') return;
+    fpGlobalBound = true;
+
+    document.addEventListener('pointerdown', (e) => {
+        if (!activeFpSelect) return;
+        if (activeFpSelect.wrapper.contains(e.target) || activeFpSelect.menuEl.contains(e.target)) {
+            return;
+        }
+        activeFpSelect.close(true);
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (!activeFpSelect) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            const btn = activeFpSelect.triggerBtn;
+            activeFpSelect.close(true);
+            btn?.focus();
+            return;
+        }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeFpSelect.moveFocus(e.key === 'ArrowDown' ? 1 : -1);
+            return;
+        }
+        if (e.key === 'Enter' || e.key === ' ') {
+            if (document.activeElement && activeFpSelect.menuEl.contains(document.activeElement)) {
+                e.preventDefault();
+                document.activeElement.click();
+            }
+        }
+    }, true);
+
+    window.addEventListener('resize', () => closeActiveCustomSelect(false));
+    document.addEventListener('scroll', (e) => {
+        if (activeFpSelect && !activeFpSelect.menuEl.contains(e.target)) {
+            closeActiveCustomSelect(false);
+        }
+    }, true);
+}
+
+function upgradeCustomSelects(container) {
+    if (!container) return;
+    ensureCustomSelectGlobals();
+
+    container.querySelectorAll('select.field-select').forEach((selectEl) => {
+        if (selectEl.closest('.fp-select')) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'fp-select';
+        if (selectEl.style.flex) {
+            wrapper.style.flex = selectEl.style.flex;
+            selectEl.style.flex = '';
+        }
+        if (selectEl.style.width) {
+            wrapper.style.width = selectEl.style.width;
+            selectEl.style.width = '';
+        }
+
+        selectEl.parentNode.insertBefore(wrapper, selectEl);
+        wrapper.appendChild(selectEl);
+        selectEl.classList.add('fp-select-native');
+        selectEl.tabIndex = -1;
+
+        const triggerBtn = document.createElement('button');
+        triggerBtn.type = 'button';
+        triggerBtn.className = 'fp-select-trigger';
+        triggerBtn.setAttribute('aria-haspopup', 'listbox');
+        triggerBtn.setAttribute('aria-expanded', 'false');
+        wrapper.appendChild(triggerBtn);
+
+        const leadIcon = selectEl.dataset.fpIcon || '';
+
+        const syncTriggerUI = () => {
+            const opt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+            const label = opt ? opt.textContent.trim() : '';
+            const dotColor = opt?.dataset?.dot || '';
+            const leadHtml = dotColor
+                ? `<span class="fp-select-dot" style="background:${esc(dotColor)}"></span>`
+                : (leadIcon ? `<span class="fp-select-lead-icon">${icon(leadIcon, 13)}</span>` : '');
+
+            triggerBtn.innerHTML = `
+                ${leadHtml}
+                <span class="fp-select-label">${esc(label)}</span>
+                <span class="fp-select-chevron">${icon('chevronDown', 14)}</span>
+            `;
+        };
+
+        syncTriggerUI();
+        selectEl.addEventListener('change', syncTriggerUI);
+
+        const openMenu = () => {
+            if (activeFpSelect?.wrapper === wrapper) {
+                activeFpSelect.close(true);
+                return;
+            }
+            closeActiveCustomSelect(false);
+
+            const portal = getSelectPortal();
+            const menuEl = document.createElement('div');
+            menuEl.className = 'fp-select-menu';
+            menuEl.setAttribute('role', 'listbox');
+
+            const optionsArr = Array.from(selectEl.options);
+            menuEl.innerHTML = optionsArr.map((opt, idx) => {
+                const isSelected = idx === selectEl.selectedIndex;
+                const dotColor = opt.dataset.dot || '';
+                return `
+                    <button type="button"
+                            role="option"
+                            class="fp-select-option ${isSelected ? 'is-selected' : ''}"
+                            data-opt-idx="${idx}"
+                            aria-selected="${isSelected}">
+                        ${dotColor ? `<span class="fp-select-dot" style="background:${esc(dotColor)}"></span>` : ''}
+                        <span class="fp-select-opt-text">${esc(opt.textContent.trim())}</span>
+                        <span class="fp-select-check">${isSelected ? icon('check', 14) : ''}</span>
+                    </button>
+                `;
+            }).join('');
+
+            portal.appendChild(menuEl);
+            wrapper.classList.add('is-open');
+            triggerBtn.setAttribute('aria-expanded', 'true');
+
+            const rect = triggerBtn.getBoundingClientRect();
+            const minW = Math.max(rect.width, Number(selectEl.dataset.fpMinWidth || 184));
+            menuEl.style.minWidth = `${Math.round(minW)}px`;
+            menuEl.style.maxWidth = `${Math.min(340, window.innerWidth - 24)}px`;
+
+            const menuRect = menuEl.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const openUpward = spaceBelow < menuRect.height + 14 && rect.top > menuRect.height + 14;
+
+            let left = rect.left;
+            if (left + menuRect.width > window.innerWidth - 12) {
+                left = Math.max(12, rect.right - menuRect.width);
+            }
+            const top = openUpward
+                ? Math.max(12, rect.top - menuRect.height - 6)
+                : Math.min(window.innerHeight - menuRect.height - 12, rect.bottom + 6);
+
+            menuEl.style.left = `${Math.round(left)}px`;
+            menuEl.style.top = `${Math.round(top)}px`;
+            menuEl.style.transformOrigin = openUpward ? 'bottom center' : 'top center';
+
+            const selectedBtn = menuEl.querySelector('.fp-select-option.is-selected');
+            if (selectedBtn) {
+                selectedBtn.scrollIntoView({ block: 'nearest' });
+            }
+
+            if (!prefersReducedMotion() && typeof menuEl.animate === 'function') {
+                menuEl.animate(
+                    [
+                        { opacity: 0, transform: `translateY(${openUpward ? 6 : -6}px) scale(0.95)` },
+                        { opacity: 1, transform: 'translateY(0) scale(1)' },
+                    ],
+                    { duration: 185, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                );
+            }
+
+            let focusIdx = Math.max(0, selectEl.selectedIndex);
+            const optBtns = Array.from(menuEl.querySelectorAll('.fp-select-option'));
+
+            const close = (animate = true) => {
+                if (!activeFpSelect || activeFpSelect.menuEl !== menuEl) return;
+                activeFpSelect = null;
+                wrapper.classList.remove('is-open');
+                triggerBtn.setAttribute('aria-expanded', 'false');
+
+                if (animate && !prefersReducedMotion() && typeof menuEl.animate === 'function') {
+                    menuEl.style.pointerEvents = 'none';
+                    const anim = menuEl.animate(
+                        [
+                            { opacity: 1, transform: 'translateY(0) scale(1)' },
+                            { opacity: 0, transform: `translateY(${openUpward ? 4 : -4}px) scale(0.96)` },
+                        ],
+                        { duration: 135, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+                    );
+                    anim.onfinish = () => menuEl.remove();
+                } else {
+                    menuEl.remove();
+                }
+            };
+
+            const moveFocus = (delta) => {
+                if (optBtns.length === 0) return;
+                focusIdx = (focusIdx + delta + optBtns.length) % optBtns.length;
+                optBtns.forEach((b, i) => b.classList.toggle('is-focused', i === focusIdx));
+                optBtns[focusIdx].focus();
+                optBtns[focusIdx].scrollIntoView({ block: 'nearest' });
+            };
+
+            menuEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-opt-idx]');
+                if (!btn) return;
+                e.stopPropagation();
+                const pickedIdx = Number(btn.dataset.optIdx);
+                if (!Number.isNaN(pickedIdx) && selectEl.selectedIndex !== pickedIdx) {
+                    selectEl.selectedIndex = pickedIdx;
+                    selectEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                syncTriggerUI();
+                close(true);
+            });
+
+            activeFpSelect = { wrapper, triggerBtn, menuEl, selectEl, close, moveFocus };
+        };
+
+        triggerBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openMenu();
+        });
+
+        triggerBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!activeFpSelect || activeFpSelect.wrapper !== wrapper) {
+                    openMenu();
+                }
+            }
+        });
+    });
+}
 
 /**
  * Các lớp phủ tương tác và Ngăn phải:
@@ -170,6 +419,7 @@ export function renderDetailPopover(root, state, handlers) {
 export function renderEventModal(root, state, handlers) {
     const init = state.modalInit;
     if (!init) {
+        closeActiveCustomSelect(false);
         if (wasEventModalOpen) {
             const card = root.querySelector('.modal-card');
             if (card) animateGhostExit(card, { opacity: 0, scale: 0.94, y: 10, zIndex: 72 }, 0.18);
@@ -241,7 +491,7 @@ export function renderEventModal(root, state, handlers) {
                     </div>
 
                     <div class="field-row">
-                        <select class="field-select" data-testid="gcal-modal-recurrence" style="flex:1">
+                        <select class="field-select" data-testid="gcal-modal-recurrence" data-fp-icon="repeat" style="flex:1">
                             ${['none', 'daily', 'weekly', 'weekdays', 'monthly', 'yearly'].map((r) => `
                                 <option value="${r}" ${recurrence === r ? 'selected' : ''}>
                                     ${esc(getRecurrenceLabel(r, startDate))}
@@ -250,7 +500,7 @@ export function renderEventModal(root, state, handlers) {
                         </select>
                         <select class="field-select" data-testid="gcal-modal-calendar" style="flex:1">
                             ${state.calendars.map((c) => `
-                                <option value="${esc(c.id)}" ${defaultCalId === c.id ? 'selected' : ''}>${esc(c.name)}</option>
+                                <option value="${esc(c.id)}" data-dot="${esc(c.color)}" ${defaultCalId === c.id ? 'selected' : ''}>${esc(c.name)}</option>
                             `).join('')}
                         </select>
                     </div>
@@ -271,15 +521,15 @@ export function renderEventModal(root, state, handlers) {
                             `).join('')}
                         </div>
                         <select class="field-select" data-testid="gcal-modal-availability">
-                            <option value="busy" ${availability === 'busy' ? 'selected' : ''}>Trạng thái: Bận</option>
-                            <option value="free" ${availability === 'free' ? 'selected' : ''}>Trạng thái: Rảnh</option>
+                            <option value="busy" data-dot="#E11D48" ${availability === 'busy' ? 'selected' : ''}>Trạng thái: Bận</option>
+                            <option value="free" data-dot="#10B981" ${availability === 'free' ? 'selected' : ''}>Trạng thái: Rảnh</option>
                         </select>
                     </div>
 
                     <div class="field-row">
                         <input type="text" class="field-input" data-testid="gcal-modal-location" style="flex:1"
                                value="${esc(editing ? editing.location : '')}" placeholder="Thêm vị trí / địa điểm" />
-                        <select class="field-select" data-testid="gcal-modal-reminder">
+                        <select class="field-select" data-testid="gcal-modal-reminder" data-fp-icon="bell">
                             ${REMINDER_OPTIONS.map((opt) => `
                                 <option value="${opt.val}" ${currentReminder === opt.val ? 'selected' : ''}>${opt.label}</option>
                             `).join('')}
@@ -317,6 +567,7 @@ export function renderEventModal(root, state, handlers) {
     if (justOpened) {
         animateOverlayEnter(root.querySelector('#event-modal-backdrop'), '.modal-card');
     }
+    upgradeCustomSelects(root);
 
     const startInput = root.querySelector('[data-testid="gcal-modal-start-date"]');
     const endInput = root.querySelector('[data-testid="gcal-modal-end-date"]');
@@ -373,7 +624,10 @@ export function renderEventModal(root, state, handlers) {
             });
             if (kindInput.value === 'task') {
                 const calSel = root.querySelector('[data-testid="gcal-modal-calendar"]');
-                if (calSel.querySelector('option[value="cal-tasks"]')) calSel.value = 'cal-tasks';
+                if (calSel.querySelector('option[value="cal-tasks"]')) {
+                    calSel.value = 'cal-tasks';
+                    calSel.dispatchEvent(new Event('change', { bubbles: true }));
+                }
             }
         });
     });
@@ -441,6 +695,7 @@ export function renderEventModal(root, state, handlers) {
 
 export function renderMagicModal(root, state, handlers) {
     if (!state.isMagicOpen) {
+        closeActiveCustomSelect(false);
         if (wasMagicModalOpen) {
             const card = root.querySelector('.magic-card');
             if (card) animateGhostExit(card, { opacity: 0, scale: 0.95, y: -8, zIndex: 72 }, 0.18);
@@ -457,6 +712,7 @@ export function renderMagicModal(root, state, handlers) {
     wasMagicModalOpen = true;
     let currentParsed = null;
     let hadPreview = false;
+    let selectedMagicCalId = state.calendars[0]?.id || 'cal-personal';
 
     root.innerHTML = `
         <div class="backdrop" id="magic-backdrop" style="align-items:flex-start;padding-top:11vh">
@@ -500,6 +756,7 @@ export function renderMagicModal(root, state, handlers) {
     };
 
     const renderPreview = (parsed) => {
+        closeActiveCustomSelect(false);
         currentParsed = parsed;
         const conflictHtml = parsed.conflictItem
             ? `<div class="conflict-card" style="flex-direction:row;align-items:center">${icon('alertTriangle', 15)}<span>Trùng khung giờ với <strong>&ldquo;${esc(parsed.conflictItem.title)}&rdquo;</strong> (${esc(parsed.conflictItem.startTime)} – ${esc(parsed.conflictItem.endTime)})</span></div>`
@@ -508,14 +765,16 @@ export function renderMagicModal(root, state, handlers) {
         bodyArea.innerHTML = `
             <div class="magic-preview-box" data-testid="magic-parsed-preview">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-                    <div>
+                    <div style="min-width:0;flex:1">
                         <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--sky-600)">
                             ${parsed.kind === 'task' ? 'Nhận diện: Việc cần làm (Task)' : 'Nhận diện: Sự kiện lịch'}
                         </div>
                         <div style="font-size:16px;font-weight:700;margin-top:2px">${esc(parsed.title)}</div>
                     </div>
-                    <select id="magic-cal-select" class="field-select">
-                        ${state.calendars.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}
+                    <select id="magic-cal-select" class="field-select" data-fp-min-width="192">
+                        ${state.calendars.map((c) => `
+                            <option value="${esc(c.id)}" data-dot="${esc(c.color)}" ${selectedMagicCalId === c.id ? 'selected' : ''}>${esc(c.name)}</option>
+                        `).join('')}
                     </select>
                 </div>
                 <div class="chip-row tabular-nums">
@@ -530,6 +789,11 @@ export function renderMagicModal(root, state, handlers) {
                 </div>
             </div>
         `;
+        const calSelectEl = bodyArea.querySelector('#magic-cal-select');
+        calSelectEl?.addEventListener('change', () => {
+            selectedMagicCalId = calSelectEl.value;
+        });
+        upgradeCustomSelects(bodyArea);
         if (!hadPreview) {
             hadPreview = true;
             tweenFromTo(
