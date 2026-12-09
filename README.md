@@ -22,7 +22,7 @@
 
 | Thành phần | Công nghệ |
 |---|---|
-| Backend | Java 21, Jakarta Servlet 6.0, Embedded Apache Tomcat 10.1, Jackson |
+| Backend | Java 21, Jakarta Servlet 6.1, Embedded Apache Tomcat 11, Jackson |
 | Frontend | HTML / CSS / JavaScript thuần (ES modules), GSAP |
 | Lưu trữ | File JSON (mặc định) hoặc PostgreSQL / MySQL qua HikariCP |
 | Kiểm thử | TestNG + Playwright Java (E2E) |

@@ -11,7 +11,7 @@ file tĩnh (giao diện) vừa phục vụ REST API `/api/*`. Không dùng frame
 Trình duyệt (HTML/CSS/JS ES modules, GSAP)
         │  fetch JSON, cookie FLOWPLAN_SESSION
         ▼
-Embedded Tomcat 10.1 (FlowPlanServer)
+Embedded Tomcat 11 (FlowPlanServer)
  ├─ DefaultServlet          → src/main/webapp (giao diện)
  ├─ ApiEncodingAndCorsFilter → /api/*  (UTF-8, header)
  └─ Servlet REST            → /api/auth, /api/events, /api/calendars, /api/schedule, /api/health
