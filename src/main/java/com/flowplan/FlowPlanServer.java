@@ -1,6 +1,7 @@
 package com.flowplan;
 
 import com.flowplan.config.AppContext;
+import com.flowplan.config.StartupChecks;
 import com.flowplan.filter.ApiEncodingAndCorsFilter;
 import com.flowplan.servlet.AuthServlet;
 import com.flowplan.servlet.CalendarServlet;
@@ -11,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.logging.LogManager;
 import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
@@ -148,6 +150,13 @@ public class FlowPlanServer {
     }
 
     public static void main(String[] args) throws Exception {
+        List<String> configProblems = StartupChecks.problems(System.getenv());
+        if (!configProblems.isEmpty()) {
+            System.err.println("FlowPlan không khởi động vì cấu hình chưa đủ:");
+            configProblems.forEach(p -> System.err.println("  - " + p));
+            System.exit(1);
+        }
+
         int port = 8080;
         String envPort = System.getenv("PORT");
         if (envPort != null && !envPort.isBlank()) {
@@ -166,7 +175,7 @@ public class FlowPlanServer {
         int runningPort = server.start(port, storeFile);
 
         System.out.println("=========================================================");
-        System.out.println("  FlowPlan Studio (Java Servlet + Embedded Tomcat 10)");
+        System.out.println("  FlowPlan Studio (Java Servlet + Embedded Tomcat 11)");
         System.out.println("  Giao diện Web : http://localhost:" + runningPort);
         System.out.println("  Health Check  : http://localhost:" + runningPort + "/api/health");
         System.out.println("  Kho lưu trữ   : " + AppContext.getInstance().getStorageMode());
