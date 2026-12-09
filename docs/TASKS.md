@@ -12,7 +12,7 @@
 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| Sắp xếp tài liệu: ROADMAP chuyển vào `docs/` | Xong | Xem nhật ký |
+| Kế hoạch kiến trúc đích 9–10 (thiết kế + ADR 0002–0007) | Chờ chủ dự án duyệt | `docs/design/architecture-target.md` |
 
 ## Việc tiếp theo (theo thứ tự)
 
@@ -23,8 +23,11 @@
 5. Giai đoạn 1: BUG-01 + TEST-01 (test parser trước, rồi sửa mốc ngày).
 6. Cập nhật ROADMAP theo kết quả đánh giá 2026-12-09 (hạ SEC-04, thêm lỗi cookie `/me`, thu hồi token,
    lộ thông tin lỗi 500, ảnh base64 trong user, múi giờ server).
+7. Sau khi kiến trúc đích được duyệt và giai đoạn 0 xong: bắt đầu ARCH-01 (xem `docs/ROADMAP.md` mục 4b).
 
 ## Đang chờ chủ dự án
+
+- Duyệt thiết kế kiến trúc đích và ADR 0002–0007 (đang ở trạng thái Đề xuất).
 
 - Chọn giấy phép (đề xuất MIT) để thêm file `LICENSE`.
 - Quyết định có push các commit local lên GitHub hay chưa.
@@ -39,6 +42,7 @@
 
 | Ngày | Việc đã làm | Commit |
 |---|---|---|
+| 2026-12-09 | Viết thiết kế kiến trúc đích (10 tiêu chí, cấu trúc gói, lộ trình ARCH-01…12) và ADR 0002–0007; thêm mục ARCH vào ROADMAP | `docs: add target architecture design and ADRs 0002-0007` |
 | 2026-12-09 | Nhận xét kiến trúc hiện tại (không đổi code); đề xuất đã nằm trong kế hoạch giai đoạn 2 | — |
 | 2026-12-09 | Chuyển `ROADMAP.md` vào `docs/`, sửa đường dẫn liên quan; gốc repo chỉ giữ file theo chuẩn GitHub / công cụ | `docs: move ROADMAP into docs/` |
 | 2026-12-09 | Dựng bộ tài liệu: CLAUDE.md, CONTRIBUTING.md, CHANGELOG.md, docs/TASKS.md, docs/ARCHITECTURE.md, docs/TESTING.md, ADR 0001, mẫu PR / Issue | `docs: add project documentation set…` |

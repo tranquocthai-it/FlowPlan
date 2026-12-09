@@ -7,7 +7,7 @@
 
 ## Cách dùng
 
-- **Mã mục**: `BUG-xx` lỗi · `UI-xx` giao diện · `SEC-xx` bảo mật / dữ liệu · `TECH-xx` kỹ thuật · `TEST-xx` kiểm thử · `FEAT-xx` tính năng mới.
+- **Mã mục**: `BUG-xx` lỗi · `UI-xx` giao diện · `SEC-xx` bảo mật / dữ liệu · `TECH-xx` kỹ thuật · `ARCH-xx` kiến trúc · `TEST-xx` kiểm thử · `FEAT-xx` tính năng mới.
 - **Ưu tiên**: 🔴 P0 làm ngay · 🟠 P1 nên làm sớm · 🟡 P2 khi có thời gian · ⚪ P3 ý tưởng.
 - **Công sức**: S (< 1 giờ) · M (nửa ngày) · L (1–3 ngày) · XL (> 3 ngày).
 - Khi sửa xong: đánh `[x]`, điền ghi chú, chạy `mvn test`.
@@ -34,6 +34,18 @@
 | SEC-05 | 🟡 P2 | M | Chưa có quên mật khẩu | ⬜ |
 | TECH-02 | 🟡 P2 | M | Media Focus Room tải trực tiếp từ mixkit | ⬜ |
 | TECH-03 | 🟡 P2 | L | File quá lớn, style inline trong JS | ⬜ |
+| ARCH-01 | 🟠 P1 | M | `AppConfig` kiểu chặt + `Clock` truyền vào | ⬜ |
+| ARCH-02 | 🟠 P1 | M | Composition root, DI qua constructor, bỏ `AppContext.getInstance()` | ⬜ |
+| ARCH-03 | 🟠 P1 | S | ArchUnit kiểm tra luật phân tầng | ⬜ |
+| ARCH-04 | 🟠 P1 | M | SLF4J + Logback, `requestId`, lỗi `problem+json` | ⬜ |
+| ARCH-05 | 🟠 P1 | L | Router khai báo + DTO + `/api/v1` + OpenAPI | ⬜ |
+| ARCH-06 | 🟡 P2 | L | Chia gói theo tính năng | ⬜ |
+| ARCH-07 | 🟡 P2 | M | Tách `SmartSchedulerService` (parser / insights / slots) | ⬜ |
+| ARCH-08 | 🟡 P2 | L | Mô hình miền có kiểu (`LocalDate`, `TimeRange`, `zoneId`) | ⬜ |
+| ARCH-09 | 🟡 P2 | L | Flyway + schema quan hệ + migrate dữ liệu | ⬜ |
+| ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | ⬜ |
+| ARCH-11 | 🟡 P2 | XL | Frontend: Vite + module + store, gọi `/api/v1` | ⬜ |
+| ARCH-12 | 🟡 P2 | S | Xóa API cũ và `AppContext`, cập nhật tài liệu kiến trúc | ⬜ |
 | FEAT-01 | 🟠 P1 | L | PWA: cài lên điện thoại, offline, thông báo đẩy | ⬜ |
 | FEAT-02 | 🟠 P1 | L | Ghép Focus Room với Task + thống kê giờ tập trung | ⬜ |
 | FEAT-03 | 🟡 P2 | M | Kéo task vào khung giờ trống (time-blocking) | ⬜ |
@@ -146,6 +158,14 @@
 - **Hiện trạng**: `style.css` ~4.700 dòng, `app.js` ~1.500 dòng, `time-grid.js` ~1.200 dòng; `modals.js` dùng nhiều `style="..."`.
 - **Cách sửa**: tách CSS theo khu vực (`sidebar.css`, `grid.css`, `modals.css`, `focus.css`); chuyển style inline thành class; tách `app.js` thành `state.js`, `sidebar.js`, `header.js`.
 - **Ghi chú**:
+
+---
+
+## 4b. Kiến trúc (ARCH)
+
+Mục tiêu: nâng kiến trúc lên 9–10/10. Chi tiết, tiêu chí và thứ tự phụ thuộc:
+[docs/design/architecture-target.md](design/architecture-target.md); quyết định: ADR 0002–0007 trong [docs/adr/](adr/).
+Mỗi mã ARCH là một PR; làm theo thứ tự ARCH-01 → ARCH-12 (ARCH-10 làm được ngay sau ARCH-04).
 
 ---
 
