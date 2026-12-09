@@ -16,10 +16,12 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Sửa lỗi
+- Đăng nhập: `/api/auth/me` gia hạn phiên theo đúng lựa chọn "Ghi nhớ", tối đa 30 ngày kể từ lúc đăng nhập; trước đây mọi phiên bị đổi thành 90 ngày và kéo dài mãi (SEC-06, #28).
 - Ghi file JSON nguyên tử (file tạm + đổi tên), giữ bản `.bak`; file hỏng được giữ lại và tự khôi phục từ `.bak` thay vì bị coi là rỗng rồi ghi đè (SEC-02, #20).
 - Gõ nhanh: "thứ X", "ngày mai"… tính từ hôm nay thay vì ngày đang xem trên lịch (BUG-01, #18).
 
 ### Thay đổi
+- "Ghi nhớ đăng nhập" giữ phiên 30 ngày thay vì 90 ngày.
 - Nâng cấp thư viện: Tomcat 11, Servlet API 6.1, Jackson 2.23, HikariCP 7, Playwright 1.65, TestNG 7.12, Spotless 3, Maven 3.10.2; GitHub Actions lên bản mới (checkout 7, setup-java 6, codeql-action 4…).
 - Sửa `mvn compile exec:java` không chạy được do thiếu Servlet API (scope `provided`) trên classpath.
 - Định dạng lại toàn bộ code Java và JS/CSS frontend.
