@@ -31,10 +31,12 @@ File này được nạp tự động ở đầu mỗi phiên làm việc. Đọ
 ## 3. Lệnh hay dùng
 
 ```bash
-mvn compile exec:java                 # chạy server tại http://localhost:8080
-mvn test                              # chạy test, mở Chrome thật, chậm để trình diễn
-mvn test -Dheadless=true              # chạy test ẩn, nhanh (CI)
-mvn test -Dtest=ScheduleTest          # chạy một file test
+./mvnw compile exec:java              # chạy server tại http://localhost:8080 (Windows: mvnw.cmd)
+./mvnw test                           # chạy test, mở Chrome thật, chậm để trình diễn
+./mvnw test -Dheadless=true           # chạy test ẩn, nhanh
+./mvnw verify -Dheadless=true         # như CI: test + kiểm tra định dạng (Spotless)
+./mvnw spotless:apply                 # tự định dạng code Java trước khi commit
+./mvnw test -Dtest=ScheduleTest       # chạy một file test
 ```
 
 ## 4. Khi kết thúc một yêu cầu

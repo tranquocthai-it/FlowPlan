@@ -1,5 +1,8 @@
 # FlowPlan Studio
 
+[![CI](https://github.com/tranquocthai-it/FlowPlan/actions/workflows/ci.yml/badge.svg)](https://github.com/tranquocthai-it/FlowPlan/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/tranquocthai-it/FlowPlan/actions/workflows/codeql.yml/badge.svg)](https://github.com/tranquocthai-it/FlowPlan/actions/workflows/codeql.yml)
+
 Ứng dụng web **quản lý lịch trình cá nhân** kèm **Phòng Tập Trung Sâu (Focus Room)** — quản lý sự kiện, việc cần làm, nhiều bộ lịch, cùng trợ lý lịch trình thông minh hiểu tiếng Việt.
 
 ## Tính năng
@@ -45,10 +48,10 @@ src/
 
 ## Chạy dự án
 
-**Yêu cầu:** JDK 21, Maven 3.9+
+**Yêu cầu:** JDK 21 (không cần cài Maven, dùng Maven Wrapper `./mvnw` hoặc `mvnw.cmd` trên Windows)
 
 ```bash
-mvn compile exec:java
+./mvnw compile exec:java
 ```
 
 Mở trình duyệt tại <http://localhost:8080>.
