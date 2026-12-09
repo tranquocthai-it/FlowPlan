@@ -20,9 +20,7 @@
 2. Giai đoạn 0: chuyển các mục ROADMAP thành GitHub Issue.
 3. Thử deploy lên Render với Tomcat 11 (chưa kiểm tra sau nâng cấp).
 4. Giai đoạn 1: BUG-01 + TEST-01 (test parser trước, rồi sửa mốc ngày).
-5. Cập nhật ROADMAP theo kết quả đánh giá 2026-12-09 (hạ SEC-04, thêm lỗi cookie `/me`, thu hồi token,
-   lộ thông tin lỗi 500, ảnh base64 trong user, múi giờ server).
-6. Sau khi giai đoạn 0 xong: bắt đầu ARCH-01 (xem `docs/ROADMAP.md` mục 4b).
+5. Sau khi giai đoạn 0 xong: bắt đầu ARCH-01 (xem `docs/ROADMAP.md` mục 4b).
 
 ## Đang chờ chủ dự án
 
@@ -42,6 +40,7 @@
 
 | Ngày | Việc đã làm | Commit |
 |---|---|---|
+| 2026-12-09 | ROADMAP: đánh dấu TEST-02 xong, hạ SEC-04 xuống P2, thêm SEC-06/07/08, BUG-05, TECH-04 từ kết quả đánh giá | `docs: update roadmap with review findings` |
 | 2026-12-09 | Xử lý PR Dependabot: merge #11 (Actions); thay #12 bằng #14 (Tomcat 11, Playwright 1.65, Spotless 3, định dạng lại Java; 15/15 test); #13 sửa 5 lỗi luật `no-useless-assignment` của ESLint 10; thay #10 bằng #15 (ESLint 10) | #11, #13, #14, #15 |
 | 2026-12-09 | Giai đoạn 0: thêm ESLint + Prettier (đo trước: ESLint 1 lỗi, Prettier 11 file lệch), định dạng lại frontend, job CI `frontend`; sửa CodeQL tải Maven trước tracer; Dependabot gom nhóm và theo dõi npm | `ci: pre-download Maven…`, `build: add ESLint…`, `style: format frontend…`, `ci: lint and format-check…` |
 | 2026-12-09 | Đính chính: run đỏ thuộc PR Dependabot #4 (codeql-action v4), không phải `main`; các run xanh trước đó là của các PR Dependabot khác. `main` (`a81d29a`) xanh | — |
