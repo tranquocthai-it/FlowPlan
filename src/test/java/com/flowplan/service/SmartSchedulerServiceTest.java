@@ -4,6 +4,7 @@ import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
 import com.flowplan.model.ParsedSchedule;
+import com.flowplan.repository.JsonFileScheduleRepository;
 import java.text.Normalizer;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
@@ -143,5 +144,40 @@ public class SmartSchedulerServiceTest {
     public void handlesDecomposedUnicode() {
         String nfd = Normalizer.normalize("Họp ngày mai 9h", Normalizer.Form.NFD);
         assertEquals(parse(nfd).getStartDate(), "2026-12-08");
+    }
+
+    // ---- BUG-02: gợi ý bộ lịch theo từ khóa ----
+
+    @DataProvider
+    public Object[][] calendarSuggestions() {
+        return new Object[][] {
+            {"Họp review sprint thứ 3 10h", "cal-work"},
+            {"Gặp khách hàng ngày mai 14h", "cal-work"},
+            {"Ôn tập SOF3033 ngày mai 13h", "cal-study"},
+            {"Làm đồ án tốt nghiệp thứ 7 9h", "cal-study"},
+            {"Sinh nhật mẹ 20/12", "cal-holidays"},
+            {"Nộp báo cáo thứ 6 17h", "cal-tasks"},
+            {"Đi chợ chủ nhật 9h", "cal-personal"},
+        };
+    }
+
+    @Test(
+            dataProvider = "calendarSuggestions",
+            description = "BUG-02: gợi ý bộ lịch phù hợp thay vì luôn là Lịch cá nhân")
+    public void suggestsCalendarByKeyword(String text, String expectedCalendarId) {
+        ParsedSchedule p = parser.parseVietnameseScheduleText(
+                text, TODAY, TODAY, java.util.List.of(), JsonFileScheduleRepository.createDefaultCalendars());
+        assertEquals(p.getSuggestedCalendarId(), expectedCalendarId, text);
+    }
+
+    @Test(description = "BUG-02: không gợi ý bộ lịch mà người dùng không có")
+    public void doesNotSuggestMissingCalendar() {
+        java.util.List<com.flowplan.model.UserCalendar> onlyPersonal =
+                JsonFileScheduleRepository.createDefaultCalendars().stream()
+                        .filter(c -> c.getId().equals("cal-personal"))
+                        .toList();
+        ParsedSchedule p = parser.parseVietnameseScheduleText(
+                "Họp review thứ 3 10h", TODAY, TODAY, java.util.List.of(), onlyPersonal);
+        assertEquals(p.getSuggestedCalendarId(), "cal-personal");
     }
 }
