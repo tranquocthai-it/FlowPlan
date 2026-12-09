@@ -26,7 +26,7 @@ public class AuthServlet extends BaseJsonServlet {
                 body.put("authRequired", ctx.isAuthRequired());
                 body.put("storage", ctx.getStorageMode());
                 if (user.isPresent()) {
-                    auth.issueSessionCookie(req, resp, user.get(), true);
+                    auth.renewSessionCookie(req, resp);
                     body.put("authenticated", true);
                     body.put("user", user.get().toPublicView());
                 } else {

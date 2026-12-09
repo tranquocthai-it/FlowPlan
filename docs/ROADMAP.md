@@ -29,7 +29,7 @@
 | TECH-01 | 🟠 P1 | M | Cache-busting `?v=` sửa tay, dễ quên | ⬜ | #26 |
 | TEST-01 | 🟠 P1 | M | Thiếu unit test cho bộ phân tích tiếng Việt | ✅ | #27 |
 | TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ✅ | — |
-| SEC-06 | 🟠 P1 | S | `/api/auth/me` luôn gia hạn cookie 90 ngày, bỏ qua lựa chọn "Ghi nhớ" | ⬜ | #28 |
+| SEC-06 | 🟠 P1 | S | `/api/auth/me` luôn gia hạn cookie 90 ngày, bỏ qua lựa chọn "Ghi nhớ" | ✅ | #28 |
 | SEC-07 | 🟠 P1 | M | Không thu hồi được phiên đăng nhập (đổi mật khẩu, đăng xuất mọi nơi) | ⬜ | #29 |
 | SEC-08 | 🟠 P1 | S | Lỗi 500 trả nguyên `ex.getMessage()` cho client | ⬜ | #30 |
 | BUG-05 | 🟠 P1 | S | Server lấy ngày theo múi giờ máy chủ (UTC trên Render) | ⬜ | #31 |
@@ -158,7 +158,7 @@
 - **Hiện tượng**: mỗi lần tải trang, `/me` cấp lại cookie với `rememberMe = true`, nên người dùng không chọn "Ghi nhớ" vẫn được phiên 90 ngày, và phiên tự kéo dài mãi.
 - **Vị trí**: [AuthServlet.java:29](../src/main/java/com/flowplan/servlet/AuthServlet.java:29)
 - **Cách sửa**: lưu cờ `rememberMe` trong token; `/me` chỉ gia hạn theo đúng cờ đó và có hạn tối đa tuyệt đối (vd 30 ngày kể từ lúc đăng nhập).
-- **Ghi chú**: nguồn: đánh giá 2026-12-09.
+- **Ghi chú**: ✅ xong 2026-12-09 — token mang cờ ghi nhớ và thời điểm đăng nhập; `/me` gia hạn theo đúng cờ, tối đa 30 ngày kể từ lúc đăng nhập ("Ghi nhớ" đổi từ 90 xuống 30 ngày). Token cũ vẫn dùng được. Nguồn: đánh giá 2026-12-09. Test: `AuthServiceSessionTest`.
 
 ### SEC-07 🟠 Không thu hồi được phiên đăng nhập
 - **Hiện tượng**: token HMAC tự chứa, không có cách vô hiệu hóa khi đổi mật khẩu hoặc đăng xuất mọi thiết bị.
