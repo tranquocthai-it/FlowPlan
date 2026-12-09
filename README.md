@@ -74,6 +74,7 @@ docker run -p 8080:8080 -v flowplan-data:/app/data flowplan
 | `AUTH_REQUIRED` | `true` | Bắt buộc đăng nhập (`false` để tắt) |
 | `AUTH_SECRET` | tự sinh vào `data/.auth-secret` | Khoá ký token đăng nhập |
 | `DATABASE_URL` / `JDBC_DATABASE_URL` | — | Nếu có, dùng PostgreSQL / MySQL thay cho file JSON |
+| `APP_ENV` | — | Đặt `production` khi deploy: bắt buộc có `DATABASE_URL` và `AUTH_SECRET` (≥ 32 ký tự), thiếu thì server không khởi động |
 | `APP_TIMEZONE` | `Asia/Ho_Chi_Minh` | Múi giờ dùng khi server tự xác định "hôm nay" |
 | `DB_USER`, `DB_PASSWORD` | — | Thông tin đăng nhập database (nếu không có trong URL) |
 
@@ -114,4 +115,4 @@ Bộ test gồm unit test và E2E (Playwright) cho lưới lịch, quản lý s�
 
 ## Triển khai
 
-Dự án có sẵn `render.yaml` để deploy lên [Render](https://render.com) bằng Docker (health check tại `/api/health`). Đặt `DATABASE_URL` để dữ liệu được lưu bền vững.
+Dự án có sẵn `render.yaml` để deploy lên [Render](https://render.com) bằng Docker (health check tại `/api/health`). File này đặt `APP_ENV=production`, nên phải đặt `DATABASE_URL` (vd PostgreSQL miễn phí của Neon hoặc Supabase) thì server mới khởi động; ổ đĩa của Render gói miễn phí bị xóa mỗi lần deploy.
