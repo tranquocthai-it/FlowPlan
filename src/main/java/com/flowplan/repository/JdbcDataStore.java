@@ -4,6 +4,7 @@ import com.flowplan.model.CalendarItem;
 import com.flowplan.model.UserAccount;
 import com.flowplan.model.UserCalendar;
 import com.flowplan.util.JsonMapper;
+import com.flowplan.util.UserTime;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.io.Closeable;
@@ -15,7 +16,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -285,7 +285,7 @@ public class JdbcDataStore implements Closeable {
                 throw new IllegalStateException("Lỗi kiểm tra kho lịch người dùng: " + ex.getMessage(), ex);
             }
             if (freshWorkspace) {
-                seedFreshUserWorkspace(LocalDate.now().toString());
+                seedFreshUserWorkspace(UserTime.today().toString());
             } else {
                 resetToDefaultData();
             }
@@ -478,7 +478,7 @@ public class JdbcDataStore implements Closeable {
         @Override
         public void seedFreshUserWorkspace(String baseDate) {
             String anchor =
-                    (baseDate == null || baseDate.isBlank()) ? LocalDate.now().toString() : baseDate;
+                    (baseDate == null || baseDate.isBlank()) ? UserTime.today().toString() : baseDate;
             replaceAllForUser(
                     JsonFileScheduleRepository.createDefaultCalendars(),
                     JsonFileScheduleRepository.createWelcomeItems(anchor));

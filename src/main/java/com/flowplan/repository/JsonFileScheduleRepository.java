@@ -4,6 +4,7 @@ import com.flowplan.model.CalendarItem;
 import com.flowplan.model.UserCalendar;
 import com.flowplan.service.CalendarEngineService;
 import com.flowplan.util.AtomicJsonFile;
+import com.flowplan.util.UserTime;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -153,9 +154,8 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
 
     @Override
     public synchronized void seedFreshUserWorkspace(String baseDate) {
-        String anchor = (baseDate == null || baseDate.isBlank())
-                ? java.time.LocalDate.now().toString()
-                : baseDate;
+        String anchor =
+                (baseDate == null || baseDate.isBlank()) ? UserTime.today().toString() : baseDate;
         calendars.clear();
         calendars.addAll(createDefaultCalendars());
         items.clear();
@@ -179,7 +179,7 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
             }
         }
         if (seedMinimalForNewUser) {
-            seedFreshUserWorkspace(java.time.LocalDate.now().toString());
+            seedFreshUserWorkspace(UserTime.today().toString());
         } else {
             resetToDefaultData();
         }

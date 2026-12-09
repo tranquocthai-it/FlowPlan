@@ -32,7 +32,7 @@
 | SEC-06 | 🟠 P1 | S | `/api/auth/me` luôn gia hạn cookie 90 ngày, bỏ qua lựa chọn "Ghi nhớ" | ✅ | #28 |
 | SEC-07 | 🟠 P1 | M | Không thu hồi được phiên đăng nhập (đổi mật khẩu, đăng xuất mọi nơi) | ⬜ | #29 |
 | SEC-08 | 🟠 P1 | S | Lỗi 500 trả nguyên `ex.getMessage()` cho client | ⬜ | #30 |
-| BUG-05 | 🟠 P1 | S | Server lấy ngày theo múi giờ máy chủ (UTC trên Render) | ⬜ | #31 |
+| BUG-05 | 🟠 P1 | S | Server lấy ngày theo múi giờ máy chủ (UTC trên Render) | ✅ | #31 |
 | UI-02 | 🟡 P2 | S | Màu "Lịch cá nhân" trùng màu chủ đạo | ⬜ | #32 |
 | UI-03 | 🟡 P2 | M | Sự kiện lặp mỗi ngày lấp đầy chế độ Tháng | ⬜ | #33 |
 | UI-04 | 🟡 P2 | M | Ô "Thêm ảnh góc riêng" chiếm chỗ, ít giá trị | ⬜ | #34 |
@@ -99,7 +99,7 @@
 - **Hiện tượng**: `LocalDate.now()` dùng múi giờ của container (UTC trên Render); người dùng ở Việt Nam (UTC+7) đăng ký từ 0h đến 7h sáng sẽ nhận dữ liệu mẫu lệch một ngày.
 - **Vị trí**: [AuthServlet.java:65](../src/main/java/com/flowplan/servlet/AuthServlet.java:65), [JsonFileScheduleRepository.java:158](../src/main/java/com/flowplan/repository/JsonFileScheduleRepository.java:158)
 - **Cách sửa**: client gửi ngày / múi giờ hiện tại, hoặc lưu `zoneId` của người dùng; server dùng `Clock` truyền vào (ARCH-01) thay cho `now()`.
-- **Ghi chú**: nguồn: đánh giá 2026-12-09.
+- **Ghi chú**: ✅ xong 2026-12-09 — `util/UserTime` (múi giờ `APP_TIMEZONE`, mặc định `Asia/Ho_Chi_Minh`) thay mọi `LocalDate.now()` và mốc cứng `2026-12-01` khi client không gửi ngày. Test: `UserTimeTest`.
 
 ---
 
