@@ -33,6 +33,12 @@ jobs:
           java-version: '21'
           cache: maven
 
+      # mvnw tải Maven bằng wget; dưới tracer của CodeQL v4 bước này lỗi,
+      # nên tải Maven trước khi init.
+      - name: Tải Maven trước khi CodeQL theo dõi build
+        if: matrix.language == 'java-kotlin'
+        run: ./mvnw -B -q --version
+
       - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}

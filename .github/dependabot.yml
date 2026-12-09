@@ -7,6 +7,9 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore(deps)
+    groups:
+      maven-deps:
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -14,3 +17,6 @@ updates:
       interval: weekly
     commit-message:
       prefix: ci(deps)
+    groups:
+      actions:
+        patterns: ["*"]
