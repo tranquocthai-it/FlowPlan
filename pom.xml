@@ -24,6 +24,9 @@
         <jackson.version>2.18.2</jackson.version>
         <testng.version>7.10.2</testng.version>
         <playwright.version>1.49.0</playwright.version>
+        <!-- Lớp chạy mặc định cho mvn exec:java; ghi đè bằng -Dexec.mainClass=... -->
+        <exec.mainClass>com.flowplan.FlowPlanServer</exec.mainClass>
+        <exec.classpathScope>compile</exec.classpathScope>
     </properties>
 
     <dependencies>
@@ -125,12 +128,32 @@
             </plugin>
 
             <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>2.44.5</version>
+                <configuration>
+                    <java>
+                        <palantirJavaFormat/>
+                        <removeUnusedImports/>
+                        <importOrder/>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <phase>verify</phase>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
-                <configuration>
-                    <mainClass>com.flowplan.FlowPlanServer</mainClass>
-                </configuration>
             </plugin>
         </plugins>
     </build>
