@@ -5,31 +5,31 @@
 > Danh sách tổng nằm ở `docs/ROADMAP.md`; file này chỉ theo dõi việc đang chạy.
 
 **Cập nhật lần cuối:** 2026-12-09
-**Giai đoạn hiện tại:** Giai đoạn 0 — Nền móng repo (gần xong: còn bảo vệ nhánh)
+**Giai đoạn hiện tại:** Giai đoạn 1 — Sửa lỗi và an toàn dữ liệu (giai đoạn 0 xong 2026-12-09)
 **Kế hoạch tổng:** 8 giai đoạn, khoảng 15 tuần (tài liệu "FlowPlan — Quy trình hoàn thiện dự án")
 
 ## Đang làm
 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| Giai đoạn 0: bảo vệ nhánh `main` | Chờ chủ dự án bật trên GitHub | Agent không có quyền đổi cài đặt repo |
+| BUG-01 (#18) + TEST-01 (#27) | PR mở, chờ CI | 32 unit test + 1 test hồi quy giao diện, tổng 48 test xanh |
 
 ## Việc tiếp theo (theo thứ tự)
 
-1. Giai đoạn 0: bật bảo vệ nhánh `main` (bắt buộc job CI, CodeQL, frontend xanh) trên GitHub.
-2. Thử deploy lên Render với Tomcat 11 (chưa kiểm tra sau nâng cấp).
-3. Giai đoạn 1: BUG-01 (#18) + TEST-01 (#27) (test parser trước, rồi sửa mốc ngày).
-4. Sau khi giai đoạn 0 xong: bắt đầu ARCH-01 (xem `docs/ROADMAP.md` mục 4b).
+1. Giai đoạn 1: SEC-02 (#20) ghi file JSON nguyên tử.
+2. Giai đoạn 1: SEC-06 (#28) cookie `/me`; BUG-05 (#31) múi giờ server.
+3. Giai đoạn 1: SEC-01 (#19) bắt buộc DB khi deploy; thử deploy Render với Tomcat 11.
+4. Giai đoạn 1: BUG-02, BUG-03, BUG-04 (#21–#23).
 
 ## Đang chờ chủ dự án
 
-- Bật bảo vệ nhánh `main` (Settings → Branches), chỉ cho squash merge, tự xóa nhánh sau merge.
-- `git pull` trên máy để đồng bộ `main` (đã merge #11, #13, #14, #15 trên GitHub).
+- Không có.
 
 ## Ghi chú cho phiên sau
 
-- Làm việc trên máy chủ dự án qua thư mục `D:\DuAn\FlowPlan`; commit cần quyền xóa file khóa trong `.git`.
-- Bộ test chạy ẩn: `./mvnw verify -Dheadless=true` — 15/15 đạt, khoảng 21 giây, Spotless sạch (2026-12-09). Job CI build mất khoảng 10 phút sau khi nâng Playwright (tải trình duyệt mới).
+- Agent làm việc trên bản clone trong container, push nhánh và mở PR trực tiếp; chủ dự án `git pull` để đồng bộ máy (`D:\DuAn\FlowPlan`).
+- Test mới của dự án đặt riêng (`com.flowplan.service`, `com.flowplan.regression`), không đụng 3 file môn học (yêu cầu của chủ dự án).
+- Bộ test chạy ẩn: `./mvnw verify -Dheadless=true` — 48/48 đạt (15 môn học + 33 dự án, 2026-12-09); trước đó 15/15, khoảng 21 giây, Spotless sạch (2026-12-09). Job CI build mất khoảng 10 phút sau khi nâng Playwright (tải trình duyệt mới).
 - Frontend: `npm ci`, `npm run lint`, `npm run format:check` (Node 22). `node_modules/` đã vào `.gitignore`.
 - Công cụ remote không được ghi `.github/workflows/`, `.github/dependabot.yml`, `.mvn/` trên máy: chuẩn bị patch cho chủ dự án tự áp.
 - Claude GitHub App đã cài cho tài khoản tranquocthai-it (2026-12-09): agent push nhánh, mở và merge PR được. Agent không gửi được lệnh `@dependabot …` (bị bộ lọc chặn): khi PR Dependabot cần rebase hoặc sửa, agent mở PR thay thế rồi đóng PR cũ.
@@ -40,6 +40,7 @@
 
 | Ngày | Việc đã làm | Commit |
 |---|---|---|
+| 2026-12-09 | Giai đoạn 0 xong (bảo vệ nhánh, dọn nhánh). BUG-01: client gửi hôm nay làm mốc, ngày đang xem chỉ làm ngày mặc định; TEST-01: 32 unit test bộ phân tích; 1 test hồi quy giao diện (đỏ trước khi sửa) | `fix: anchor quick add relative dates to today` |
 | 2026-12-09 | Tạo 42 GitHub Issue (#18–#59) từ ROADMAP, nhãn loại / P0–P3 / size, 7 milestone theo giai đoạn 1–7; thêm cột Issue vào ROADMAP | `docs: link roadmap items to GitHub issues` |
 | 2026-12-09 | ROADMAP: đánh dấu TEST-02 xong, hạ SEC-04 xuống P2, thêm SEC-06/07/08, BUG-05, TECH-04 từ kết quả đánh giá | `docs: update roadmap with review findings` |
 | 2026-12-09 | Xử lý PR Dependabot: merge #11 (Actions); thay #12 bằng #14 (Tomcat 11, Playwright 1.65, Spotless 3, định dạng lại Java; 15/15 test); #13 sửa 5 lỗi luật `no-useless-assignment` của ESLint 10; thay #10 bằng #15 (ESLint 10) | #11, #13, #14, #15 |
