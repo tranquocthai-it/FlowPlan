@@ -9,8 +9,7 @@ public class ApiError {
     private String field;
     private String message;
 
-    public ApiError() {
-    }
+    public ApiError() {}
 
     public ApiError(int status, String field, String message) {
         this.status = status;

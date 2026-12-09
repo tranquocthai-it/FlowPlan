@@ -12,8 +12,7 @@ public class ExpandedOccurrence {
     private String color;
     private boolean completed;
 
-    public ExpandedOccurrence() {
-    }
+    public ExpandedOccurrence() {}
 
     public ExpandedOccurrence(
             String occurrenceKey,
@@ -21,8 +20,7 @@ public class ExpandedOccurrence {
             String occurrenceStartDate,
             String occurrenceEndDate,
             String color,
-            boolean completed
-    ) {
+            boolean completed) {
         this.occurrenceKey = occurrenceKey;
         this.item = item;
         this.occurrenceStartDate = occurrenceStartDate;

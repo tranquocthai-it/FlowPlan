@@ -37,6 +37,7 @@ public abstract class BaseUiTest {
 
     /** Mốc "bây giờ" cố định để kết quả test không phụ thuộc ngày chạy. */
     private static final String TEST_NOW = "2026-12-01T08:30:00";
+
     private static final boolean HEADLESS = Boolean.getBoolean("headless");
     private static final int SLOW_MO_MS = Integer.getInteger("slowMo", HEADLESS ? 0 : 2000);
 
@@ -103,7 +104,8 @@ public abstract class BaseUiTest {
 
     /** Thẻ sự kiện đầu tiên trên lịch có chứa đoạn chữ cho trước. */
     protected Locator eventCard(String text) {
-        return page.locator("[data-gcal-event='true']", new Page.LocatorOptions().setHasText(text)).first();
+        return page.locator("[data-gcal-event='true']", new Page.LocatorOptions().setHasText(text))
+                .first();
     }
 
     /** Thẻ sự kiện theo id dữ liệu mẫu, ví dụ {@code evt-4}. */

@@ -13,8 +13,7 @@ public class TimeConflict {
     private String suggestedStartTime;
     private String suggestedEndTime;
 
-    public TimeConflict() {
-    }
+    public TimeConflict() {}
 
     public TimeConflict(
             String dateStr,
@@ -23,8 +22,7 @@ public class TimeConflict {
             String overlapStart,
             String overlapEnd,
             String suggestedStartTime,
-            String suggestedEndTime
-    ) {
+            String suggestedEndTime) {
         this.dateStr = dateStr;
         this.itemA = itemA;
         this.itemB = itemB;

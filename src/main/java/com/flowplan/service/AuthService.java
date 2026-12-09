@@ -58,7 +58,8 @@ public class AuthService {
             Path secretFile = dataDir.resolve(".auth-secret");
             try {
                 if (Files.exists(secretFile)) {
-                    String saved = Files.readString(secretFile, StandardCharsets.UTF_8).trim();
+                    String saved =
+                            Files.readString(secretFile, StandardCharsets.UTF_8).trim();
                     if (saved.length() >= 32) {
                         return saved.getBytes(StandardCharsets.UTF_8);
                     }
@@ -108,8 +109,7 @@ public class AuthService {
                     cleanName,
                     hashPassword(password),
                     AVATAR_COLORS[colorIdx],
-                    Instant.now().toString()
-            );
+                    Instant.now().toString());
             return userRepository.save(account);
         }
     }
@@ -136,18 +136,13 @@ public class AuthService {
     }
 
     public void issueSessionCookie(
-            HttpServletRequest req,
-            HttpServletResponse resp,
-            UserAccount user,
-            boolean rememberMe
-    ) {
+            HttpServletRequest req, HttpServletResponse resp, UserAccount user, boolean rememberMe) {
         long ttl = rememberMe ? REMEMBER_ME_SECONDS : SHORT_SESSION_SECONDS;
         String token = createSignedToken(user.getId(), ttl);
         boolean secure = isHttps(req);
 
         StringBuilder header = new StringBuilder();
-        header.append(SESSION_COOKIE).append('=').append(token)
-                .append("; Path=/; HttpOnly; SameSite=Lax");
+        header.append(SESSION_COOKIE).append('=').append(token).append("; Path=/; HttpOnly; SameSite=Lax");
         if (rememberMe) {
             header.append("; Max-Age=").append(REMEMBER_ME_SECONDS);
         }
@@ -168,8 +163,8 @@ public class AuthService {
 
     public String createSignedToken(String userId, long ttlSeconds) {
         long exp = Instant.now().getEpochSecond() + ttlSeconds;
-        String payload = Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(userId.getBytes(StandardCharsets.UTF_8)) + "." + exp;
+        String payload = Base64.getUrlEncoder().withoutPadding().encodeToString(userId.getBytes(StandardCharsets.UTF_8))
+                + "." + exp;
         String sig = signHmac(payload);
         return payload + "." + sig;
     }
@@ -182,9 +177,7 @@ public class AuthService {
         String payload = parts[0] + "." + parts[1];
         String expectedSig = signHmac(payload);
         if (!MessageDigest.isEqual(
-                expectedSig.getBytes(StandardCharsets.UTF_8),
-                parts[2].getBytes(StandardCharsets.UTF_8)
-        )) {
+                expectedSig.getBytes(StandardCharsets.UTF_8), parts[2].getBytes(StandardCharsets.UTF_8))) {
             return Optional.empty();
         }
 
@@ -207,7 +200,9 @@ public class AuthService {
         Cookie[] cookies = req.getCookies();
         if (cookies != null) {
             for (Cookie c : cookies) {
-                if (SESSION_COOKIE.equals(c.getName()) && c.getValue() != null && !c.getValue().isBlank()) {
+                if (SESSION_COOKIE.equals(c.getName())
+                        && c.getValue() != null
+                        && !c.getValue().isBlank()) {
                     return c.getValue().trim();
                 }
             }

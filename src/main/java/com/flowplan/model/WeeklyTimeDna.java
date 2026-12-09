@@ -16,8 +16,7 @@ public class WeeklyTimeDna {
         private int percent;
         private int count;
 
-        public CalendarBreakdown() {
-        }
+        public CalendarBreakdown() {}
 
         public CalendarBreakdown(String calendarId, String name, String color, int minutes, int percent, int count) {
             this.calendarId = calendarId;
@@ -82,8 +81,7 @@ public class WeeklyTimeDna {
         private String label;
         private int minutes;
 
-        public DaySummary() {
-        }
+        public DaySummary() {}
 
         public DaySummary(String dateStr, String label, int minutes) {
             this.dateStr = dateStr;
@@ -124,8 +122,7 @@ public class WeeklyTimeDna {
     private List<DaySummary> overloadedDays = new ArrayList<>();
     private List<TimeConflict> conflicts = new ArrayList<>();
 
-    public WeeklyTimeDna() {
-    }
+    public WeeklyTimeDna() {}
 
     public String getWeekStart() {
         return weekStart;

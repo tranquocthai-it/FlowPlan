@@ -59,8 +59,9 @@ public class StudioTest extends BaseUiTest {
 
     @Test(priority = 4, description = "TC-STUDIO-06")
     public void tcStudio06_weeklyTimeDnaUnit() {
-        WeeklyTimeDna dna = AppContext.getInstance().getSmartSchedulerService().analyzeWeeklyTimeDna(
-                scheduleService.listItems(null), scheduleService.listCalendars(), "2026-12-01");
+        WeeklyTimeDna dna = AppContext.getInstance()
+                .getSmartSchedulerService()
+                .analyzeWeeklyTimeDna(scheduleService.listItems(null), scheduleService.listCalendars(), "2026-12-01");
 
         Assert.assertEquals(dna.getWeekStart(), "2026-11-30");
         Assert.assertEquals(dna.getWeekEnd(), "2026-12-06");

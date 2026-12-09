@@ -64,11 +64,7 @@ public final class AppContext {
 
         String dbUrl = firstNonBlank(System.getenv("DATABASE_URL"), System.getenv("JDBC_DATABASE_URL"));
         if (dbUrl != null) {
-            this.jdbcStore = new JdbcDataStore(
-                    dbUrl,
-                    System.getenv("DB_USER"),
-                    System.getenv("DB_PASSWORD")
-            );
+            this.jdbcStore = new JdbcDataStore(dbUrl, System.getenv("DB_USER"), System.getenv("DB_PASSWORD"));
             this.storageMode = jdbcStore.getDialect();
             this.userRepository = jdbcStore.getUserRepository();
             this.defaultRepository = jdbcStore.createUserScheduleRepository(DEFAULT_USER_ID, false);

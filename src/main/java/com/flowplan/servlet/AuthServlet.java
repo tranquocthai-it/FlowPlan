@@ -124,15 +124,19 @@ public class AuthServlet extends BaseJsonServlet {
                 Map<String, Object> payload = readBody(req, Map.class);
                 UserAccount updated = current.get().copy();
                 if (payload.containsKey("personalPhoto")) {
-                    String photo = payload.get("personalPhoto") == null ? null : String.valueOf(payload.get("personalPhoto"));
+                    String photo =
+                            payload.get("personalPhoto") == null ? null : String.valueOf(payload.get("personalPhoto"));
                     if (photo != null && photo.length() > 1_500_000) {
-                        writeError(resp, HttpServletResponse.SC_BAD_REQUEST, "personalPhoto", "Dung lượng ảnh quá lớn.");
+                        writeError(
+                                resp, HttpServletResponse.SC_BAD_REQUEST, "personalPhoto", "Dung lượng ảnh quá lớn.");
                         return;
                     }
                     updated.setPersonalPhoto(photo != null && photo.isBlank() ? null : photo);
                 }
                 if (payload.containsKey("photoCaption")) {
-                    String caption = payload.get("photoCaption") == null ? "" : String.valueOf(payload.get("photoCaption")).trim();
+                    String caption = payload.get("photoCaption") == null
+                            ? ""
+                            : String.valueOf(payload.get("photoCaption")).trim();
                     if (caption.length() > 120) {
                         caption = caption.substring(0, 120);
                     }

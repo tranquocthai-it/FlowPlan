@@ -44,7 +44,8 @@ public class ScheduleService {
     }
 
     public CalendarItem getItemOrThrow(String id) {
-        return repository.findItemById(id)
+        return repository
+                .findItemById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy sự kiện với mã: " + id));
     }
 
@@ -94,12 +95,7 @@ public class ScheduleService {
      *   để tuyệt đối KHÔNG làm dịch chuyển hay xóa mất các thẻ lịch bên trái / bên phải!
      */
     public CalendarItem moveOrResizeItem(
-            String id,
-            String originDate,
-            String newStartDate,
-            String newStartTime,
-            String newEndTime
-    ) {
+            String id, String originDate, String newStartDate, String newStartTime, String newEndTime) {
         CalendarItem existing = getItemOrThrow(id);
         int span = Math.max(0, CalendarEngineService.diffDays(existing.getStartDate(), existing.getEndDate()));
         boolean isRecurring = !"none".equals(existing.getRecurrence());
@@ -108,7 +104,8 @@ public class ScheduleService {
         if ((isRecurring || isMultiDay) && originDate != null && !originDate.isBlank()) {
             // Tạo thẻ đơn mới tại vị trí đích trước khi tách ngày gốc để đảm bảo validate hợp lệ
             CalendarItem detached = existing.copy();
-            detached.setId(("task".equals(existing.getKind()) ? "task-" : "evt-") + UUID.randomUUID().toString().substring(0, 8));
+            detached.setId(("task".equals(existing.getKind()) ? "task-" : "evt-")
+                    + UUID.randomUUID().toString().substring(0, 8));
             detached.setStartDate(newStartDate);
             detached.setEndDate(newStartDate);
             detached.setStartTime(newStartTime);
@@ -187,21 +184,22 @@ public class ScheduleService {
                 name != null ? name.trim() : "",
                 color != null ? color.trim() : "#0284C7",
                 true,
-                false
-        );
+                false);
         validator.validateCalendar(cal);
         return repository.saveCalendar(cal);
     }
 
     public UserCalendar toggleCalendarVisibility(String id) {
-        UserCalendar cal = repository.findCalendarById(id)
+        UserCalendar cal = repository
+                .findCalendarById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy bộ lịch: " + id));
         cal.setVisible(!cal.isVisible());
         return repository.saveCalendar(cal);
     }
 
     public UserCalendar updateCalendarColor(String id, String color) {
-        UserCalendar cal = repository.findCalendarById(id)
+        UserCalendar cal = repository
+                .findCalendarById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy bộ lịch: " + id));
         cal.setColor(color);
         validator.validateCalendar(cal);

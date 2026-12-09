@@ -14,17 +14,10 @@ public class UserAccount {
     private String personalPhoto;
     private String photoCaption;
 
-    public UserAccount() {
-    }
+    public UserAccount() {}
 
     public UserAccount(
-            String id,
-            String email,
-            String fullName,
-            String passwordHash,
-            String avatarColor,
-            String createdAt
-    ) {
+            String id, String email, String fullName, String passwordHash, String avatarColor, String createdAt) {
         this.id = id;
         this.email = email;
         this.fullName = fullName;

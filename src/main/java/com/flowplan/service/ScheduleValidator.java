@@ -16,9 +16,8 @@ public class ScheduleValidator {
     private static final Pattern TIME_PATTERN = Pattern.compile("^([01]\\d|2[0-3]):[0-5]\\d$");
     private static final Pattern HEX_COLOR_PATTERN = Pattern.compile("^#[0-9a-fA-F]{6}$");
     private static final Set<String> VALID_KINDS = Set.of("event", "task");
-    private static final Set<String> VALID_RECURRENCES = Set.of(
-            "none", "daily", "weekly", "weekdays", "monthly", "yearly"
-    );
+    private static final Set<String> VALID_RECURRENCES =
+            Set.of("none", "daily", "weekly", "weekdays", "monthly", "yearly");
 
     public void validateItem(CalendarItem item) {
         if (item == null) {
@@ -27,10 +26,7 @@ public class ScheduleValidator {
 
         // TC-SCHEDULE-02: Chặn tiêu đề trống hoặc chỉ chứa khoảng trắng
         if (item.getTitle() == null || item.getTitle().trim().isEmpty()) {
-            throw new ValidationException(
-                    "title",
-                    "Tiêu đề không được để trống hoặc chỉ chứa khoảng trắng."
-            );
+            throw new ValidationException("title", "Tiêu đề không được để trống hoặc chỉ chứa khoảng trắng.");
         }
 
         if (!VALID_KINDS.contains(item.getKind())) {
@@ -41,11 +37,12 @@ public class ScheduleValidator {
             throw new ValidationException("calendarId", "Vui lòng chọn bộ lịch hợp lệ.");
         }
 
-        LocalDate startDate = parseStrictDate(item.getStartDate(), "startDate", "Ngày bắt đầu không hợp lệ (định dạng YYYY-MM-DD).");
-        String rawEndDate = (item.getEndDate() == null || item.getEndDate().isBlank())
-                ? item.getStartDate()
-                : item.getEndDate();
-        LocalDate endDate = parseStrictDate(rawEndDate, "endDate", "Ngày kết thúc không hợp lệ (định dạng YYYY-MM-DD).");
+        LocalDate startDate =
+                parseStrictDate(item.getStartDate(), "startDate", "Ngày bắt đầu không hợp lệ (định dạng YYYY-MM-DD).");
+        String rawEndDate =
+                (item.getEndDate() == null || item.getEndDate().isBlank()) ? item.getStartDate() : item.getEndDate();
+        LocalDate endDate =
+                parseStrictDate(rawEndDate, "endDate", "Ngày kết thúc không hợp lệ (định dạng YYYY-MM-DD).");
 
         // TC-SCHEDULE-05: Ràng buộc giá trị biên ngày kết thúc >= ngày bắt đầu
         if (endDate.isBefore(startDate)) {
@@ -69,13 +66,9 @@ public class ScheduleValidator {
             LocalDate untilDate = parseStrictDate(
                     item.getRecurrenceUntil(),
                     "recurrenceUntil",
-                    "Ngày kết thúc lặp không hợp lệ (định dạng YYYY-MM-DD)."
-            );
+                    "Ngày kết thúc lặp không hợp lệ (định dạng YYYY-MM-DD).");
             if (untilDate.isBefore(startDate)) {
-                throw new ValidationException(
-                        "recurrenceUntil",
-                        "Ngày kết thúc lặp không được nhỏ hơn ngày bắt đầu."
-                );
+                throw new ValidationException("recurrenceUntil", "Ngày kết thúc lặp không được nhỏ hơn ngày bắt đầu.");
             }
         }
     }
@@ -87,7 +80,8 @@ public class ScheduleValidator {
         if (calendar.getName() == null || calendar.getName().trim().isEmpty()) {
             throw new ValidationException("name", "Tên bộ lịch không được để trống.");
         }
-        if (calendar.getColor() == null || !HEX_COLOR_PATTERN.matcher(calendar.getColor().trim()).matches()) {
+        if (calendar.getColor() == null
+                || !HEX_COLOR_PATTERN.matcher(calendar.getColor().trim()).matches()) {
             throw new ValidationException("color", "Mã màu bộ lịch phải đúng định dạng Hex (#RRGGBB).");
         }
     }

@@ -11,30 +11,30 @@ import java.util.List;
 public class CalendarItem {
 
     private String id;
-    private String kind = "event";          // "event" | "task"
+    private String kind = "event"; // "event" | "task"
     private String title;
     private String calendarId = "cal-personal";
     private String colorOverride;
     private boolean allDay = false;
-    private String startDate;               // YYYY-MM-DD
-    private String endDate;                 // YYYY-MM-DD (inclusive)
-    private String startTime = "09:00";     // HH:mm
-    private String endTime = "10:00";       // HH:mm
-    private String recurrence = "none";     // none | daily | weekly | weekdays | monthly | yearly
-    private String recurrenceUntil;         // YYYY-MM-DD (tùy chọn)
+    private String startDate; // YYYY-MM-DD
+    private String endDate; // YYYY-MM-DD (inclusive)
+    private String startTime = "09:00"; // HH:mm
+    private String endTime = "10:00"; // HH:mm
+    private String recurrence = "none"; // none | daily | weekly | weekdays | monthly | yearly
+    private String recurrenceUntil; // YYYY-MM-DD (tùy chọn)
     private String location = "";
     private String videoLink = "";
     private List<String> guests = new ArrayList<>();
     private List<Integer> reminders = new ArrayList<>();
-    private String availability = "busy";   // busy | free
-    private String visibility = "default";  // default | public | private
+    private String availability = "busy"; // busy | free
+    private String visibility = "default"; // default | public | private
     private String description = "";
     private boolean completed = false;
     private List<String> completedDates = new ArrayList<>();
-    private List<String> excludedDates = new ArrayList<>(); // Ngày tách riêng (EXDATE) khi dời 1 buổi khỏi chuỗi lặp/nhiều ngày
+    private List<String> excludedDates =
+            new ArrayList<>(); // Ngày tách riêng (EXDATE) khi dời 1 buổi khỏi chuỗi lặp/nhiều ngày
 
-    public CalendarItem() {
-    }
+    public CalendarItem() {}
 
     public CalendarItem copy() {
         CalendarItem c = new CalendarItem();

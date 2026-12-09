@@ -1,6 +1,5 @@
 package com.flowplan.servlet;
 
-import com.flowplan.config.AppContext;
 import com.flowplan.model.CalendarItem;
 import com.flowplan.service.ScheduleService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -64,11 +63,8 @@ public class EventServlet extends BaseJsonServlet {
                 if ("duplicate".equals(action)) {
                     @SuppressWarnings("unchecked")
                     Map<String, String> payload = req.getContentLength() > 0 ? readBody(req, Map.class) : Map.of();
-                    CalendarItem cloned = svc.duplicateItem(
-                            id,
-                            payload.get("occurrenceStartDate"),
-                            payload.get("occurrenceEndDate")
-                    );
+                    CalendarItem cloned =
+                            svc.duplicateItem(id, payload.get("occurrenceStartDate"), payload.get("occurrenceEndDate"));
                     writeJson(resp, HttpServletResponse.SC_CREATED, cloned);
                     return;
                 }
@@ -87,8 +83,7 @@ public class EventServlet extends BaseJsonServlet {
                             payload.get("originDate"),
                             payload.get("startDate"),
                             payload.get("startTime"),
-                            payload.get("endTime")
-                    );
+                            payload.get("endTime"));
                     writeJson(resp, HttpServletResponse.SC_OK, moved);
                     return;
                 }

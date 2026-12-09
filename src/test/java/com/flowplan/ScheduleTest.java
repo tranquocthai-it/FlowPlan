@@ -55,8 +55,7 @@ public class ScheduleTest extends BaseUiTest {
         page.getByTestId("btn-open-magic").click();
         assertThat(page.getByTestId("magic-schedule-modal")).isVisible();
 
-        page.getByTestId("magic-schedule-input")
-                .fill("Ôn tập SOF3033 ngày mai 13h30-15h tại Thư viện lặp hàng tuần");
+        page.getByTestId("magic-schedule-input").fill("Ôn tập SOF3033 ngày mai 13h30-15h tại Thư viện lặp hàng tuần");
 
         Locator preview = page.getByTestId("magic-parsed-preview");
         assertThat(preview).containsText("Ôn tập SOF3033");

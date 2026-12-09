@@ -20,8 +20,7 @@ public class ParsedSchedule {
     private List<String> confidenceNotes = new ArrayList<>();
     private CalendarItem conflictItem;
 
-    public ParsedSchedule() {
-    }
+    public ParsedSchedule() {}
 
     public String getTitle() {
         return title;

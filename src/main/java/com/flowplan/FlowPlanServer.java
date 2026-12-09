@@ -100,7 +100,8 @@ public class FlowPlanServer {
         ctx.addServletMappingDecoded("/api/calendars", "CalendarServlet");
         ctx.addServletMappingDecoded("/api/calendars/*", "CalendarServlet");
 
-        Tomcat.addServlet(ctx, "SmartScheduleServlet", new SmartScheduleServlet()).setLoadOnStartup(1);
+        Tomcat.addServlet(ctx, "SmartScheduleServlet", new SmartScheduleServlet())
+                .setLoadOnStartup(1);
         ctx.addServletMappingDecoded("/api/schedule/*", "SmartScheduleServlet");
 
         tomcat.start();

@@ -12,8 +12,7 @@ public final class JsonMapper {
 
     private static final ObjectMapper INSTANCE = createMapper();
 
-    private JsonMapper() {
-    }
+    private JsonMapper() {}
 
     private static ObjectMapper createMapper() {
         ObjectMapper mapper = new ObjectMapper();

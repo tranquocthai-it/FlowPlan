@@ -12,17 +12,10 @@ public class FreeSlot {
     private int freeMinutes;
     private String period; // "morning" | "afternoon" | "evening"
 
-    public FreeSlot() {
-    }
+    public FreeSlot() {}
 
     public FreeSlot(
-            String dateStr,
-            String weekdayLabel,
-            String startTime,
-            String endTime,
-            int freeMinutes,
-            String period
-    ) {
+            String dateStr, String weekdayLabel, String startTime, String endTime, int freeMinutes, String period) {
         this.dateStr = dateStr;
         this.weekdayLabel = weekdayLabel;
         this.startTime = startTime;

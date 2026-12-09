@@ -154,7 +154,9 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
 
     @Override
     public synchronized void seedFreshUserWorkspace(String baseDate) {
-        String anchor = (baseDate == null || baseDate.isBlank()) ? java.time.LocalDate.now().toString() : baseDate;
+        String anchor = (baseDate == null || baseDate.isBlank())
+                ? java.time.LocalDate.now().toString()
+                : baseDate;
         calendars.clear();
         calendars.addAll(createDefaultCalendars());
         items.clear();
@@ -234,7 +236,8 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
         evt1.setReminders(List.of(10, 30));
         evt1.setAvailability("busy");
         evt1.setVisibility("default");
-        evt1.setDescription("Rà soát tiến độ giao diện lịch tuần, thống nhất kế hoạch triển khai Backend và phân công kiểm thử.");
+        evt1.setDescription(
+                "Rà soát tiến độ giao diện lịch tuần, thống nhất kế hoạch triển khai Backend và phân công kiểm thử.");
         list.add(evt1);
 
         CalendarItem evt2 = new CalendarItem();
@@ -381,7 +384,8 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
         welcome.setReminders(List.of(15));
         welcome.setAvailability("free");
         welcome.setVisibility("default");
-        welcome.setDescription("Nhấn phím Q để gõ lịch nhanh bằng tiếng Việt, kéo dọc trên lưới để tạo sự kiện hoặc mở Phòng Tập Trung Sâu 3D.");
+        welcome.setDescription(
+                "Nhấn phím Q để gõ lịch nhanh bằng tiếng Việt, kéo dọc trên lưới để tạo sự kiện hoặc mở Phòng Tập Trung Sâu 3D.");
         list.add(welcome);
 
         CalendarItem holiday = new CalendarItem();

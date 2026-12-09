@@ -25,7 +25,8 @@ public class GridTest extends BaseUiTest {
         page.getByTestId("btn-gcal-save").click();
 
         assertThat(page.getByTestId("gcal-event-modal")).isHidden();
-        assertThat(col.locator("[data-gcal-event='true']", new Locator.LocatorOptions().setHasText("Thiết kế giao diện")))
+        assertThat(col.locator(
+                        "[data-gcal-event='true']", new Locator.LocatorOptions().setHasText("Thiết kế giao diện")))
                 .isVisible();
     }
 
@@ -43,7 +44,8 @@ public class GridTest extends BaseUiTest {
         assertThat(targetCol.getByTestId("gcal-event-evt-4")).isVisible();
 
         page.reload();
-        assertThat(page.getByTestId("timegrid-col-2026-12-03").getByTestId("gcal-event-evt-4")).isVisible();
+        assertThat(page.getByTestId("timegrid-col-2026-12-03").getByTestId("gcal-event-evt-4"))
+                .isVisible();
     }
 
     @Test(priority = 3, description = "TC-GRID-04")

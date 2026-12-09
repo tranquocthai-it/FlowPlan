@@ -18,7 +18,7 @@ import java.util.Set;
 public class CalendarEngineService {
 
     public static final String[] WEEKDAY_LABELS_FULL = {
-            "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"
+        "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"
     };
 
     public static LocalDate parseDate(String dateStr) {
@@ -159,11 +159,7 @@ public class CalendarEngineService {
      * xuất hiện trong khoảng [rangeStart, rangeEnd] (inclusive).
      */
     public List<ExpandedOccurrence> expandItemsInRange(
-            List<CalendarItem> items,
-            List<UserCalendar> calendars,
-            String rangeStart,
-            String rangeEnd
-    ) {
+            List<CalendarItem> items, List<UserCalendar> calendars, String rangeStart, String rangeEnd) {
         Set<String> visibleCalIds = new HashSet<>();
         for (UserCalendar cal : calendars) {
             if (cal.isVisible()) {
@@ -195,8 +191,7 @@ public class CalendarEngineService {
                                     item.getStartDate(),
                                     endDate,
                                     color,
-                                    item.isCompleted()
-                            ));
+                                    item.isCompleted()));
                         }
                     } else {
                         // Sự kiện nhiều ngày có ngày bị tách riêng (EXDATE): chỉ bung các ngày còn lại
@@ -207,14 +202,8 @@ public class CalendarEngineService {
                             guard++;
                             if (!excluded.contains(cur)) {
                                 boolean done = item.getCompletedDates().contains(cur) || item.isCompleted();
-                                results.add(new ExpandedOccurrence(
-                                        item.getId() + "__" + cur,
-                                        item,
-                                        cur,
-                                        cur,
-                                        color,
-                                        done
-                                ));
+                                results.add(
+                                        new ExpandedOccurrence(item.getId() + "__" + cur, item, cur, cur, color, done));
                             }
                             cur = addDays(cur, 1);
                         }
@@ -224,8 +213,8 @@ public class CalendarEngineService {
             }
 
             String hardEnd = (item.getRecurrenceUntil() != null
-                    && !item.getRecurrenceUntil().isBlank()
-                    && item.getRecurrenceUntil().compareTo(rangeEnd) < 0)
+                            && !item.getRecurrenceUntil().isBlank()
+                            && item.getRecurrenceUntil().compareTo(rangeEnd) < 0)
                     ? item.getRecurrenceUntil()
                     : rangeEnd;
 
@@ -245,27 +234,25 @@ public class CalendarEngineService {
             while (curStr.compareTo(hardEnd) <= 0 && safety < 500) {
                 safety++;
                 LocalDate curDt = parseDate(curStr);
-                boolean matches = switch (item.getRecurrence()) {
-                    case "daily" -> true;
-                    case "weekly" -> curDt.getDayOfWeek() == baseDow;
-                    case "weekdays" -> curDt.getDayOfWeek().getValue() >= 1 && curDt.getDayOfWeek().getValue() <= 5;
-                    case "monthly" -> curDt.getDayOfMonth() == baseDayOfMonth;
-                    case "yearly" -> curDt.getMonthValue() == baseMonth && curDt.getDayOfMonth() == baseDayOfMonth;
-                    default -> false;
-                };
+                boolean matches =
+                        switch (item.getRecurrence()) {
+                            case "daily" -> true;
+                            case "weekly" -> curDt.getDayOfWeek() == baseDow;
+                            case "weekdays" ->
+                                curDt.getDayOfWeek().getValue() >= 1
+                                        && curDt.getDayOfWeek().getValue() <= 5;
+                            case "monthly" -> curDt.getDayOfMonth() == baseDayOfMonth;
+                            case "yearly" ->
+                                curDt.getMonthValue() == baseMonth && curDt.getDayOfMonth() == baseDayOfMonth;
+                            default -> false;
+                        };
 
                 if (matches && !item.getExcludedDates().contains(curStr)) {
                     String occEnd = addDays(curStr, spanDays);
                     if (occEnd.compareTo(rangeStart) >= 0 && curStr.compareTo(rangeEnd) <= 0) {
                         boolean isCompleted = item.getCompletedDates().contains(curStr) || item.isCompleted();
                         results.add(new ExpandedOccurrence(
-                                item.getId() + "__" + curStr,
-                                item,
-                                curStr,
-                                occEnd,
-                                color,
-                                isCompleted
-                        ));
+                                item.getId() + "__" + curStr, item, curStr, occEnd, color, isCompleted));
                     }
                 }
                 curStr = addDays(curStr, 1);

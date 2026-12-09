@@ -26,37 +26,35 @@ import java.util.regex.Pattern;
  */
 public class SmartSchedulerService {
 
-    private static final Pattern TASK_HINT_PATTERN = Pattern.compile(
-            "(?iu)(?:^|\\s)(việc cần làm|task|nộp bài|nộp báo cáo|mua sắm|nhắc nhở)(?:\\s|$)"
-    );
+    private static final Pattern TASK_HINT_PATTERN =
+            Pattern.compile("(?iu)(?:^|\\s)(việc cần làm|task|nộp bài|nộp báo cáo|mua sắm|nhắc nhở)(?:\\s|$)");
     private static final Pattern LOCATION_PATTERN = Pattern.compile(
-            "(?iu)(?:^|\\s)(?:tại|ở)\\s+([^,;]+?)(?=\\s+(?:lặp|mỗi|hàng|hằng|cả ngày|hôm nay|ngày mai|ngày kia|thứ\\s+[2-7]|chủ nhật|\\d{1,2}(?:[h:]|\\s*giờ)|\\d{1,2}/\\d{1,2})|$)"
-    );
+            "(?iu)(?:^|\\s)(?:tại|ở)\\s+([^,;]+?)(?=\\s+(?:lặp|mỗi|hàng|hằng|cả ngày|hôm nay|ngày mai|ngày kia|thứ\\s+[2-7]|chủ nhật|\\d{1,2}(?:[h:]|\\s*giờ)|\\d{1,2}/\\d{1,2})|$)");
     private static final Pattern DAILY_PATTERN = Pattern.compile("(?iu)(?:lặp\\s+)?(?:mỗi ngày|hằng ngày|hàng ngày)");
-    private static final Pattern WEEKDAYS_PATTERN = Pattern.compile("(?iu)(?:lặp\\s+)?(?:t2\\s*[-–]\\s*t6|thứ\\s*2\\s*(?:đến|-|–)\\s*thứ\\s*6|ngày làm việc)");
+    private static final Pattern WEEKDAYS_PATTERN =
+            Pattern.compile("(?iu)(?:lặp\\s+)?(?:t2\\s*[-–]\\s*t6|thứ\\s*2\\s*(?:đến|-|–)\\s*thứ\\s*6|ngày làm việc)");
     private static final Pattern WEEKLY_PATTERN = Pattern.compile("(?iu)(?:lặp\\s+)?(?:hàng tuần|hằng tuần|mỗi tuần)");
-    private static final Pattern MONTHLY_PATTERN = Pattern.compile("(?iu)(?:lặp\\s+)?(?:hàng tháng|hằng tháng|mỗi tháng)");
+    private static final Pattern MONTHLY_PATTERN =
+            Pattern.compile("(?iu)(?:lặp\\s+)?(?:hàng tháng|hằng tháng|mỗi tháng)");
     private static final Pattern YEARLY_PATTERN = Pattern.compile("(?iu)(?:lặp\\s+)?(?:hàng năm|hằng năm|mỗi năm)");
     private static final Pattern ALL_DAY_PATTERN = Pattern.compile("(?iu)(?:^|\\s)cả ngày(?:\\s|$)");
 
-    private static final Pattern DATE_RANGE_PATTERN = Pattern.compile(
-            "(?iu)(?:từ\\s+)?(\\d{1,2})/(\\d{1,2})\\s*(?:đến|->|→|-|–)\\s*(\\d{1,2})/(\\d{1,2})"
-    );
-    private static final Pattern SINGLE_DATE_PATTERN = Pattern.compile("(?iu)(?:ngày\\s+)?(\\d{1,2})/(\\d{1,2})(?!\\d)");
+    private static final Pattern DATE_RANGE_PATTERN =
+            Pattern.compile("(?iu)(?:từ\\s+)?(\\d{1,2})/(\\d{1,2})\\s*(?:đến|->|→|-|–)\\s*(\\d{1,2})/(\\d{1,2})");
+    private static final Pattern SINGLE_DATE_PATTERN =
+            Pattern.compile("(?iu)(?:ngày\\s+)?(\\d{1,2})/(\\d{1,2})(?!\\d)");
     private static final Pattern TOMORROW_PATTERN = Pattern.compile("(?iu)(?:^|\\s)(?:ngày mai|mai)(?=\\s|$)");
     private static final Pattern DAY_AFTER_PATTERN = Pattern.compile("(?iu)(?:^|\\s)(?:ngày kia|mốt)(?=\\s|$)");
     private static final Pattern TODAY_PATTERN = Pattern.compile("(?iu)(?:^|\\s)hôm nay(?=\\s|$)");
-    private static final Pattern WEEKDAY_PATTERN = Pattern.compile("(?iu)(?:^|\\s)(?:thứ\\s*([2-7])|t([2-7])|chủ nhật|cn)(?=\\s|$)");
+    private static final Pattern WEEKDAY_PATTERN =
+            Pattern.compile("(?iu)(?:^|\\s)(?:thứ\\s*([2-7])|t([2-7])|chủ nhật|cn)(?=\\s|$)");
 
     private static final Pattern TIME_RANGE_PATTERN = Pattern.compile(
-            "(?iu)(?:từ\\s+)?(\\d{1,2})(?:(?:[h:]|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?)?\\s*(?:-|–|đến|tới)\\s*(\\d{1,2})(?:(?:[h:]|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?)?(?!\\d)"
-    );
+            "(?iu)(?:từ\\s+)?(\\d{1,2})(?:(?:[h:]|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?)?\\s*(?:-|–|đến|tới)\\s*(\\d{1,2})(?:(?:[h:]|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?)?(?!\\d)");
     private static final Pattern SINGLE_TIME_PATTERN = Pattern.compile(
-            "(?iu)(?:lúc\\s+)?(\\d{1,2})(?:(?:h|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?|:(\\d{2}))(?!\\d)"
-    );
-    private static final Pattern DURATION_PATTERN = Pattern.compile(
-            "(?iu)(?:trong\\s+)?(\\d+(?:[.,]\\d+)?)\\s*(phút|p|tiếng|giờ|g)(?=\\s|$)"
-    );
+            "(?iu)(?:lúc\\s+)?(\\d{1,2})(?:(?:h|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?|:(\\d{2}))(?!\\d)");
+    private static final Pattern DURATION_PATTERN =
+            Pattern.compile("(?iu)(?:trong\\s+)?(\\d+(?:[.,]\\d+)?)\\s*(phút|p|tiếng|giờ|g)(?=\\s|$)");
 
     private final CalendarEngineService engine;
 
@@ -69,11 +67,7 @@ public class SmartSchedulerService {
     }
 
     public ParsedSchedule parseVietnameseScheduleText(
-            String rawInput,
-            String baseDateStr,
-            List<CalendarItem> existingItems,
-            List<UserCalendar> calendars
-    ) {
+            String rawInput, String baseDateStr, List<CalendarItem> existingItems, List<UserCalendar> calendars) {
         String normalizedRaw = rawInput == null ? "" : Normalizer.normalize(rawInput.trim(), Normalizer.Form.NFC);
         String text = normalizedRaw;
         String startDate = baseDateStr;
@@ -255,8 +249,7 @@ public class SmartSchedulerService {
             endMins = Math.min(23 * 60 + 55, startMins + Math.max(15, durationMins));
         }
 
-        String cleanTitle = text
-                .replaceAll("\\s+", " ")
+        String cleanTitle = text.replaceAll("\\s+", " ")
                 .replaceAll("^[-–,:\\s]+|[-–,:\\s]+$", "")
                 .trim();
 
@@ -274,10 +267,13 @@ public class SmartSchedulerService {
 
         // Kiểm tra trùng khung giờ trực tiếp với dữ liệu Backend
         if (existingItems != null && !existingItems.isEmpty() && calendars != null && !calendars.isEmpty()) {
-            List<ExpandedOccurrence> dayOccs = engine.expandItemsInRange(existingItems, calendars, startDate, startDate);
+            List<ExpandedOccurrence> dayOccs =
+                    engine.expandItemsInRange(existingItems, calendars, startDate, startDate);
             for (ExpandedOccurrence occ : dayOccs) {
                 int oS = CalendarEngineService.parseTimeToMinutes(occ.getItem().getStartTime(), 9 * 60);
-                int oE = Math.max(oS + 15, CalendarEngineService.parseTimeToMinutes(occ.getItem().getEndTime(), oS + 60));
+                int oE = Math.max(
+                        oS + 15,
+                        CalendarEngineService.parseTimeToMinutes(occ.getItem().getEndTime(), oS + 60));
                 if (startMins < oE && oS < endMins) {
                     result.setConflictItem(occ.getItem());
                     break;
@@ -293,10 +289,7 @@ public class SmartSchedulerService {
      * cảnh báo quá tải (>= 6 giờ/ngày) và danh sách cặp trùng khung giờ kèm gợi ý gỡ tự động.
      */
     public WeeklyTimeDna analyzeWeeklyTimeDna(
-            List<CalendarItem> items,
-            List<UserCalendar> calendars,
-            String selectedDate
-    ) {
+            List<CalendarItem> items, List<UserCalendar> calendars, String selectedDate) {
         String weekStart = CalendarEngineService.getStartOfWeek(selectedDate);
         String weekEnd = CalendarEngineService.addDays(weekStart, 6);
         List<ExpandedOccurrence> occs = engine.expandItemsInRange(items, calendars, weekStart, weekEnd);
@@ -320,7 +313,8 @@ public class SmartSchedulerService {
             int e = Math.max(s + 15, rawE);
             int dur = e - s;
 
-            String cur = occ.getOccurrenceStartDate().compareTo(weekStart) < 0 ? weekStart : occ.getOccurrenceStartDate();
+            String cur =
+                    occ.getOccurrenceStartDate().compareTo(weekStart) < 0 ? weekStart : occ.getOccurrenceStartDate();
             String endDay = occ.getOccurrenceEndDate().compareTo(weekEnd) > 0 ? weekEnd : occ.getOccurrenceEndDate();
             int guard = 0;
             while (cur.compareTo(endDay) <= 0 && guard < 14) {
@@ -343,19 +337,19 @@ public class SmartSchedulerService {
             if (c.isVisible() && m > 0) {
                 int percent = totalMinutes > 0 ? (int) Math.round((m * 100.0) / totalMinutes) : 0;
                 byCalendar.add(new WeeklyTimeDna.CalendarBreakdown(
-                        c.getId(), c.getName(), c.getColor(), m, percent, calCounts.getOrDefault(c.getId(), 0)
-                ));
+                        c.getId(), c.getName(), c.getColor(), m, percent, calCounts.getOrDefault(c.getId(), 0)));
             }
         }
-        byCalendar.sort(Comparator.comparingInt(WeeklyTimeDna.CalendarBreakdown::getMinutes).reversed());
+        byCalendar.sort(Comparator.comparingInt(WeeklyTimeDna.CalendarBreakdown::getMinutes)
+                .reversed());
 
         WeeklyTimeDna.DaySummary busiestDay = null;
         List<WeeklyTimeDna.DaySummary> overloadedDays = new ArrayList<>();
         for (int i = 0; i < 7; i++) {
             String d = CalendarEngineService.addDays(weekStart, i);
             int m = dayMinutes.getOrDefault(d, 0);
-            String label = CalendarEngineService.WEEKDAY_LABELS_FULL[i]
-                    + " (" + d.substring(8, 10) + "/" + d.substring(5, 7) + ")";
+            String label = CalendarEngineService.WEEKDAY_LABELS_FULL[i] + " (" + d.substring(8, 10) + "/"
+                    + d.substring(5, 7) + ")";
             if (busiestDay == null || m > busiestDay.getMinutes()) {
                 busiestDay = new WeeklyTimeDna.DaySummary(d, label, m);
             }
@@ -378,9 +372,8 @@ public class SmartSchedulerService {
                     }
                     if (slotA.start < slotB.end && slotB.start < slotA.end) {
                         int durB = Math.max(30, slotB.end - slotB.start);
-                        String[] suggestion = findNextNonConflictingSlot(
-                                items, calendars, d, slotB.item.getId(), durB, slotA.end
-                        );
+                        String[] suggestion =
+                                findNextNonConflictingSlot(items, calendars, d, slotB.item.getId(), durB, slotA.end);
                         conflicts.add(new TimeConflict(
                                 d,
                                 slotA.item,
@@ -388,8 +381,7 @@ public class SmartSchedulerService {
                                 CalendarEngineService.minutesToTimeStr(Math.max(slotA.start, slotB.start)),
                                 CalendarEngineService.minutesToTimeStr(Math.min(slotA.end, slotB.end)),
                                 suggestion != null ? suggestion[0] : null,
-                                suggestion != null ? suggestion[1] : null
-                        ));
+                                suggestion != null ? suggestion[1] : null));
                     }
                 }
             }
@@ -414,8 +406,7 @@ public class SmartSchedulerService {
             List<UserCalendar> calendars,
             String selectedDate,
             int durationMins,
-            String preferredPeriod
-    ) {
+            String preferredPeriod) {
         String weekStart = CalendarEngineService.getStartOfWeek(selectedDate);
         String weekEnd = CalendarEngineService.addDays(weekStart, 6);
         List<ExpandedOccurrence> occs = engine.expandItemsInRange(items, calendars, weekStart, weekEnd);
@@ -454,8 +445,10 @@ public class SmartSchedulerService {
                 if (o.getOccurrenceStartDate().compareTo(dateStr) <= 0
                         && dateStr.compareTo(o.getOccurrenceEndDate()) <= 0) {
                     int s = CalendarEngineService.parseTimeToMinutes(o.getItem().getStartTime(), 9 * 60);
-                    int e = Math.max(s + 15, CalendarEngineService.parseTimeToMinutes(o.getItem().getEndTime(), s + 60));
-                    busyIntervals.add(new int[]{s, e});
+                    int e = Math.max(
+                            s + 15,
+                            CalendarEngineService.parseTimeToMinutes(o.getItem().getEndTime(), s + 60));
+                    busyIntervals.add(new int[] {s, e});
                 }
             }
             busyIntervals.sort(Comparator.comparingInt(a -> a[0]));
@@ -463,7 +456,7 @@ public class SmartSchedulerService {
             List<int[]> merged = new ArrayList<>();
             for (int[] interval : busyIntervals) {
                 if (merged.isEmpty() || interval[0] > merged.get(merged.size() - 1)[1]) {
-                    merged.add(new int[]{interval[0], interval[1]});
+                    merged.add(new int[] {interval[0], interval[1]});
                 } else {
                     int[] last = merged.get(merged.size() - 1);
                     last[1] = Math.max(last[1], interval[1]);
@@ -471,8 +464,8 @@ public class SmartSchedulerService {
             }
 
             int cursor = winStart;
-            String weekdayLabel = CalendarEngineService.WEEKDAY_LABELS_FULL[i]
-                    + ", " + dateStr.substring(8, 10) + "/" + dateStr.substring(5, 7);
+            String weekdayLabel = CalendarEngineService.WEEKDAY_LABELS_FULL[i] + ", " + dateStr.substring(8, 10) + "/"
+                    + dateStr.substring(5, 7);
 
             for (int[] busy : merged) {
                 if (busy[0] > cursor) {
@@ -497,8 +490,7 @@ public class SmartSchedulerService {
             String dateStr,
             String targetItemId,
             int durationMins,
-            int preferredStartMins
-    ) {
+            int preferredStartMins) {
         List<ExpandedOccurrence> occs = engine.expandItemsInRange(items, calendars, dateStr, dateStr);
         List<int[]> busy = new ArrayList<>();
         for (ExpandedOccurrence o : occs) {
@@ -506,12 +498,15 @@ public class SmartSchedulerService {
                 continue;
             }
             int s = CalendarEngineService.parseTimeToMinutes(o.getItem().getStartTime(), 9 * 60);
-            int e = Math.max(s + 15, CalendarEngineService.parseTimeToMinutes(o.getItem().getEndTime(), s + 60));
-            busy.add(new int[]{s, e});
+            int e = Math.max(
+                    s + 15, CalendarEngineService.parseTimeToMinutes(o.getItem().getEndTime(), s + 60));
+            busy.add(new int[] {s, e});
         }
         busy.sort(Comparator.comparingInt(a -> a[0]));
 
-        for (int candidate = Math.max(7 * 60, preferredStartMins); candidate + durationMins <= 22 * 60; candidate += 15) {
+        for (int candidate = Math.max(7 * 60, preferredStartMins);
+                candidate + durationMins <= 22 * 60;
+                candidate += 15) {
             int end = candidate + durationMins;
             boolean collides = false;
             for (int[] b : busy) {
@@ -521,9 +516,8 @@ public class SmartSchedulerService {
                 }
             }
             if (!collides) {
-                return new String[]{
-                        CalendarEngineService.minutesToTimeStr(candidate),
-                        CalendarEngineService.minutesToTimeStr(end)
+                return new String[] {
+                    CalendarEngineService.minutesToTimeStr(candidate), CalendarEngineService.minutesToTimeStr(end)
                 };
             }
         }
@@ -538,8 +532,7 @@ public class SmartSchedulerService {
             int gapEnd,
             int winStart,
             int winEnd,
-            int durationMins
-    ) {
+            int durationMins) {
         int s = Math.max(gapStart, winStart);
         int e = Math.min(gapEnd, winEnd);
         if (e - s >= durationMins) {
@@ -550,14 +543,17 @@ public class SmartSchedulerService {
                     CalendarEngineService.minutesToTimeStr(s),
                     CalendarEngineService.minutesToTimeStr(s + durationMins),
                     e - s,
-                    period
-            ));
+                    period));
         }
     }
 
     private boolean hasTimeMarker(String matched) {
         String lower = matched.toLowerCase(Locale.ROOT);
-        return lower.contains("h") || lower.contains(":") || lower.contains("giờ") || lower.contains("đến") || lower.contains("tới");
+        return lower.contains("h")
+                || lower.contains(":")
+                || lower.contains("giờ")
+                || lower.contains("đến")
+                || lower.contains("tới");
     }
 
     private String replaceFirstLiteral(String source, String target, String replacement) {
@@ -568,6 +564,5 @@ public class SmartSchedulerService {
         return source.substring(0, idx) + replacement + source.substring(idx + target.length());
     }
 
-    private record TimedSlot(CalendarItem item, int start, int end) {
-    }
+    private record TimedSlot(CalendarItem item, int start, int end) {}
 }

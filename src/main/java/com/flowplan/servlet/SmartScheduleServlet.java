@@ -42,11 +42,7 @@ public class SmartScheduleServlet extends BaseJsonServlet {
             }
 
             if ("insights".equals(segments[0])) {
-                WeeklyTimeDna dna = smartService().analyzeWeeklyTimeDna(
-                        svc.listItems(null),
-                        svc.listCalendars(),
-                        date
-                );
+                WeeklyTimeDna dna = smartService().analyzeWeeklyTimeDna(svc.listItems(null), svc.listCalendars(), date);
                 writeJson(resp, HttpServletResponse.SC_OK, dna);
                 return;
             }
@@ -61,13 +57,8 @@ public class SmartScheduleServlet extends BaseJsonServlet {
                 if (period == null || period.isBlank()) {
                     period = "all";
                 }
-                List<FreeSlot> slots = smartService().findBestFreeSlots(
-                        svc.listItems(null),
-                        svc.listCalendars(),
-                        date,
-                        duration,
-                        period
-                );
+                List<FreeSlot> slots = smartService()
+                        .findBestFreeSlots(svc.listItems(null), svc.listCalendars(), date, duration, period);
                 writeJson(resp, HttpServletResponse.SC_OK, slots);
                 return;
             }
@@ -91,12 +82,8 @@ public class SmartScheduleServlet extends BaseJsonServlet {
                 Map<String, String> payload = readBody(req, Map.class);
                 String text = payload.getOrDefault("text", "");
                 String baseDate = payload.getOrDefault("baseDate", JsonFileScheduleRepository.DEFAULT_TODAY);
-                ParsedSchedule parsed = smartService().parseVietnameseScheduleText(
-                        text,
-                        baseDate,
-                        svc.listItems(null),
-                        svc.listCalendars()
-                );
+                ParsedSchedule parsed = smartService()
+                        .parseVietnameseScheduleText(text, baseDate, svc.listItems(null), svc.listCalendars());
                 writeJson(resp, HttpServletResponse.SC_OK, parsed);
                 return;
             }
@@ -108,8 +95,7 @@ public class SmartScheduleServlet extends BaseJsonServlet {
                         payload.get("itemId"),
                         payload.get("dateStr"),
                         payload.get("startTime"),
-                        payload.get("endTime")
-                );
+                        payload.get("endTime"));
                 writeJson(resp, HttpServletResponse.SC_OK, moved);
                 return;
             }

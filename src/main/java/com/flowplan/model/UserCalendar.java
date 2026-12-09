@@ -17,8 +17,7 @@ public class UserCalendar {
     @JsonProperty("isDefault")
     private boolean defaultCalendar = false;
 
-    public UserCalendar() {
-    }
+    public UserCalendar() {}
 
     public UserCalendar(String id, String name, String color, boolean visible, boolean defaultCalendar) {
         this.id = id;

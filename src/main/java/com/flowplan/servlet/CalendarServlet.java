@@ -1,6 +1,5 @@
 package com.flowplan.servlet;
 
-import com.flowplan.config.AppContext;
 import com.flowplan.model.UserCalendar;
 import com.flowplan.service.ScheduleService;
 import jakarta.servlet.http.HttpServletRequest;

@@ -73,8 +73,10 @@ public class JdbcDataStore implements Closeable {
     }
 
     private void initSchema() {
-        try (Connection conn = dataSource.getConnection(); Statement st = conn.createStatement()) {
-            st.executeUpdate("""
+        try (Connection conn = dataSource.getConnection();
+                Statement st = conn.createStatement()) {
+            st.executeUpdate(
+                    """
                     CREATE TABLE IF NOT EXISTS fp_users (
                         id VARCHAR(64) PRIMARY KEY,
                         email VARCHAR(190) UNIQUE NOT NULL,
@@ -86,7 +88,8 @@ public class JdbcDataStore implements Closeable {
                         photo_caption VARCHAR(160)
                     )
                     """);
-            st.executeUpdate("""
+            st.executeUpdate(
+                    """
                     CREATE TABLE IF NOT EXISTS fp_calendars (
                         user_id VARCHAR(64) NOT NULL,
                         id VARCHAR(64) NOT NULL,
@@ -95,7 +98,8 @@ public class JdbcDataStore implements Closeable {
                         PRIMARY KEY (user_id, id)
                     )
                     """);
-            st.executeUpdate("""
+            st.executeUpdate(
+                    """
                     CREATE TABLE IF NOT EXISTS fp_items (
                         user_id VARCHAR(64) NOT NULL,
                         id VARCHAR(64) NOT NULL,
@@ -168,9 +172,10 @@ public class JdbcDataStore implements Closeable {
             if (id == null || id.isBlank()) {
                 return Optional.empty();
             }
-            String sql = "SELECT id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption FROM fp_users WHERE id = ?";
+            String sql =
+                    "SELECT id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption FROM fp_users WHERE id = ?";
             try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                    PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, id);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
@@ -188,9 +193,10 @@ public class JdbcDataStore implements Closeable {
             if (normalizedEmail == null || normalizedEmail.isBlank()) {
                 return Optional.empty();
             }
-            String sql = "SELECT id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption FROM fp_users WHERE LOWER(email) = ?";
+            String sql =
+                    "SELECT id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption FROM fp_users WHERE LOWER(email) = ?";
             try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                    PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, normalizedEmail.trim().toLowerCase(Locale.ROOT));
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
@@ -205,12 +211,14 @@ public class JdbcDataStore implements Closeable {
 
         @Override
         public UserAccount save(UserAccount user) {
-            String updateSql = """
+            String updateSql =
+                    """
                     UPDATE fp_users
                     SET email = ?, full_name = ?, password_hash = ?, avatar_color = ?, created_at = ?, personal_photo = ?, photo_caption = ?
                     WHERE id = ?
                     """;
-            String insertSql = """
+            String insertSql =
+                    """
                     INSERT INTO fp_users (id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """;
@@ -252,8 +260,7 @@ public class JdbcDataStore implements Closeable {
                     rs.getString("full_name"),
                     rs.getString("password_hash"),
                     rs.getString("avatar_color"),
-                    rs.getString("created_at")
-            );
+                    rs.getString("created_at"));
             acc.setPersonalPhoto(rs.getString("personal_photo"));
             acc.setPhotoCaption(rs.getString("photo_caption"));
             return acc;
@@ -272,7 +279,7 @@ public class JdbcDataStore implements Closeable {
         private void ensureInitialized(boolean freshWorkspace) {
             String sql = "SELECT COUNT(*) FROM fp_calendars WHERE user_id = ?";
             try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                    PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, userId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next() && rs.getInt(1) > 0) {
@@ -294,7 +301,7 @@ public class JdbcDataStore implements Closeable {
             String sql = "SELECT payload FROM fp_items WHERE user_id = ? ORDER BY start_date ASC, id ASC";
             List<CalendarItem> list = new ArrayList<>();
             try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                    PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, userId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
@@ -311,7 +318,7 @@ public class JdbcDataStore implements Closeable {
         public Optional<CalendarItem> findItemById(String id) {
             String sql = "SELECT payload FROM fp_items WHERE user_id = ? AND id = ?";
             try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                    PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, userId);
                 ps.setString(2, id);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -359,7 +366,7 @@ public class JdbcDataStore implements Closeable {
         @Override
         public boolean deleteItem(String id) {
             try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement("DELETE FROM fp_items WHERE user_id = ? AND id = ?")) {
+                    PreparedStatement ps = conn.prepareStatement("DELETE FROM fp_items WHERE user_id = ? AND id = ?")) {
                 ps.setString(1, userId);
                 ps.setString(2, id);
                 return ps.executeUpdate() > 0;
@@ -373,7 +380,7 @@ public class JdbcDataStore implements Closeable {
             String sql = "SELECT payload FROM fp_calendars WHERE user_id = ? ORDER BY sort_order ASC, id ASC";
             List<UserCalendar> list = new ArrayList<>();
             try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                    PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, userId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
@@ -390,7 +397,7 @@ public class JdbcDataStore implements Closeable {
         public Optional<UserCalendar> findCalendarById(String id) {
             String sql = "SELECT payload FROM fp_calendars WHERE user_id = ? AND id = ?";
             try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                    PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, userId);
                 ps.setString(2, id);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -409,8 +416,8 @@ public class JdbcDataStore implements Closeable {
             UserCalendar copy = calendar.copy();
             try (Connection conn = dataSource.getConnection()) {
                 String json = JsonMapper.get().writeValueAsString(copy);
-                try (PreparedStatement up = conn.prepareStatement(
-                        "UPDATE fp_calendars SET payload = ? WHERE user_id = ? AND id = ?")) {
+                try (PreparedStatement up =
+                        conn.prepareStatement("UPDATE fp_calendars SET payload = ? WHERE user_id = ? AND id = ?")) {
                     up.setString(1, json);
                     up.setString(2, userId);
                     up.setString(3, copy.getId());
@@ -436,7 +443,8 @@ public class JdbcDataStore implements Closeable {
         @Override
         public boolean deleteCalendar(String id) {
             try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement("DELETE FROM fp_calendars WHERE user_id = ? AND id = ?")) {
+                    PreparedStatement ps =
+                            conn.prepareStatement("DELETE FROM fp_calendars WHERE user_id = ? AND id = ?")) {
                 ps.setString(1, userId);
                 ps.setString(2, id);
                 return ps.executeUpdate() > 0;
@@ -448,7 +456,8 @@ public class JdbcDataStore implements Closeable {
         @Override
         public void deleteItemsByCalendarId(String calendarId) {
             try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement("DELETE FROM fp_items WHERE user_id = ? AND calendar_id = ?")) {
+                    PreparedStatement ps =
+                            conn.prepareStatement("DELETE FROM fp_items WHERE user_id = ? AND calendar_id = ?")) {
                 ps.setString(1, userId);
                 ps.setString(2, calendarId);
                 ps.executeUpdate();
@@ -464,20 +473,20 @@ public class JdbcDataStore implements Closeable {
 
         @Override
         public void resetToDefaultData(String baseDate) {
-            String anchor = (baseDate == null || baseDate.isBlank()) ? JsonFileScheduleRepository.DEFAULT_TODAY : baseDate;
+            String anchor =
+                    (baseDate == null || baseDate.isBlank()) ? JsonFileScheduleRepository.DEFAULT_TODAY : baseDate;
             replaceAllForUser(
                     JsonFileScheduleRepository.createDefaultCalendars(),
-                    JsonFileScheduleRepository.createDefaultItems(anchor)
-            );
+                    JsonFileScheduleRepository.createDefaultItems(anchor));
         }
 
         @Override
         public void seedFreshUserWorkspace(String baseDate) {
-            String anchor = (baseDate == null || baseDate.isBlank()) ? LocalDate.now().toString() : baseDate;
+            String anchor =
+                    (baseDate == null || baseDate.isBlank()) ? LocalDate.now().toString() : baseDate;
             replaceAllForUser(
                     JsonFileScheduleRepository.createDefaultCalendars(),
-                    JsonFileScheduleRepository.createWelcomeItems(anchor)
-            );
+                    JsonFileScheduleRepository.createWelcomeItems(anchor));
         }
 
         private void replaceAllForUser(List<UserCalendar> cals, List<CalendarItem> seedItems) {
@@ -485,7 +494,8 @@ public class JdbcDataStore implements Closeable {
                 conn.setAutoCommit(false);
                 try {
                     try (PreparedStatement delItems = conn.prepareStatement("DELETE FROM fp_items WHERE user_id = ?");
-                         PreparedStatement delCals = conn.prepareStatement("DELETE FROM fp_calendars WHERE user_id = ?")) {
+                            PreparedStatement delCals =
+                                    conn.prepareStatement("DELETE FROM fp_calendars WHERE user_id = ?")) {
                         delItems.setString(1, userId);
                         delItems.executeUpdate();
                         delCals.setString(1, userId);
