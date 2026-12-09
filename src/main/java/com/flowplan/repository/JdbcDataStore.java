@@ -75,8 +75,7 @@ public class JdbcDataStore implements Closeable {
     private void initSchema() {
         try (Connection conn = dataSource.getConnection();
                 Statement st = conn.createStatement()) {
-            st.executeUpdate(
-                    """
+            st.executeUpdate("""
                     CREATE TABLE IF NOT EXISTS fp_users (
                         id VARCHAR(64) PRIMARY KEY,
                         email VARCHAR(190) UNIQUE NOT NULL,
@@ -88,8 +87,7 @@ public class JdbcDataStore implements Closeable {
                         photo_caption VARCHAR(160)
                     )
                     """);
-            st.executeUpdate(
-                    """
+            st.executeUpdate("""
                     CREATE TABLE IF NOT EXISTS fp_calendars (
                         user_id VARCHAR(64) NOT NULL,
                         id VARCHAR(64) NOT NULL,
@@ -98,8 +96,7 @@ public class JdbcDataStore implements Closeable {
                         PRIMARY KEY (user_id, id)
                     )
                     """);
-            st.executeUpdate(
-                    """
+            st.executeUpdate("""
                     CREATE TABLE IF NOT EXISTS fp_items (
                         user_id VARCHAR(64) NOT NULL,
                         id VARCHAR(64) NOT NULL,
@@ -211,14 +208,12 @@ public class JdbcDataStore implements Closeable {
 
         @Override
         public UserAccount save(UserAccount user) {
-            String updateSql =
-                    """
+            String updateSql = """
                     UPDATE fp_users
                     SET email = ?, full_name = ?, password_hash = ?, avatar_color = ?, created_at = ?, personal_photo = ?, photo_caption = ?
                     WHERE id = ?
                     """;
-            String insertSql =
-                    """
+            String insertSql = """
                     INSERT INTO fp_users (id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """;

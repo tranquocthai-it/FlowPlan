@@ -15,6 +15,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Thay đổi
+- Nâng cấp thư viện: Tomcat 11, Servlet API 6.1, Jackson 2.23, HikariCP 7, Playwright 1.65, TestNG 7.12, Spotless 3, Maven 3.10.2; GitHub Actions lên bản mới (checkout 7, setup-java 6, codeql-action 4…).
 - Sửa `mvn compile exec:java` không chạy được do thiếu Servlet API (scope `provided`) trên classpath.
 - Định dạng lại toàn bộ code Java và JS/CSS frontend.
 - CodeQL tải Maven trước khi bật bộ theo dõi build (sửa lỗi với codeql-action v4).
