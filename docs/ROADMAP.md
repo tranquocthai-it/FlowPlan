@@ -10,56 +10,57 @@
 - **Mã mục**: `BUG-xx` lỗi · `UI-xx` giao diện · `SEC-xx` bảo mật / dữ liệu · `TECH-xx` kỹ thuật · `ARCH-xx` kiến trúc · `TEST-xx` kiểm thử · `FEAT-xx` tính năng mới.
 - **Ưu tiên**: 🔴 P0 làm ngay · 🟠 P1 nên làm sớm · 🟡 P2 khi có thời gian · ⚪ P3 ý tưởng.
 - **Công sức**: S (< 1 giờ) · M (nửa ngày) · L (1–3 ngày) · XL (> 3 ngày).
+- Mỗi mục còn mở có một GitHub Issue (cột **Issue**), gắn nhãn loại / ưu tiên / công sức và milestone theo giai đoạn. PR sửa ghi `Closes #<số>`.
 - Khi sửa xong: đánh `[x]`, điền ghi chú, chạy `./mvnw verify -Dheadless=true`.
 - Số dòng trong liên kết **Vị trí** có thể lệch sau lần định dạng lại code (2026-12-09); tìm theo tên hàm.
 
 ## Bảng tổng quan
 
-| Mã | Ưu tiên | Công sức | Tiêu đề | Trạng thái |
-|---|---|---|---|---|
-| BUG-01 | 🔴 P0 | S | "Thứ X" trong Gõ nhanh tính sai mốc ngày | ⬜ |
-| SEC-01 | 🔴 P0 | M | Mất dữ liệu khi deploy Render free không có DB | ⬜ |
-| SEC-02 | 🔴 P0 | S | Ghi file JSON không nguyên tử, dễ hỏng file | ⬜ |
-| BUG-02 | 🟠 P1 | S | Gõ nhanh luôn chọn "Lịch cá nhân" | ⬜ |
-| BUG-03 | 🟠 P1 | S | Mô tả tự sinh làm rối thẻ sự kiện | ⬜ |
-| BUG-04 | 🟠 P1 | S | Dropdown chọn lịch che chip lặp lại | ⬜ |
-| UI-01 | 🟠 P1 | M | Lịch tuần trên điện thoại quá chật | ⬜ |
-| SEC-03 | 🟠 P1 | M | Chưa giới hạn số lần đăng nhập sai | ⬜ |
-| TECH-01 | 🟠 P1 | M | Cache-busting `?v=` sửa tay, dễ quên | ⬜ |
-| TEST-01 | 🟠 P1 | M | Thiếu unit test cho bộ phân tích tiếng Việt | ⬜ |
-| TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ✅ |
-| SEC-06 | 🟠 P1 | S | `/api/auth/me` luôn gia hạn cookie 90 ngày, bỏ qua lựa chọn "Ghi nhớ" | ⬜ |
-| SEC-07 | 🟠 P1 | M | Không thu hồi được phiên đăng nhập (đổi mật khẩu, đăng xuất mọi nơi) | ⬜ |
-| SEC-08 | 🟠 P1 | S | Lỗi 500 trả nguyên `ex.getMessage()` cho client | ⬜ |
-| BUG-05 | 🟠 P1 | S | Server lấy ngày theo múi giờ máy chủ (UTC trên Render) | ⬜ |
-| UI-02 | 🟡 P2 | S | Màu "Lịch cá nhân" trùng màu chủ đạo | ⬜ |
-| UI-03 | 🟡 P2 | M | Sự kiện lặp mỗi ngày lấp đầy chế độ Tháng | ⬜ |
-| UI-04 | 🟡 P2 | M | Ô "Thêm ảnh góc riêng" chiếm chỗ, ít giá trị | ⬜ |
-| SEC-04 | 🟡 P2 | S | CORS mở cho mọi nguồn (`*`) | ⬜ |
-| SEC-05 | 🟡 P2 | M | Chưa có quên mật khẩu | ⬜ |
-| TECH-04 | 🟡 P2 | M | Ảnh góc riêng lưu base64 (tới 1,5 MB) trong bản ghi người dùng | ⬜ |
-| TECH-02 | 🟡 P2 | M | Media Focus Room tải trực tiếp từ mixkit | ⬜ |
-| TECH-03 | 🟡 P2 | L | File quá lớn, style inline trong JS | ⬜ |
-| ARCH-01 | 🟠 P1 | M | `AppConfig` kiểu chặt + `Clock` truyền vào | ⬜ |
-| ARCH-02 | 🟠 P1 | M | Composition root, DI qua constructor, bỏ `AppContext.getInstance()` | ⬜ |
-| ARCH-03 | 🟠 P1 | S | ArchUnit kiểm tra luật phân tầng | ⬜ |
-| ARCH-04 | 🟠 P1 | M | SLF4J + Logback, `requestId`, lỗi `problem+json` | ⬜ |
-| ARCH-05 | 🟠 P1 | L | Router khai báo + DTO + `/api/v1` + OpenAPI | ⬜ |
-| ARCH-06 | 🟡 P2 | L | Chia gói theo tính năng | ⬜ |
-| ARCH-07 | 🟡 P2 | M | Tách `SmartSchedulerService` (parser / insights / slots) | ⬜ |
-| ARCH-08 | 🟡 P2 | L | Mô hình miền có kiểu (`LocalDate`, `TimeRange`, `zoneId`) | ⬜ |
-| ARCH-09 | 🟡 P2 | L | Flyway + schema quan hệ + migrate dữ liệu | ⬜ |
-| ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | ⬜ |
-| ARCH-11 | 🟡 P2 | XL | Frontend: Vite + module + store, gọi `/api/v1` | ⬜ |
-| ARCH-12 | 🟡 P2 | S | Xóa API cũ và `AppContext`, cập nhật tài liệu kiến trúc | ⬜ |
-| FEAT-01 | 🟠 P1 | L | PWA: cài lên điện thoại, offline, thông báo đẩy | ⬜ |
-| FEAT-02 | 🟠 P1 | L | Ghép Focus Room với Task + thống kê giờ tập trung | ⬜ |
-| FEAT-03 | 🟡 P2 | M | Kéo task vào khung giờ trống (time-blocking) | ⬜ |
-| FEAT-04 | 🟡 P2 | XL | Đồng bộ hai chiều Google Calendar | ⬜ |
-| FEAT-05 | 🟡 P2 | L | Đăng nhập bằng Google | ⬜ |
-| FEAT-06 | ⚪ P3 | M | Gõ nhanh nhiều sự kiện một lần / gợi ý khi gõ | ⬜ |
-| FEAT-07 | ⚪ P3 | M | Báo cáo tuần / tháng gửi email hoặc xuất PDF | ⬜ |
-| FEAT-08 | ⚪ P3 | L | Chia sẻ lịch / lịch nhóm | ⬜ |
+| Mã | Ưu tiên | Công sức | Tiêu đề | Trạng thái | Issue |
+|---|---|---|---|---|---|
+| BUG-01 | 🔴 P0 | S | "Thứ X" trong Gõ nhanh tính sai mốc ngày | ⬜ | #18 |
+| SEC-01 | 🔴 P0 | M | Mất dữ liệu khi deploy Render free không có DB | ⬜ | #19 |
+| SEC-02 | 🔴 P0 | S | Ghi file JSON không nguyên tử, dễ hỏng file | ⬜ | #20 |
+| BUG-02 | 🟠 P1 | S | Gõ nhanh luôn chọn "Lịch cá nhân" | ⬜ | #21 |
+| BUG-03 | 🟠 P1 | S | Mô tả tự sinh làm rối thẻ sự kiện | ⬜ | #22 |
+| BUG-04 | 🟠 P1 | S | Dropdown chọn lịch che chip lặp lại | ⬜ | #23 |
+| UI-01 | 🟠 P1 | M | Lịch tuần trên điện thoại quá chật | ⬜ | #24 |
+| SEC-03 | 🟠 P1 | M | Chưa giới hạn số lần đăng nhập sai | ⬜ | #25 |
+| TECH-01 | 🟠 P1 | M | Cache-busting `?v=` sửa tay, dễ quên | ⬜ | #26 |
+| TEST-01 | 🟠 P1 | M | Thiếu unit test cho bộ phân tích tiếng Việt | ⬜ | #27 |
+| TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ✅ | — |
+| SEC-06 | 🟠 P1 | S | `/api/auth/me` luôn gia hạn cookie 90 ngày, bỏ qua lựa chọn "Ghi nhớ" | ⬜ | #28 |
+| SEC-07 | 🟠 P1 | M | Không thu hồi được phiên đăng nhập (đổi mật khẩu, đăng xuất mọi nơi) | ⬜ | #29 |
+| SEC-08 | 🟠 P1 | S | Lỗi 500 trả nguyên `ex.getMessage()` cho client | ⬜ | #30 |
+| BUG-05 | 🟠 P1 | S | Server lấy ngày theo múi giờ máy chủ (UTC trên Render) | ⬜ | #31 |
+| UI-02 | 🟡 P2 | S | Màu "Lịch cá nhân" trùng màu chủ đạo | ⬜ | #32 |
+| UI-03 | 🟡 P2 | M | Sự kiện lặp mỗi ngày lấp đầy chế độ Tháng | ⬜ | #33 |
+| UI-04 | 🟡 P2 | M | Ô "Thêm ảnh góc riêng" chiếm chỗ, ít giá trị | ⬜ | #34 |
+| SEC-04 | 🟡 P2 | S | CORS mở cho mọi nguồn (`*`) | ⬜ | #35 |
+| SEC-05 | 🟡 P2 | M | Chưa có quên mật khẩu | ⬜ | #36 |
+| TECH-04 | 🟡 P2 | M | Ảnh góc riêng lưu base64 (tới 1,5 MB) trong bản ghi người dùng | ⬜ | #37 |
+| TECH-02 | 🟡 P2 | M | Media Focus Room tải trực tiếp từ mixkit | ⬜ | #38 |
+| TECH-03 | 🟡 P2 | L | File quá lớn, style inline trong JS | ⬜ | #39 |
+| ARCH-01 | 🟠 P1 | M | `AppConfig` kiểu chặt + `Clock` truyền vào | ⬜ | #40 |
+| ARCH-02 | 🟠 P1 | M | Composition root, DI qua constructor, bỏ `AppContext.getInstance()` | ⬜ | #41 |
+| ARCH-03 | 🟠 P1 | S | ArchUnit kiểm tra luật phân tầng | ⬜ | #42 |
+| ARCH-04 | 🟠 P1 | M | SLF4J + Logback, `requestId`, lỗi `problem+json` | ⬜ | #43 |
+| ARCH-05 | 🟠 P1 | L | Router khai báo + DTO + `/api/v1` + OpenAPI | ⬜ | #44 |
+| ARCH-06 | 🟡 P2 | L | Chia gói theo tính năng | ⬜ | #45 |
+| ARCH-07 | 🟡 P2 | M | Tách `SmartSchedulerService` (parser / insights / slots) | ⬜ | #46 |
+| ARCH-08 | 🟡 P2 | L | Mô hình miền có kiểu (`LocalDate`, `TimeRange`, `zoneId`) | ⬜ | #47 |
+| ARCH-09 | 🟡 P2 | L | Flyway + schema quan hệ + migrate dữ liệu | ⬜ | #48 |
+| ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | ⬜ | #49 |
+| ARCH-11 | 🟡 P2 | XL | Frontend: Vite + module + store, gọi `/api/v1` | ⬜ | #50 |
+| ARCH-12 | 🟡 P2 | S | Xóa API cũ và `AppContext`, cập nhật tài liệu kiến trúc | ⬜ | #51 |
+| FEAT-01 | 🟠 P1 | L | PWA: cài lên điện thoại, offline, thông báo đẩy | ⬜ | #52 |
+| FEAT-02 | 🟠 P1 | L | Ghép Focus Room với Task + thống kê giờ tập trung | ⬜ | #53 |
+| FEAT-03 | 🟡 P2 | M | Kéo task vào khung giờ trống (time-blocking) | ⬜ | #54 |
+| FEAT-04 | 🟡 P2 | XL | Đồng bộ hai chiều Google Calendar | ⬜ | #55 |
+| FEAT-05 | 🟡 P2 | L | Đăng nhập bằng Google | ⬜ | #56 |
+| FEAT-06 | ⚪ P3 | M | Gõ nhanh nhiều sự kiện một lần / gợi ý khi gõ | ⬜ | #57 |
+| FEAT-07 | ⚪ P3 | M | Báo cáo tuần / tháng gửi email hoặc xuất PDF | ⬜ | #58 |
+| FEAT-08 | ⚪ P3 | L | Chia sẻ lịch / lịch nhóm | ⬜ | #59 |
 
 ---
 
