@@ -20,7 +20,7 @@ import {
     renderEventModal,
     renderInsightsDrawer,
     renderMagicModal,
-} from './modals.js?v=20261209-1';
+} from './modals.js?v=20261209-2';
 import {
     animateDropdownMenu,
     animateGhostExit,

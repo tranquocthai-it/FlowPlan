@@ -760,6 +760,8 @@ export function renderMagicModal(root, state, handlers) {
     let currentParsed = null;
     let hadPreview = false;
     let selectedMagicCalId = state.calendars[0]?.id || 'cal-personal';
+    // BUG-02: theo gợi ý của server cho tới khi người dùng tự chọn bộ lịch
+    let userPickedCal = false;
 
     root.innerHTML = `
         <div class="backdrop" id="magic-backdrop" style="align-items:flex-start;padding-top:11vh">
@@ -807,6 +809,9 @@ export function renderMagicModal(root, state, handlers) {
     const renderPreview = (parsed) => {
         closeActiveCustomSelect(false);
         currentParsed = parsed;
+        if (!userPickedCal && state.calendars.some((c) => c.id === parsed.suggestedCalendarId)) {
+            selectedMagicCalId = parsed.suggestedCalendarId;
+        }
         const conflictHtml = parsed.conflictItem
             ? `<div class="conflict-card" style="flex-direction:row;align-items:center">${icon('alertTriangle', 15)}<span>Trùng khung giờ với <strong>&ldquo;${esc(parsed.conflictItem.title)}&rdquo;</strong> (${esc(parsed.conflictItem.startTime)} – ${esc(parsed.conflictItem.endTime)})</span></div>`
             : `<div style="font-size:12px;font-weight:600;color:var(--emerald-600);display:flex;align-items:center;gap:6px">${icon('checkCircle', 15)}<span>Khung giờ trống — sẵn sàng xếp lên lịch!</span></div>`;
@@ -845,6 +850,7 @@ export function renderMagicModal(root, state, handlers) {
         const calSelectEl = bodyArea.querySelector('#magic-cal-select');
         calSelectEl?.addEventListener('change', () => {
             selectedMagicCalId = calSelectEl.value;
+            userPickedCal = true;
         });
         upgradeCustomSelects(bodyArea);
         if (!hadPreview) {
@@ -899,7 +905,7 @@ export function renderMagicModal(root, state, handlers) {
             reminders: [15],
             availability: 'busy',
             visibility: 'default',
-            description: `Tạo nhanh từ câu lệnh: "${inputEl.value.trim()}"`,
+            description: '',
             completed: false,
         });
     });

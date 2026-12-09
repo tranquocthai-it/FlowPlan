@@ -56,10 +56,44 @@ public class SmartSchedulerService {
     private static final Pattern DURATION_PATTERN =
             Pattern.compile("(?iu)(?:trong\\s+)?(\\d+(?:[.,]\\d+)?)\\s*(phút|p|tiếng|giờ|g)(?=\\s|$)");
 
+    /** Từ khóa → bộ lịch gợi ý (BUG-02). Thứ tự quan trọng: khớp đầu tiên thắng. */
+    private static final List<Map.Entry<String, Pattern>> CALENDAR_HINTS = List.of(
+            Map.entry(
+                    "cal-holidays",
+                    Pattern.compile("(?iu)(?:^|\\s)(sinh nhật|ngày lễ|lễ hội|tết|giỗ|kỷ niệm)(?=\\s|$)")),
+            Map.entry(
+                    "cal-study",
+                    Pattern.compile("(?iu)(?:^|\\s)(học|ôn|ôn tập|thi|đồ án|bài tập|luận văn|khóa học|lớp)(?=\\s|$)")),
+            Map.entry(
+                    "cal-work",
+                    Pattern.compile(
+                            "(?iu)(?:^|\\s)(họp|meeting|review|khách hàng|dự án|sprint|stand-up|standup|phỏng vấn|công việc)(?=\\s|$)")));
+
     private final CalendarEngineService engine;
 
     public SmartSchedulerService(CalendarEngineService engine) {
         this.engine = engine;
+    }
+
+    /**
+     * Bộ lịch gợi ý cho câu Gõ nhanh: task → Việc cần làm; theo từ khóa → Ngày lễ / Học tập / Công việc; còn lại → Lịch
+     * cá nhân. Chỉ gợi ý bộ lịch người dùng đang có.
+     */
+    static String suggestCalendarId(String text, String kind, List<UserCalendar> calendars) {
+        List<UserCalendar> available = calendars == null ? List.of() : calendars;
+        java.util.function.Predicate<String> has = id -> available.stream().anyMatch(c -> id.equals(c.getId()));
+        if ("task".equals(kind) && has.test("cal-tasks")) {
+            return "cal-tasks";
+        }
+        for (Map.Entry<String, Pattern> hint : CALENDAR_HINTS) {
+            if (hint.getValue().matcher(text).find() && has.test(hint.getKey())) {
+                return hint.getKey();
+            }
+        }
+        if (has.test("cal-personal") || available.isEmpty()) {
+            return "cal-personal";
+        }
+        return available.get(0).getId();
     }
 
     public ParsedSchedule parseVietnameseScheduleText(String rawInput, String baseDateStr) {
@@ -279,6 +313,7 @@ public class SmartSchedulerService {
         result.setLocation(location);
         result.setKind(kind);
         result.setConfidenceNotes(notes);
+        result.setSuggestedCalendarId(suggestCalendarId(normalizedRaw, kind, calendars));
 
         // Kiểm tra trùng khung giờ trực tiếp với dữ liệu Backend
         if (existingItems != null && !existingItems.isEmpty() && calendars != null && !calendars.isEmpty()) {

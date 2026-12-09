@@ -19,6 +19,7 @@ public class ParsedSchedule {
     private String kind;
     private List<String> confidenceNotes = new ArrayList<>();
     private CalendarItem conflictItem;
+    private String suggestedCalendarId;
 
     public ParsedSchedule() {}
 
@@ -108,5 +109,14 @@ public class ParsedSchedule {
 
     public void setConflictItem(CalendarItem conflictItem) {
         this.conflictItem = conflictItem;
+    }
+
+    /** Bộ lịch gợi ý theo nội dung câu (BUG-02); người dùng vẫn đổi được trong modal. */
+    public String getSuggestedCalendarId() {
+        return suggestedCalendarId;
+    }
+
+    public void setSuggestedCalendarId(String suggestedCalendarId) {
+        this.suggestedCalendarId = suggestedCalendarId;
     }
 }
