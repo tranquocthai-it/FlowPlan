@@ -18,7 +18,7 @@
 
 | Mã | Ưu tiên | Công sức | Tiêu đề | Trạng thái | Issue |
 |---|---|---|---|---|---|
-| BUG-01 | 🔴 P0 | S | "Thứ X" trong Gõ nhanh tính sai mốc ngày | ⬜ | #18 |
+| BUG-01 | 🔴 P0 | S | "Thứ X" trong Gõ nhanh tính sai mốc ngày | ✅ | #18 |
 | SEC-01 | 🔴 P0 | M | Mất dữ liệu khi deploy Render free không có DB | ⬜ | #19 |
 | SEC-02 | 🔴 P0 | S | Ghi file JSON không nguyên tử, dễ hỏng file | ⬜ | #20 |
 | BUG-02 | 🟠 P1 | S | Gõ nhanh luôn chọn "Lịch cá nhân" | ⬜ | #21 |
@@ -27,7 +27,7 @@
 | UI-01 | 🟠 P1 | M | Lịch tuần trên điện thoại quá chật | ⬜ | #24 |
 | SEC-03 | 🟠 P1 | M | Chưa giới hạn số lần đăng nhập sai | ⬜ | #25 |
 | TECH-01 | 🟠 P1 | M | Cache-busting `?v=` sửa tay, dễ quên | ⬜ | #26 |
-| TEST-01 | 🟠 P1 | M | Thiếu unit test cho bộ phân tích tiếng Việt | ⬜ | #27 |
+| TEST-01 | 🟠 P1 | M | Thiếu unit test cho bộ phân tích tiếng Việt | ✅ | #27 |
 | TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ✅ | — |
 | SEC-06 | 🟠 P1 | S | `/api/auth/me` luôn gia hạn cookie 90 ngày, bỏ qua lựa chọn "Ghi nhớ" | ⬜ | #28 |
 | SEC-07 | 🟠 P1 | M | Không thu hồi được phiên đăng nhập (đổi mật khẩu, đăng xuất mọi nơi) | ⬜ | #29 |
@@ -74,7 +74,7 @@
   - [app.js:1221](../src/main/webapp/assets/js/app.js:1221) — `state.selectedDate = created.startDate`
 - **Cách sửa**: gửi ngày hôm nay (theo giờ GMT+7) làm mốc cho các cụm tương đối (`thứ X`, `ngày mai`, `tuần sau`). Chỉ dùng ngày đang xem khi câu không có thông tin ngày.
 - **Hoàn thành khi**: gõ "thứ 4" vào Thứ 2 → luôn ra Thứ 4 cùng tuần, bất kể đang xem tuần nào. Có unit test (xem TEST-01).
-- **Ghi chú**:
+- **Ghi chú**: ✅ xong 2026-12-09 — client gửi `baseDate` = hôm nay và `defaultDate` = ngày đang xem; test `SmartSchedulerServiceTest`, `QuickAddRegressionTest`.
 
 ### BUG-02 🟠 Gõ nhanh luôn chọn "Lịch cá nhân"
 - **Hiện tượng**: mọi sự kiện tạo bằng Gõ nhanh cùng một màu xanh.
@@ -210,7 +210,7 @@ Mỗi mã ARCH là một PR; làm theo thứ tự ARCH-01 → ARCH-12 (ARCH-10 l
 ### TEST-01 🟠 Unit test cho bộ phân tích tiếng Việt
 - **Vị trí**: [SmartSchedulerService.java](../src/main/java/com/flowplan/service/SmartSchedulerService.java) (~570 dòng, ít test riêng)
 - **Cần test**: `thứ 2..7`, `chủ nhật`, `ngày mai`, `ngày kia`, `tuần sau`, `14h-15h30`, `14 giờ 30 phút`, `từ 9 đến 11`, `trong 45 phút`, `tại ...`, `lặp hàng tuần`, `mỗi ngày`, `T2-T6`, nhận diện task, chữ có dấu NFC/NFD.
-- **Ghi chú**:
+- **Ghi chú**: ✅ xong 2026-12-09 — `src/test/java/com/flowplan/service/SmartSchedulerServiceTest.java` (32 ca).
 
 ### TEST-02 🟠 CI chạy test tự động
 - **Cách sửa**: `.github/workflows/ci.yml` chạy `mvn -B test` (cài trình duyệt Playwright) trên mỗi push / PR.

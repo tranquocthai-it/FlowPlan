@@ -19,16 +19,27 @@ Quy tắc:
 
 ```bash
 mvn test                               # mở Chrome thật, chậm 2 giây mỗi thao tác (trình diễn)
-mvn test -Dheadless=true               # chạy ẩn, nhanh (CI) — khoảng 18 giây cho 15 test
+mvn test -Dheadless=true               # chạy ẩn, nhanh (CI) — 15 test môn học + test dự án
 mvn test -Dheadless=true -DslowMo=300  # tùy chỉnh độ trễ
 mvn test -Dtest=GridTest               # một file
+mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 ```
 
-## 3. Test bổ sung cho dự án (dự kiến, xem kế hoạch giai đoạn 3)
+## 3. Test bổ sung cho dự án
+
+Đã có:
+
+| File | Loại | Nội dung |
+|---|---|---|
+| `service/SmartSchedulerServiceTest` | Unit (không trình duyệt) | Bộ phân tích Gõ nhanh: ngày, giờ, lặp, địa điểm, task, Unicode NFD; hồi quy BUG-01 (TEST-01) |
+| `regression/QuickAddRegressionTest` | Giao diện (Playwright, kế thừa `BaseUiTest`) | Hồi quy BUG-01: đang xem tuần sau, "thứ 4" vẫn tính từ hôm nay |
+
+Dự kiến (giai đoạn 3):
 
 | Tầng | Công cụ | Đặt ở |
 |---|---|---|
-| Unit Java | TestNG + AssertJ | `src/test/java/com/flowplan/unit/` |
+| Unit Java | TestNG | cùng package với lớp được test, vd `src/test/java/com/flowplan/service/` |
+| Hồi quy giao diện | Playwright, kế thừa `BaseUiTest` | `src/test/java/com/flowplan/regression/` |
 | Unit JS | Vitest | `src/test/js/` |
 | Tích hợp API | `HttpClient` / REST Assured, server in-memory | `src/test/java/com/flowplan/api/` |
 | Tích hợp DB | Testcontainers + PostgreSQL | `src/test/java/com/flowplan/repository/` |

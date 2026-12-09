@@ -10,9 +10,13 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Bộ tài liệu dự án: `CLAUDE.md`, `CONTRIBUTING.md`, `docs/TASKS.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, ADR, mẫu PR / Issue.
 - `docs/ROADMAP.md`: danh sách lỗi, nâng cấp và tính năng.
 - Test: tùy chọn `-Dheadless` và `-DslowMo`.
+- Unit test cho bộ phân tích Gõ nhanh tiếng Việt (TEST-01, #27) và test hồi quy giao diện BUG-01, tách riêng khỏi bộ test môn học.
 - Spotless (palantir-java-format) kiểm tra định dạng Java trong `mvn verify`.
 - Maven Wrapper, `.gitattributes`, `.editorconfig`; CI GitHub Actions, CodeQL, Dependabot.
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
+
+### Sửa lỗi
+- Gõ nhanh: "thứ X", "ngày mai"… tính từ hôm nay thay vì ngày đang xem trên lịch (BUG-01, #18).
 
 ### Thay đổi
 - Nâng cấp thư viện: Tomcat 11, Servlet API 6.1, Jackson 2.23, HikariCP 7, Playwright 1.65, TestNG 7.12, Spotless 3, Maven 3.10.2; GitHub Actions lên bản mới (checkout 7, setup-java 6, codeql-action 4…).

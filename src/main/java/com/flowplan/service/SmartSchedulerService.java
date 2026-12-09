@@ -63,15 +63,30 @@ public class SmartSchedulerService {
     }
 
     public ParsedSchedule parseVietnameseScheduleText(String rawInput, String baseDateStr) {
-        return parseVietnameseScheduleText(rawInput, baseDateStr, List.of(), List.of());
+        return parseVietnameseScheduleText(rawInput, baseDateStr, baseDateStr, List.of(), List.of());
     }
 
+    public ParsedSchedule parseVietnameseScheduleText(String rawInput, String baseDateStr, String defaultDateStr) {
+        return parseVietnameseScheduleText(rawInput, baseDateStr, defaultDateStr, List.of(), List.of());
+    }
+
+    /**
+     * Phân tích câu Gõ nhanh.
+     *
+     * @param baseDateStr ngày hôm nay của người dùng: mốc cho "thứ X", "ngày mai", "hôm nay"... (BUG-01)
+     * @param defaultDateStr ngày dùng khi câu không nói ngày nào (thường là ngày đang xem); null thì dùng baseDateStr
+     */
     public ParsedSchedule parseVietnameseScheduleText(
-            String rawInput, String baseDateStr, List<CalendarItem> existingItems, List<UserCalendar> calendars) {
+            String rawInput,
+            String baseDateStr,
+            String defaultDateStr,
+            List<CalendarItem> existingItems,
+            List<UserCalendar> calendars) {
         String normalizedRaw = rawInput == null ? "" : Normalizer.normalize(rawInput.trim(), Normalizer.Form.NFC);
         String text = normalizedRaw;
-        String startDate = baseDateStr;
-        String endDate = baseDateStr;
+        String fallbackDate = (defaultDateStr == null || defaultDateStr.isBlank()) ? baseDateStr : defaultDateStr;
+        String startDate = fallbackDate;
+        String endDate = fallbackDate;
         int startMins = 9 * 60;
         int endMins = 10 * 60;
         boolean hasExplicitStart = false;

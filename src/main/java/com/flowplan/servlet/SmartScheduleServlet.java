@@ -82,8 +82,10 @@ public class SmartScheduleServlet extends BaseJsonServlet {
                 Map<String, String> payload = readBody(req, Map.class);
                 String text = payload.getOrDefault("text", "");
                 String baseDate = payload.getOrDefault("baseDate", JsonFileScheduleRepository.DEFAULT_TODAY);
+                String defaultDate = payload.getOrDefault("defaultDate", baseDate);
                 ParsedSchedule parsed = smartService()
-                        .parseVietnameseScheduleText(text, baseDate, svc.listItems(null), svc.listCalendars());
+                        .parseVietnameseScheduleText(
+                                text, baseDate, defaultDate, svc.listItems(null), svc.listCalendars());
                 writeJson(resp, HttpServletResponse.SC_OK, parsed);
                 return;
             }
