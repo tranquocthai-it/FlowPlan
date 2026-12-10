@@ -26,21 +26,23 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
 
     private final Path storageFile;
     private final boolean seedMinimalForNewUser;
+    private final UserTime userTime;
     private final List<UserCalendar> calendars = new ArrayList<>();
     private final List<CalendarItem> items = new ArrayList<>();
 
     public JsonFileScheduleRepository(Path storageFile) {
-        this(storageFile, false);
+        this(storageFile, false, UserTime.systemDefault());
     }
 
-    public JsonFileScheduleRepository(Path storageFile, boolean seedMinimalForNewUser) {
+    public JsonFileScheduleRepository(Path storageFile, boolean seedMinimalForNewUser, UserTime userTime) {
         this.storageFile = storageFile;
         this.seedMinimalForNewUser = seedMinimalForNewUser;
+        this.userTime = userTime;
         loadOrSeed();
     }
 
-    public static JsonFileScheduleRepository inMemory() {
-        return new JsonFileScheduleRepository(null, false);
+    public static JsonFileScheduleRepository inMemory(UserTime userTime) {
+        return new JsonFileScheduleRepository(null, false, userTime);
     }
 
     @Override
@@ -155,7 +157,7 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
     @Override
     public synchronized void seedFreshUserWorkspace(String baseDate) {
         String anchor =
-                (baseDate == null || baseDate.isBlank()) ? UserTime.today().toString() : baseDate;
+                (baseDate == null || baseDate.isBlank()) ? userTime.today().toString() : baseDate;
         calendars.clear();
         calendars.addAll(createDefaultCalendars());
         items.clear();
@@ -179,7 +181,7 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
             }
         }
         if (seedMinimalForNewUser) {
-            seedFreshUserWorkspace(UserTime.today().toString());
+            seedFreshUserWorkspace(userTime.today().toString());
         } else {
             resetToDefaultData();
         }

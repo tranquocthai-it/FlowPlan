@@ -43,7 +43,7 @@
 | TECH-02 | 🟡 P2 | M | Media Focus Room tải trực tiếp từ mixkit | ⬜ | #38 |
 | TECH-03 | 🟡 P2 | L | File quá lớn, style inline trong JS | ⬜ | #39 |
 | ARCH-01 | 🟠 P1 | M | `AppConfig` kiểu chặt + `Clock` truyền vào | ✅ | #40 |
-| ARCH-02 | 🟠 P1 | M | Composition root, DI qua constructor, bỏ `AppContext.getInstance()` | ⬜ | #41 |
+| ARCH-02 | 🟠 P1 | M | Composition root, DI qua constructor, bỏ `AppContext.getInstance()` | ✅ | #41 |
 | ARCH-03 | 🟠 P1 | S | ArchUnit kiểm tra luật phân tầng | ⬜ | #42 |
 | ARCH-04 | 🟠 P1 | M | SLF4J + Logback, `requestId`, lỗi `problem+json` | ⬜ | #43 |
 | ARCH-05 | 🟠 P1 | L | Router khai báo + DTO + `/api/v1` + OpenAPI | ⬜ | #44 |

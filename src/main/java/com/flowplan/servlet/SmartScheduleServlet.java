@@ -1,6 +1,5 @@
 package com.flowplan.servlet;
 
-import com.flowplan.config.AppContext;
 import com.flowplan.model.CalendarItem;
 import com.flowplan.model.FreeSlot;
 import com.flowplan.model.ParsedSchedule;
@@ -23,14 +22,20 @@ import java.util.Map;
  */
 public class SmartScheduleServlet extends BaseJsonServlet {
 
-    private SmartSchedulerService smartService() {
-        return AppContext.getInstance().getSmartSchedulerService();
+    private final WorkspaceResolver workspaces;
+    private final SmartSchedulerService smartScheduler;
+    private final UserTime userTime;
+
+    public SmartScheduleServlet(WorkspaceResolver workspaces, SmartSchedulerService smartScheduler, UserTime userTime) {
+        this.workspaces = workspaces;
+        this.smartScheduler = smartScheduler;
+        this.userTime = userTime;
     }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
-            ScheduleService svc = resolveScheduleService(req);
+            ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
                 writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
@@ -38,11 +43,11 @@ public class SmartScheduleServlet extends BaseJsonServlet {
             }
             String date = req.getParameter("date");
             if (date == null || date.isBlank()) {
-                date = UserTime.today().toString();
+                date = userTime.today().toString();
             }
 
             if ("insights".equals(segments[0])) {
-                WeeklyTimeDna dna = smartService().analyzeWeeklyTimeDna(svc.listItems(null), svc.listCalendars(), date);
+                WeeklyTimeDna dna = smartScheduler.analyzeWeeklyTimeDna(svc.listItems(null), svc.listCalendars(), date);
                 writeJson(resp, HttpServletResponse.SC_OK, dna);
                 return;
             }
@@ -57,8 +62,8 @@ public class SmartScheduleServlet extends BaseJsonServlet {
                 if (period == null || period.isBlank()) {
                     period = "all";
                 }
-                List<FreeSlot> slots = smartService()
-                        .findBestFreeSlots(svc.listItems(null), svc.listCalendars(), date, duration, period);
+                List<FreeSlot> slots = smartScheduler.findBestFreeSlots(
+                        svc.listItems(null), svc.listCalendars(), date, duration, period);
                 writeJson(resp, HttpServletResponse.SC_OK, slots);
                 return;
             }
@@ -70,7 +75,7 @@ public class SmartScheduleServlet extends BaseJsonServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
-            ScheduleService svc = resolveScheduleService(req);
+            ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
                 writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
@@ -82,11 +87,10 @@ public class SmartScheduleServlet extends BaseJsonServlet {
                 Map<String, String> payload = readBody(req, Map.class);
                 String text = payload.getOrDefault("text", "");
                 String baseDate =
-                        payload.getOrDefault("baseDate", UserTime.today().toString());
+                        payload.getOrDefault("baseDate", userTime.today().toString());
                 String defaultDate = payload.getOrDefault("defaultDate", baseDate);
-                ParsedSchedule parsed = smartService()
-                        .parseVietnameseScheduleText(
-                                text, baseDate, defaultDate, svc.listItems(null), svc.listCalendars());
+                ParsedSchedule parsed = smartScheduler.parseVietnameseScheduleText(
+                        text, baseDate, defaultDate, svc.listItems(null), svc.listCalendars());
                 writeJson(resp, HttpServletResponse.SC_OK, parsed);
                 return;
             }

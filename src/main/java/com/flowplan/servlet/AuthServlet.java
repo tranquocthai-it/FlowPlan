@@ -1,8 +1,9 @@
 package com.flowplan.servlet;
 
-import com.flowplan.config.AppContext;
 import com.flowplan.model.UserAccount;
+import com.flowplan.repository.UserRepository;
 import com.flowplan.service.AuthService;
+import com.flowplan.service.UserWorkspaces;
 import com.flowplan.util.UserTime;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,18 +14,38 @@ import java.util.Optional;
 
 public class AuthServlet extends BaseJsonServlet {
 
+    private final AuthService auth;
+    private final UserRepository userRepository;
+    private final UserWorkspaces workspaces;
+    private final UserTime userTime;
+    private final boolean authRequired;
+    private final String storageMode;
+
+    public AuthServlet(
+            AuthService auth,
+            UserRepository userRepository,
+            UserWorkspaces workspaces,
+            UserTime userTime,
+            boolean authRequired,
+            String storageMode) {
+        this.auth = auth;
+        this.userRepository = userRepository;
+        this.workspaces = workspaces;
+        this.userTime = userTime;
+        this.authRequired = authRequired;
+        this.storageMode = storageMode;
+    }
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
             String[] segments = pathSegments(req);
             if (segments.length == 1 && "me".equals(segments[0])) {
-                AppContext ctx = AppContext.getInstance();
-                AuthService auth = ctx.getAuthService();
                 Optional<UserAccount> user = auth.authenticateRequest(req);
 
                 Map<String, Object> body = new LinkedHashMap<>();
-                body.put("authRequired", ctx.isAuthRequired());
-                body.put("storage", ctx.getStorageMode());
+                body.put("authRequired", authRequired);
+                body.put("storage", storageMode);
                 if (user.isPresent()) {
                     auth.renewSessionCookie(req, resp);
                     body.put("authenticated", true);
@@ -49,8 +70,6 @@ public class AuthServlet extends BaseJsonServlet {
                 return;
             }
 
-            AppContext ctx = AppContext.getInstance();
-            AuthService auth = ctx.getAuthService();
             String action = segments[0];
 
             if ("register".equals(action)) {
@@ -62,16 +81,16 @@ public class AuthServlet extends BaseJsonServlet {
                 boolean rememberMe = boolOrTrue(payload.get("rememberMe"));
                 String baseDate = str(payload.get("baseDate"));
                 if (baseDate.isEmpty()) {
-                    baseDate = UserTime.today().toString();
+                    baseDate = userTime.today().toString();
                 }
 
                 UserAccount created = auth.register(fullName, email, password);
-                ctx.getScheduleServiceForUser(created.getId()).seedFreshUserWorkspace(baseDate);
+                workspaces.forUser(created.getId()).seedFreshUserWorkspace(baseDate);
                 auth.issueSessionCookie(req, resp, created, rememberMe);
 
                 Map<String, Object> out = new LinkedHashMap<>();
                 out.put("authenticated", true);
-                out.put("authRequired", ctx.isAuthRequired());
+                out.put("authRequired", authRequired);
                 out.put("user", created.toPublicView());
                 writeJson(resp, HttpServletResponse.SC_CREATED, out);
                 return;
@@ -85,12 +104,12 @@ public class AuthServlet extends BaseJsonServlet {
                 boolean rememberMe = boolOrTrue(payload.get("rememberMe"));
 
                 UserAccount user = auth.login(email, password);
-                ctx.getScheduleServiceForUser(user.getId());
+                workspaces.forUser(user.getId());
                 auth.issueSessionCookie(req, resp, user, rememberMe);
 
                 Map<String, Object> out = new LinkedHashMap<>();
                 out.put("authenticated", true);
-                out.put("authRequired", ctx.isAuthRequired());
+                out.put("authRequired", authRequired);
                 out.put("user", user.toPublicView());
                 writeJson(resp, HttpServletResponse.SC_OK, out);
                 return;
@@ -100,7 +119,7 @@ public class AuthServlet extends BaseJsonServlet {
                 auth.clearSessionCookie(req, resp);
                 Map<String, Object> out = new LinkedHashMap<>();
                 out.put("authenticated", false);
-                out.put("authRequired", ctx.isAuthRequired());
+                out.put("authRequired", authRequired);
                 writeJson(resp, HttpServletResponse.SC_OK, out);
                 return;
             }
@@ -114,8 +133,7 @@ public class AuthServlet extends BaseJsonServlet {
         handleSafely(resp, () -> {
             String[] segments = pathSegments(req);
             if (segments.length == 1 && "profile".equals(segments[0])) {
-                AppContext ctx = AppContext.getInstance();
-                Optional<UserAccount> current = ctx.getAuthService().authenticateRequest(req);
+                Optional<UserAccount> current = auth.authenticateRequest(req);
                 if (current.isEmpty()) {
                     writeError(resp, HttpServletResponse.SC_UNAUTHORIZED, null, "Vui lòng đăng nhập.");
                     return;
@@ -142,7 +160,7 @@ public class AuthServlet extends BaseJsonServlet {
                     }
                     updated.setPhotoCaption(caption.isEmpty() ? null : caption);
                 }
-                UserAccount saved = ctx.getUserRepository().save(updated);
+                UserAccount saved = userRepository.save(updated);
                 writeJson(resp, HttpServletResponse.SC_OK, Map.of("user", saved.toPublicView()));
                 return;
             }

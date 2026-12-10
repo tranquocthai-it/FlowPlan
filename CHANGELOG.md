@@ -15,6 +15,10 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Maven Wrapper, `.gitattributes`, `.editorconfig`; CI GitHub Actions, CodeQL, Dependabot.
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
+### Thay đổi
+- Servlet nhận service qua constructor từ một composition root; bỏ singleton `AppContext` và trạng thái tĩnh của `UserTime` trong mã chính (ARCH-02, #41).
+- Cấu hình đọc một lần vào `AppConfig`, báo đủ lỗi rồi dừng khi sai (ARCH-01, #40).
+
 ### Sửa lỗi
 - Gõ nhanh gợi ý bộ lịch theo nội dung câu thay vì luôn chọn "Lịch cá nhân" (BUG-02, #21) và không còn tự thêm mô tả "Tạo nhanh từ câu lệnh…" (BUG-03, #22).
 - Khi `APP_ENV=production`, server từ chối khởi động nếu thiếu database hoặc `AUTH_SECRET` (≥ 32 ký tự), tránh mất dữ liệu trên hosting miễn phí và khóa ký yếu (SEC-01 #19, SEC-09 #62).

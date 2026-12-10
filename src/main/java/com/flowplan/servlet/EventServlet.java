@@ -13,10 +13,16 @@ import java.util.Map;
  */
 public class EventServlet extends BaseJsonServlet {
 
+    private final WorkspaceResolver workspaces;
+
+    public EventServlet(WorkspaceResolver workspaces) {
+        this.workspaces = workspaces;
+    }
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
-            ScheduleService svc = resolveScheduleService(req);
+            ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length == 0) {
                 String query = req.getParameter("q");
@@ -34,7 +40,7 @@ public class EventServlet extends BaseJsonServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
-            ScheduleService svc = resolveScheduleService(req);
+            ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
 
             if (segments.length == 0) {
@@ -96,7 +102,7 @@ public class EventServlet extends BaseJsonServlet {
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
-            ScheduleService svc = resolveScheduleService(req);
+            ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
                 writeError(resp, HttpServletResponse.SC_BAD_REQUEST, null, "Thiếu mã sự kiện cần cập nhật.");
@@ -111,7 +117,7 @@ public class EventServlet extends BaseJsonServlet {
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
-            ScheduleService svc = resolveScheduleService(req);
+            ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
                 writeError(resp, HttpServletResponse.SC_BAD_REQUEST, null, "Thiếu mã sự kiện cần xóa.");
