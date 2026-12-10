@@ -110,7 +110,6 @@ public class FlowPlanServer {
                 new WorkspaceResolver(context.getAuthService(), context.getWorkspaces(), context.isAuthRequired());
         AuthServlet authServlet = new AuthServlet(
                 context.getAuthService(),
-                context.getUserRepository(),
                 context.getWorkspaces(),
                 context.getUserTime(),
                 context.isAuthRequired(),
