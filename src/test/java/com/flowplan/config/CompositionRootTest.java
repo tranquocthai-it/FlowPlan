@@ -5,8 +5,8 @@ import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNotSame;
 import static org.testng.Assert.assertTrue;
 
-import com.flowplan.model.CalendarItem;
-import com.flowplan.model.UserCalendar;
+import com.flowplan.schedule.domain.CalendarItem;
+import com.flowplan.schedule.domain.UserCalendar;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;

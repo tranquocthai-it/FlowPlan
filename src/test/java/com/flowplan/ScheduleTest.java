@@ -2,8 +2,8 @@ package com.flowplan;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
-import com.flowplan.model.CalendarItem;
-import com.flowplan.service.ValidationException;
+import com.flowplan.schedule.domain.CalendarItem;
+import com.flowplan.shared.error.ValidationException;
 import com.microsoft.playwright.Locator;
 import org.testng.Assert;
 import org.testng.annotations.Test;

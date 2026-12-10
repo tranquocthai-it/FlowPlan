@@ -1,6 +1,6 @@
 package com.flowplan.config;
 
-import com.flowplan.util.UserTime;
+import com.flowplan.shared.time.UserTime;
 import java.nio.file.Path;
 import java.time.DateTimeException;
 import java.time.ZoneId;
