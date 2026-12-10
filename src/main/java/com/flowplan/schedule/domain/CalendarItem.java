@@ -1,8 +1,10 @@
 package com.flowplan.schedule.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Thực thể đại diện cho một Sự kiện (event) hoặc Việc cần làm (task) trong FlowPlan Studio.
@@ -249,5 +251,32 @@ public class CalendarItem {
 
     public void setExcludedDates(List<String> excludedDates) {
         this.excludedDates = excludedDates != null ? new ArrayList<>(excludedDates) : new ArrayList<>();
+    }
+
+    // ----- Đọc theo kiểu (ARCH-08). Không phải getter JavaBean nên không ra JSON; dữ liệu lưu vẫn là chuỗi. -----
+
+    public LocalDate startDay() {
+        return LocalDate.parse(startDate.trim());
+    }
+
+    /** Ngày kết thúc (gồm cả ngày đó); trống thì bằng ngày bắt đầu. */
+    public LocalDate endDay() {
+        return (endDate == null || endDate.isBlank()) ? startDay() : LocalDate.parse(endDate.trim());
+    }
+
+    /** Quy tắc lặp; mã không biết coi như không lặp (validator đã chặn khi lưu). */
+    public Recurrence recurrenceRule() {
+        return Recurrence.parse(recurrence).orElse(Recurrence.NONE);
+    }
+
+    public Optional<LocalDate> recurrenceUntilDay() {
+        return (recurrenceUntil == null || recurrenceUntil.isBlank())
+                ? Optional.empty()
+                : Optional.of(LocalDate.parse(recurrenceUntil.trim()));
+    }
+
+    /** Khung giờ bận trong ngày (xem {@link TimeRange#busy}). */
+    public TimeRange busyTime() {
+        return TimeRange.busy(startTime, endTime);
     }
 }

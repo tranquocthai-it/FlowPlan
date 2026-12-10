@@ -2,6 +2,8 @@ package com.flowplan.schedule.application;
 
 import com.flowplan.schedule.domain.CalendarItem;
 import com.flowplan.schedule.domain.ExpandedOccurrence;
+import com.flowplan.schedule.domain.Recurrence;
+import com.flowplan.schedule.domain.TimeRange;
 import com.flowplan.schedule.domain.UserCalendar;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -16,6 +18,9 @@ import java.util.Set;
  * và bung sự kiện nhiều ngày phía Backend.
  */
 public class CalendarEngineService {
+
+    /** Giới hạn số ngày quét cho một chuỗi lặp trong một lần bung (chặn vòng lặp quá dài). */
+    private static final int MAX_SCAN_DAYS = 500;
 
     public static final String[] WEEKDAY_LABELS_FULL = {
         "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"
@@ -53,93 +58,8 @@ public class CalendarEngineService {
         return addDays(dateStr, -getMondayIndex(dateStr));
     }
 
-    public static int parseTimeToMinutes(String timeStr, int fallback) {
-        if (timeStr == null || timeStr.isBlank()) {
-            return fallback;
-        }
-        String[] parts = timeStr.trim().split(":");
-        if (parts.length != 2) {
-            return fallback;
-        }
-        try {
-            int h = Integer.parseInt(parts[0]);
-            int m = Integer.parseInt(parts[1]);
-            return h * 60 + m;
-        } catch (NumberFormatException ex) {
-            return fallback;
-        }
-    }
-
     public static String minutesToTimeStr(int totalMins) {
-        int clamped = Math.max(0, Math.min(23 * 60 + 59, totalMins));
-        int h = clamped / 60;
-        int m = clamped % 60;
-        return String.format("%02d:%02d", h, m);
-    }
-
-    public String getRecurrenceLabel(String freq, String startDate) {
-        LocalDate dt = parseDate(startDate);
-        String weekday = WEEKDAY_LABELS_FULL[getMondayIndex(startDate)];
-        int day = dt.getDayOfMonth();
-        int month = dt.getMonthValue();
-
-        return switch (freq == null ? "none" : freq) {
-            case "daily" -> "Hằng ngày";
-            case "weekly" -> "Hằng tuần vào " + weekday;
-            case "weekdays" -> "Mọi ngày trong tuần (Thứ 2 – Thứ 6)";
-            case "monthly" -> "Hằng tháng vào ngày " + day;
-            case "yearly" -> "Hằng năm vào ngày " + day + " tháng " + month;
-            default -> "Không lặp lại";
-        };
-    }
-
-    public String getReminderLabel(int minutes) {
-        return switch (minutes) {
-            case 0 -> "Đúng giờ sự kiện";
-            case 5 -> "5 phút trước";
-            case 10 -> "10 phút trước";
-            case 15 -> "15 phút trước";
-            case 30 -> "30 phút trước";
-            case 60 -> "1 giờ trước";
-            case 120 -> "2 giờ trước";
-            case 1440 -> "1 ngày trước";
-            default -> {
-                if (minutes >= 1440) {
-                    yield Math.round(minutes / 1440.0) + " ngày trước";
-                }
-                if (minutes >= 60) {
-                    yield Math.round(minutes / 60.0) + " giờ trước";
-                }
-                yield minutes + " phút trước";
-            }
-        };
-    }
-
-    public String formatHeaderPeriodTitle(String viewMode, String selectedDate) {
-        LocalDate dt = parseDate(selectedDate);
-        int m = dt.getMonthValue();
-        int y = dt.getYear();
-
-        if ("year".equals(viewMode)) {
-            return String.valueOf(y);
-        }
-        if ("day".equals(viewMode)) {
-            return dt.getDayOfMonth() + " tháng " + m + ", " + y;
-        }
-        if ("week".equals(viewMode)) {
-            LocalDate start = parseDate(getStartOfWeek(selectedDate));
-            LocalDate end = start.plusDays(6);
-            int sm = start.getMonthValue();
-            int em = end.getMonthValue();
-            if (start.getYear() != end.getYear()) {
-                return "Thg " + sm + " " + start.getYear() + " – Thg " + em + " " + end.getYear();
-            }
-            if (sm != em) {
-                return "Tháng " + sm + " – Tháng " + em + ", " + y;
-            }
-            return "Tháng " + sm + ", " + y;
-        }
-        return "Tháng " + m + ", " + y;
+        return TimeRange.format(totalMins);
     }
 
     public String resolveItemColor(CalendarItem item, List<UserCalendar> calendars) {
@@ -154,12 +74,18 @@ public class CalendarEngineService {
         return "#0284C7";
     }
 
-    /**
-     * Bung toàn bộ sự kiện/việc cần làm (gồm cả lịch nhiều ngày và lịch lặp)
-     * xuất hiện trong khoảng [rangeStart, rangeEnd] (inclusive).
-     */
+    /** Như {@link #expandItemsInRange(List, List, LocalDate, LocalDate)} với ngày dạng "YYYY-MM-DD". */
     public List<ExpandedOccurrence> expandItemsInRange(
             List<CalendarItem> items, List<UserCalendar> calendars, String rangeStart, String rangeEnd) {
+        return expandItemsInRange(items, calendars, parseDate(rangeStart), parseDate(rangeEnd));
+    }
+
+    /**
+     * Bung toàn bộ sự kiện / việc cần làm (gồm cả lịch nhiều ngày và lịch lặp) xuất hiện trong khoảng [from, to] (gồm
+     * hai đầu). Tính bằng {@link LocalDate} và {@link Recurrence} (ARCH-08), không so sánh chuỗi ngày.
+     */
+    public List<ExpandedOccurrence> expandItemsInRange(
+            List<CalendarItem> items, List<UserCalendar> calendars, LocalDate from, LocalDate to) {
         Set<String> visibleCalIds = new HashSet<>();
         for (UserCalendar cal : calendars) {
             if (cal.isVisible()) {
@@ -168,95 +94,66 @@ public class CalendarEngineService {
         }
 
         List<ExpandedOccurrence> results = new ArrayList<>();
-
         for (CalendarItem item : items) {
-            if (!visibleCalIds.contains(item.getCalendarId())) {
-                continue;
-            }
-
-            String endDate = (item.getEndDate() != null && !item.getEndDate().isBlank())
-                    ? item.getEndDate()
-                    : item.getStartDate();
-            int spanDays = Math.max(0, diffDays(item.getStartDate(), endDate));
-            String color = resolveItemColor(item, calendars);
-
-            if ("none".equals(item.getRecurrence())) {
-                if (endDate.compareTo(rangeStart) >= 0 && item.getStartDate().compareTo(rangeEnd) <= 0) {
-                    List<String> excluded = item.getExcludedDates();
-                    if (excluded.isEmpty() || spanDays == 0) {
-                        if (!excluded.contains(item.getStartDate())) {
-                            results.add(new ExpandedOccurrence(
-                                    item.getId() + "__" + item.getStartDate(),
-                                    item,
-                                    item.getStartDate(),
-                                    endDate,
-                                    color,
-                                    item.isCompleted()));
-                        }
-                    } else {
-                        // Sự kiện nhiều ngày có ngày bị tách riêng (EXDATE): chỉ bung các ngày còn lại
-                        String cur = item.getStartDate().compareTo(rangeStart) < 0 ? rangeStart : item.getStartDate();
-                        String last = endDate.compareTo(rangeEnd) > 0 ? rangeEnd : endDate;
-                        int guard = 0;
-                        while (cur.compareTo(last) <= 0 && guard < 366) {
-                            guard++;
-                            if (!excluded.contains(cur)) {
-                                boolean done = item.getCompletedDates().contains(cur) || item.isCompleted();
-                                results.add(
-                                        new ExpandedOccurrence(item.getId() + "__" + cur, item, cur, cur, color, done));
-                            }
-                            cur = addDays(cur, 1);
-                        }
-                    }
-                }
-                continue;
-            }
-
-            String hardEnd = (item.getRecurrenceUntil() != null
-                            && !item.getRecurrenceUntil().isBlank()
-                            && item.getRecurrenceUntil().compareTo(rangeEnd) < 0)
-                    ? item.getRecurrenceUntil()
-                    : rangeEnd;
-
-            if (item.getStartDate().compareTo(hardEnd) > 0) {
-                continue;
-            }
-
-            String searchFrom = addDays(rangeStart, -spanDays);
-            String iterStart = item.getStartDate().compareTo(searchFrom) > 0 ? item.getStartDate() : searchFrom;
-            LocalDate baseDt = parseDate(item.getStartDate());
-            DayOfWeek baseDow = baseDt.getDayOfWeek();
-            int baseDayOfMonth = baseDt.getDayOfMonth();
-            int baseMonth = baseDt.getMonthValue();
-
-            String curStr = iterStart;
-            int safety = 0;
-            while (curStr.compareTo(hardEnd) <= 0 && safety < 500) {
-                safety++;
-                LocalDate curDt = parseDate(curStr);
-                boolean matches = switch (item.getRecurrence()) {
-                    case "daily" -> true;
-                    case "weekly" -> curDt.getDayOfWeek() == baseDow;
-                    case "weekdays" ->
-                        curDt.getDayOfWeek().getValue() >= 1
-                                && curDt.getDayOfWeek().getValue() <= 5;
-                    case "monthly" -> curDt.getDayOfMonth() == baseDayOfMonth;
-                    case "yearly" -> curDt.getMonthValue() == baseMonth && curDt.getDayOfMonth() == baseDayOfMonth;
-                    default -> false;
-                };
-
-                if (matches && !item.getExcludedDates().contains(curStr)) {
-                    String occEnd = addDays(curStr, spanDays);
-                    if (occEnd.compareTo(rangeStart) >= 0 && curStr.compareTo(rangeEnd) <= 0) {
-                        boolean isCompleted = item.getCompletedDates().contains(curStr) || item.isCompleted();
-                        results.add(new ExpandedOccurrence(
-                                item.getId() + "__" + curStr, item, curStr, occEnd, color, isCompleted));
-                    }
-                }
-                curStr = addDays(curStr, 1);
+            if (visibleCalIds.contains(item.getCalendarId())) {
+                expandItem(item, resolveItemColor(item, calendars), from, to, results);
             }
         }
-
         return results;
+    }
+
+    private static void expandItem(
+            CalendarItem item, String color, LocalDate from, LocalDate to, List<ExpandedOccurrence> out) {
+        LocalDate start = item.startDay();
+        LocalDate end = item.endDay();
+        int spanDays = (int) Math.max(0, ChronoUnit.DAYS.between(start, end));
+        List<String> excluded = item.getExcludedDates();
+        Recurrence rule = item.recurrenceRule();
+
+        if (rule == Recurrence.NONE) {
+            if (end.isBefore(from) || start.isAfter(to)) {
+                return;
+            }
+            if (excluded.isEmpty() || spanDays == 0) {
+                if (!excluded.contains(start.toString())) {
+                    out.add(occurrence(item, start, end, color, item.isCompleted()));
+                }
+                return;
+            }
+            // Sự kiện nhiều ngày có ngày bị tách riêng (EXDATE): chỉ bung các ngày còn lại
+            LocalDate last = end.isAfter(to) ? to : end;
+            for (LocalDate day = start.isBefore(from) ? from : start; !day.isAfter(last); day = day.plusDays(1)) {
+                if (!excluded.contains(day.toString())) {
+                    out.add(occurrence(item, day, day, color, isDone(item, day)));
+                }
+            }
+            return;
+        }
+
+        LocalDate hardEnd =
+                item.recurrenceUntilDay().filter(until -> until.isBefore(to)).orElse(to);
+        LocalDate searchFrom = from.minusDays(spanDays);
+        int safety = 0;
+        for (LocalDate day = start.isAfter(searchFrom) ? start : searchFrom;
+                !day.isAfter(hardEnd) && safety < MAX_SCAN_DAYS;
+                day = day.plusDays(1), safety++) {
+            if (!rule.matches(start, day) || excluded.contains(day.toString())) {
+                continue;
+            }
+            LocalDate occEnd = day.plusDays(spanDays);
+            if (!occEnd.isBefore(from) && !day.isAfter(to)) {
+                out.add(occurrence(item, day, occEnd, color, isDone(item, day)));
+            }
+        }
+    }
+
+    private static boolean isDone(CalendarItem item, LocalDate day) {
+        return item.isCompleted() || item.getCompletedDates().contains(day.toString());
+    }
+
+    private static ExpandedOccurrence occurrence(
+            CalendarItem item, LocalDate start, LocalDate end, String color, boolean completed) {
+        return new ExpandedOccurrence(
+                item.getId() + "__" + start, item, start.toString(), end.toString(), color, completed);
     }
 }

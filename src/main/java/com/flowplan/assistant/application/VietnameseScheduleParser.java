@@ -4,6 +4,7 @@ import com.flowplan.assistant.domain.ParsedSchedule;
 import com.flowplan.schedule.application.CalendarEngineService;
 import com.flowplan.schedule.domain.CalendarItem;
 import com.flowplan.schedule.domain.ExpandedOccurrence;
+import com.flowplan.schedule.domain.TimeRange;
 import com.flowplan.schedule.domain.UserCalendar;
 import com.flowplan.shared.error.ValidationException;
 import java.text.Normalizer;
@@ -317,11 +318,7 @@ public class VietnameseScheduleParser {
             List<ExpandedOccurrence> dayOccs =
                     engine.expandItemsInRange(existingItems, calendars, startDate, startDate);
             for (ExpandedOccurrence occ : dayOccs) {
-                int oS = CalendarEngineService.parseTimeToMinutes(occ.getItem().getStartTime(), 9 * 60);
-                int oE = Math.max(
-                        oS + 15,
-                        CalendarEngineService.parseTimeToMinutes(occ.getItem().getEndTime(), oS + 60));
-                if (startMins < oE && oS < endMins) {
+                if (occ.getItem().busyTime().overlaps(TimeRange.ofMinutes(startMins, endMins))) {
                     result.setConflictItem(occ.getItem());
                     break;
                 }

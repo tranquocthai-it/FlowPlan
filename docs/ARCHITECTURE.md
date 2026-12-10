@@ -90,6 +90,11 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 - Mỗi người dùng có kho lịch riêng: file `data/schedules/<userId>.json` hoặc các dòng có `user_id` trong DB.
 - Chọn lưu trữ: có `DATABASE_URL` / `JDBC_DATABASE_URL` → JDBC (HikariCP); không có → file JSON trong `FLOWPLAN_DATA_DIR` (mặc định `./data`).
 - Test khởi động server ở chế độ bộ nhớ trong (`server.start(0)`), không đụng `data/`.
+- Mô hình lịch có kiểu (ARCH-08): `schedule/domain/Recurrence` (quy tắc lặp, `matches(start, day)`) và `TimeRange`
+  (khung giờ bận, `overlaps`). `CalendarItem` vẫn lưu và trả JSON dạng chuỗi (`startDate`, `startTime`, `recurrence`)
+  để không đổi file dữ liệu, cột `payload` và API; logic đọc qua `startDay()`, `endDay()`, `recurrenceRule()`,
+  `recurrenceUntilDay()`, `busyTime()`. Bộ bung lịch tính bằng `LocalDate`, không so sánh chuỗi ngày. Nhãn hiển thị
+  (lặp lại, nhắc nhở, tiêu đề kỳ) do frontend làm.
 
 ## 4. Xác thực
 

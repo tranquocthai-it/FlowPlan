@@ -4,6 +4,7 @@ import com.flowplan.assistant.domain.FreeSlot;
 import com.flowplan.schedule.application.CalendarEngineService;
 import com.flowplan.schedule.domain.CalendarItem;
 import com.flowplan.schedule.domain.ExpandedOccurrence;
+import com.flowplan.schedule.domain.TimeRange;
 import com.flowplan.schedule.domain.UserCalendar;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -64,11 +65,8 @@ public class FreeSlotFinder {
             for (ExpandedOccurrence o : occs) {
                 if (o.getOccurrenceStartDate().compareTo(dateStr) <= 0
                         && dateStr.compareTo(o.getOccurrenceEndDate()) <= 0) {
-                    int s = CalendarEngineService.parseTimeToMinutes(o.getItem().getStartTime(), 9 * 60);
-                    int e = Math.max(
-                            s + 15,
-                            CalendarEngineService.parseTimeToMinutes(o.getItem().getEndTime(), s + 60));
-                    busyIntervals.add(new int[] {s, e});
+                    TimeRange busy = o.getItem().busyTime();
+                    busyIntervals.add(new int[] {busy.startMinutes(), busy.endMinutes()});
                 }
             }
             busyIntervals.sort(Comparator.comparingInt(a -> a[0]));
@@ -117,10 +115,8 @@ public class FreeSlotFinder {
             if (o.getItem().getId().equals(targetItemId)) {
                 continue;
             }
-            int s = CalendarEngineService.parseTimeToMinutes(o.getItem().getStartTime(), 9 * 60);
-            int e = Math.max(
-                    s + 15, CalendarEngineService.parseTimeToMinutes(o.getItem().getEndTime(), s + 60));
-            busy.add(new int[] {s, e});
+            TimeRange range = o.getItem().busyTime();
+            busy.add(new int[] {range.startMinutes(), range.endMinutes()});
         }
         busy.sort(Comparator.comparingInt(a -> a[0]));
 
