@@ -6,74 +6,12 @@
 
     <display-name>FlowPlan Studio — Personal Schedule &amp; Deep Focus</display-name>
 
+    <!--
+        Servlet và filter được đăng ký bằng code trong com.flowplan.FlowPlanServer (Tomcat nhúng),
+        phụ thuộc truyền qua constructor từ composition root AppContext (ARCH-02, ARCH-06).
+        File này chỉ giữ trang chào mặc định.
+    -->
     <welcome-file-list>
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>
-
-    <!-- Filter chuẩn hóa UTF-8 & CORS cho toàn bộ REST API -->
-    <filter>
-        <filter-name>ApiEncodingAndCorsFilter</filter-name>
-        <filter-class>com.flowplan.filter.ApiEncodingAndCorsFilter</filter-class>
-    </filter>
-    <filter-mapping>
-        <filter-name>ApiEncodingAndCorsFilter</filter-name>
-        <url-pattern>/api/*</url-pattern>
-    </filter-mapping>
-
-    <!-- Servlet Xác thực Tài khoản & Healthcheck -->
-    <servlet>
-        <servlet-name>AuthServlet</servlet-name>
-        <servlet-class>com.flowplan.servlet.AuthServlet</servlet-class>
-        <load-on-startup>1</load-on-startup>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>AuthServlet</servlet-name>
-        <url-pattern>/api/auth/*</url-pattern>
-    </servlet-mapping>
-
-    <servlet>
-        <servlet-name>HealthServlet</servlet-name>
-        <servlet-class>com.flowplan.servlet.HealthServlet</servlet-class>
-        <load-on-startup>1</load-on-startup>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>HealthServlet</servlet-name>
-        <url-pattern>/api/health</url-pattern>
-    </servlet-mapping>
-
-    <!-- Servlet 1: Quản lý Sự kiện & Việc cần làm (/api/events/*) -->
-    <servlet>
-        <servlet-name>EventServlet</servlet-name>
-        <servlet-class>com.flowplan.servlet.EventServlet</servlet-class>
-        <load-on-startup>1</load-on-startup>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>EventServlet</servlet-name>
-        <url-pattern>/api/events</url-pattern>
-        <url-pattern>/api/events/*</url-pattern>
-    </servlet-mapping>
-
-    <!-- Servlet 2: Quản lý Bộ lịch của tôi (/api/calendars/*) -->
-    <servlet>
-        <servlet-name>CalendarServlet</servlet-name>
-        <servlet-class>com.flowplan.servlet.CalendarServlet</servlet-class>
-        <load-on-startup>1</load-on-startup>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>CalendarServlet</servlet-name>
-        <url-pattern>/api/calendars</url-pattern>
-        <url-pattern>/api/calendars/*</url-pattern>
-    </servlet-mapping>
-
-    <!-- Servlet 3: Trợ lý Lịch trình Thông minh (/api/schedule/*) -->
-    <servlet>
-        <servlet-name>SmartScheduleServlet</servlet-name>
-        <servlet-class>com.flowplan.servlet.SmartScheduleServlet</servlet-class>
-        <load-on-startup>1</load-on-startup>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>SmartScheduleServlet</servlet-name>
-        <url-pattern>/api/schedule/*</url-pattern>
-    </servlet-mapping>
-
 </web-app>
