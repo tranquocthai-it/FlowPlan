@@ -16,3 +16,4 @@
 @import './account-menu.css'; /* Chip tài khoản và menu */
 @import './responsive.css'; /* Đáp ứng đa thiết bị */
 @import './sidebar-extras.css'; /* Khung ảnh thanh bên, chọn múi giờ, đăng xuất mọi nơi */
+@import './js-views.css'; /* HTML do JS sinh, trước là style inline (TECH-03) */

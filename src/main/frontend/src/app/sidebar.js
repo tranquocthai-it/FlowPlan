@@ -9,6 +9,7 @@ import {
     getStartOfWeek,
     parseDateStr,
 } from '../shared/calendar-engine.js';
+import { dyn, setHtml } from '../shared/ui/dom.js';
 import { icon } from '../shared/ui/icons.js';
 import { animateDropdownMenu, animateMiniCalendar } from '../shared/ui/motion.js';
 import { showSnackbar } from '../shared/ui/snackbar.js';
@@ -233,7 +234,9 @@ export function renderSidebar() {
         `;
     }
 
-    els.sidebarInner.innerHTML = `
+    setHtml(
+        els.sidebarInner,
+        `
         <div class="sidebar-brand">
             <div class="brand-left">
                 <div class="brand-icon">${icon('compass', 18)}</div>
@@ -242,7 +245,7 @@ export function renderSidebar() {
                     <div class="brand-sub">Studio Lịch trình</div>
                 </div>
             </div>
-            <div style="display:inline-flex;align-items:center;gap:6px">
+            <div class="brand-side-actions">
                 <span class="tz-pill">GMT+7</span>
                 <button type="button" class="icon-btn sidebar-close-mobile" id="btn-close-sidebar-mobile" title="Đóng thanh bên">${icon('x', 15)}</button>
             </div>
@@ -294,18 +297,18 @@ export function renderSidebar() {
                                 ? `
                             <form id="form-add-calendar" class="cal-inline-card">
                                 <input type="text" id="input-new-cal-name" data-testid="input-new-cal-name"
-                                       class="field-input" style="padding:6px 10px;font-size:12px" placeholder="Tên bộ lịch mới..." autofocus />
-                                <div class="color-swatch-row" style="justify-content:space-between">
+                                       class="field-input field-input-sm" placeholder="Tên bộ lịch mới..." autofocus />
+                                <div class="color-swatch-row swatch-row-between">
                                     ${CAL_SWATCHES.map(
                                         (hex) => `
                                         <button type="button" class="color-swatch-btn ${state.newCalColor === hex ? 'active' : ''}"
-                                                data-new-cal-color="${hex}" style="background:${hex};width:18px;height:18px"></button>
+                                                data-new-cal-color="${hex}" ${dyn({ background: hex })}></button>
                                     `,
                                     ).join('')}
                                 </div>
-                                <div style="display:flex;justify-content:flex-end;gap:6px">
-                                    <button type="button" id="btn-cancel-add-cal" class="btn-cancel" style="padding:4px 10px;font-size:11.5px">Hủy</button>
-                                    <button type="submit" data-testid="btn-submit-new-cal" class="btn-save" style="padding:4px 12px;font-size:11.5px">Tạo</button>
+                                <div class="cal-form-actions">
+                                    <button type="button" id="btn-cancel-add-cal" class="btn-cancel btn-xs">Hủy</button>
+                                    <button type="submit" data-testid="btn-submit-new-cal" class="btn-save btn-xs btn-xs-wide">Tạo</button>
                                 </div>
                             </form>
                         `
@@ -319,7 +322,7 @@ export function renderSidebar() {
                                 <div class="cal-item-wrap">
                                     <button type="button" class="cal-row" data-testid="cal-toggle-${esc(c.id)}" data-cal-id="${esc(c.id)}">
                                         <span class="cal-toggle-pill ${c.visible ? 'active' : ''}"
-                                              style="background:${c.visible ? esc(c.color) : 'var(--border-soft)'}"></span>
+                                              ${dyn({ background: c.visible ? c.color : 'var(--border-soft)' })}></span>
                                         <span class="cal-name">${esc(c.name)}</span>
                                     </button>
                                     <button type="button" class="cal-manage-btn ${state.managingCalId === c.id ? 'active' : ''}"
@@ -331,12 +334,12 @@ export function renderSidebar() {
                                     state.managingCalId === c.id
                                         ? `
                                     <div class="cal-inline-card">
-                                        <div class="color-swatch-row" style="justify-content:space-between">
+                                        <div class="color-swatch-row swatch-row-between">
                                             ${CAL_SWATCHES.map(
                                                 (hex) => `
                                                 <button type="button" class="color-swatch-btn ${c.color.toLowerCase() === hex.toLowerCase() ? 'active' : ''}"
                                                         data-recolor-cal="${esc(c.id)}" data-recolor-hex="${hex}"
-                                                        style="background:${hex};width:18px;height:18px" title="Đổi sang màu ${hex}"></button>
+                                                        ${dyn({ background: hex })} title="Đổi sang màu ${hex}"></button>
                                             `,
                                             ).join('')}
                                         </div>
@@ -347,7 +350,7 @@ export function renderSidebar() {
                                                 ${icon('trash', 12)}<span>Xóa bộ lịch &ldquo;${esc(c.name)}&rdquo;</span>
                                             </button>
                                         `
-                                                : `<div style="font-size:10.5px;color:var(--text-muted)">Bộ lịch mặc định của hệ thống</div>`
+                                                : `<div class="cal-default-note">Bộ lịch mặc định của hệ thống</div>`
                                         }
                                     </div>
                                 `
@@ -381,7 +384,8 @@ export function renderSidebar() {
                 <span class="btn-focus-arrow">${icon('chevronRight', 14)}</span>
             </button>
         </div>
-    `;
+    `,
+    );
 
     if (els.sidebar.classList.contains('collapsed')) {
         void els.sidebar.offsetWidth;

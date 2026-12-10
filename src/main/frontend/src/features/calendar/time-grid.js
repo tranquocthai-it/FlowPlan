@@ -12,6 +12,7 @@ import {
     parseTimeToMinutes,
 } from '../../shared/calendar-engine.js';
 import { icon } from '../../shared/ui/icons.js';
+import { dyn, setHtml } from '../../shared/ui/dom.js';
 import {
     animateLandedCard,
     bindSmoothCardHover,
@@ -114,13 +115,13 @@ export function renderTimeGridView(container, state, handlers) {
     let axisHtml = '';
     for (let h = startHour; h < 24; h++) {
         const idx = h - startHour;
-        const styleTop = h === startHour ? 'top:10px' : `top:calc(${idx} * var(--hour-h))`;
-        axisHtml += `<div class="time-axis-label tabular-nums" style="${styleTop}">${String(h).padStart(2, '0')}:00</div>`;
+        const top = h === startHour ? '10px' : `calc(${idx} * var(--hour-h))`;
+        axisHtml += `<div class="time-axis-label tabular-nums" ${dyn({ top })}>${String(h).padStart(2, '0')}:00</div>`;
     }
 
     const hourLinesHtml = Array.from(
         { length: totalHours },
-        (_, idx) => `<div class="hour-line" style="top:calc(${idx} * var(--hour-h))"></div>`,
+        (_, idx) => `<div class="hour-line" ${dyn({ '--hour-idx': idx })}></div>`,
     ).join('');
 
     const liveClock = getLiveClockState();
@@ -135,7 +136,7 @@ export function renderTimeGridView(container, state, handlers) {
     const allDayRowHtml =
         allDayOccs.length > 0
             ? `
-        <div class="allday-row" style="grid-template-columns:var(--gutter-w, 64px) repeat(${colDates.length}, minmax(0, 1fr))">
+        <div class="allday-row grid-with-gutter" ${dyn({ '--cols': colDates.length })}>
             <div class="timegrid-gutter-cell">Cả ngày</div>
             ${colDates
                 .map((dStr) => {
@@ -146,7 +147,7 @@ export function renderTimeGridView(container, state, handlers) {
                             .map(
                                 (o) => `
                             <button type="button" class="allday-chip" data-allday-key="${esc(o.occurrenceKey)}"
-                                    style="background:${esc(o.color)}">${esc(o.item.title)}</button>
+                                    ${dyn({ background: o.color })}>${esc(o.item.title)}</button>
                         `,
                             )
                             .join('')}
@@ -229,7 +230,7 @@ export function renderTimeGridView(container, state, handlers) {
                     const headIcons =
                         occ.item.videoLink || (occ.item.recurrence && occ.item.recurrence !== 'none')
                             ? `
-                <span class="event-head-icons ${isShortSlot ? 'is-compact-hidden' : ''}" style="display:${isShortSlot ? 'none' : 'inline-flex'};align-items:center;gap:4px;opacity:0.9;flex-shrink:0">
+                <span class="event-head-icons ${isShortSlot ? 'is-compact-hidden' : ''}" ${dyn({ display: isShortSlot ? 'none' : 'inline-flex' })}>
                     ${occ.item.videoLink ? icon('video', 12) : ''}
                     ${occ.item.recurrence && occ.item.recurrence !== 'none' ? icon('repeat', 12) : ''}
                 </span>
@@ -238,20 +239,20 @@ export function renderTimeGridView(container, state, handlers) {
 
                     // Tiêu đề, Thời gian, Địa điểm: AUTO HIỆN (không gắn hide-at-rest)
                     const locationHtml = hasLocation
-                        ? `<div class="event-meta" style="display:flex;align-items:center;gap:4px">${icon('mapPin', 11)}<span>${esc(occ.item.location)}</span></div>`
+                        ? `<div class="event-meta event-meta-row">${icon('mapPin', 11)}<span>${esc(occ.item.location)}</span></div>`
                         : '';
 
                     // Tag, Mô tả, Khách mời & Nhắc nhở: giữ logic ẩn nếu thiếu khoảng trống dọc, tự bung khi rê chuột
                     const tagHtml = hasTag
                         ? `<div class="event-tag-row ${showTag ? '' : 'hide-at-rest'}">
-                        <span class="event-cal-pill" style="--pill-color:${esc(occ.color)}">${esc(cal.name)}</span>
+                        <span class="event-cal-pill" ${dyn({ '--pill-color': occ.color })}>${esc(cal.name)}</span>
                         ${occ.item.recurrence && occ.item.recurrence !== 'none' ? `<span class="event-sub-tag">Lặp</span>` : ''}
                         ${occ.item.videoLink ? `<span class="event-sub-tag">Meet</span>` : ''}
                    </div>`
                         : '';
 
                     const descHtml = hasDesc
-                        ? `<div class="event-desc ${descLines > 0 ? '' : 'hide-at-rest'}" style="${descLines > 0 ? `-webkit-line-clamp:${descLines}` : ''}">${esc(occ.item.description)}</div>`
+                        ? `<div class="event-desc ${descLines > 0 ? '' : 'hide-at-rest'}" ${dyn({ '-webkit-line-clamp': descLines > 0 ? descLines : null })}>${esc(occ.item.description)}</div>`
                         : '';
 
                     const metaBits = [];
@@ -266,10 +267,12 @@ export function renderTimeGridView(container, state, handlers) {
                     const minAutoHeight = hasLocation ? 62 : 46;
                     const restH = slotHeightPx < minAutoHeight ? '' : `${slotHeightPx}px`;
                     const restMinH = `${slotHeightPx}px`;
-                    const heightRule =
-                        slotHeightPx < minAutoHeight
-                            ? `min-height:${slotHeightPx}px`
-                            : `height:${slotHeightPx}px;min-height:${slotHeightPx}px`;
+                    const cardStyle = {
+                        top: `${visualTopPx}px`,
+                        height: slotHeightPx < minAutoHeight ? null : `${slotHeightPx}px`,
+                        'min-height': `${slotHeightPx}px`,
+                        'z-index': baseZ,
+                    };
                     const cardSizeClass = isShortSlot ? 'tier-compact' : 'tier-rich';
 
                     return `
@@ -279,8 +282,8 @@ export function renderTimeGridView(container, state, handlers) {
                      data-card-key="${esc(key)}"
                      data-rest-height="${restH}"
                      data-rest-min-height="${restMinH}"
-                     style="top:${visualTopPx}px;${heightRule};left:4px;width:calc(100% - 8px);z-index:${baseZ}">
-                    <div class="event-card-head" style="background:${esc(occ.color)}">
+                     ${dyn(cardStyle)}>
+                    <div class="event-card-head" ${dyn({ background: occ.color })}>
                         <div class="event-card-title-row">
                             ${checkBtn}
                             <div class="event-card-title ${occ.isCompleted ? 'line-through' : ''}">${esc(occ.item.title)}</div>
@@ -289,9 +292,9 @@ export function renderTimeGridView(container, state, handlers) {
                     </div>
                     <div class="event-card-body">
                         <div class="event-card-time tabular-nums">
-                            <span class="event-dot" style="background:${esc(occ.color)}"></span>
+                            <span class="event-dot" ${dyn({ background: occ.color })}></span>
                             <span>${esc(occ.item.startTime)} – ${esc(occ.item.endTime)}</span>
-                            <span style="font-size:10px;font-weight:600;color:var(--text-muted);margin-left:auto">${formatDurationLabel(durationMins)}</span>
+                            <span class="event-duration">${formatDurationLabel(durationMins)}</span>
                         </div>
                         ${locationHtml}
                         ${tagHtml}
@@ -307,12 +310,11 @@ export function renderTimeGridView(container, state, handlers) {
             return `
             <div class="time-col ${dStr === state.todayStr ? 'today-col' : ''}"
                  data-testid="timegrid-col-${dStr}"
-                 data-col-date="${dStr}"
-                 style="height:calc(var(--total-hours) * var(--hour-h))">
+                 data-col-date="${dStr}">
                 ${hourLinesHtml}
                 ${
                     dStr === state.todayStr && showNowLine
-                        ? `<div class="now-line" data-testid="gcal-now-line" style="--now-offset:${nowHoursOffset.toFixed(4)};top:calc(var(--now-offset) * var(--hour-h))">
+                        ? `<div class="now-line" data-testid="gcal-now-line" ${dyn({ '--now-offset': nowHoursOffset.toFixed(4) })}>
                            <span class="now-time-badge tabular-nums">${liveClock.timeLabel}</span>
                        </div>`
                         : ''
@@ -328,11 +330,13 @@ export function renderTimeGridView(container, state, handlers) {
 
     capturePillState('grid-density', container.querySelector('.density-group'));
 
-    container.innerHTML = `
+    setHtml(
+        container,
+        `
         <div class="timegrid-wrap" data-testid="gcal-timegrid-${mode}">
             <div class="timegrid-main">
                 <div class="timegrid-sticky">
-                    <div class="timegrid-days-row" style="grid-template-columns:var(--gutter-w, 64px) repeat(${colDates.length}, minmax(0, 1fr))">
+                    <div class="timegrid-days-row grid-with-gutter" ${dyn({ '--cols': colDates.length })}>
                         <div class="timegrid-gutter-cell">GMT+7</div>
                         ${colsHtmlHeader}
                     </div>
@@ -363,9 +367,9 @@ export function renderTimeGridView(container, state, handlers) {
                 </div>
 
                 <div class="timegrid-scroll" id="timegrid-scroll">
-                    <div class="timegrid-body" style="--hour-h:${hourHeight}px;--total-hours:${totalHours}">
-                        <div class="time-axis" style="height:calc(var(--total-hours) * var(--hour-h))">${axisHtml}</div>
-                        <div class="time-columns" id="timegrid-columns" style="grid-template-columns:repeat(${colDates.length}, minmax(0, 1fr))">
+                    <div class="timegrid-body" ${dyn({ '--hour-h': `${hourHeight}px`, '--total-hours': totalHours })}>
+                        <div class="time-axis full-grid-height">${axisHtml}</div>
+                        <div class="time-columns" id="timegrid-columns" ${dyn({ '--cols': colDates.length })}>
                             ${colsBodyHtml}
                         </div>
                     </div>
@@ -373,7 +377,8 @@ export function renderTimeGridView(container, state, handlers) {
             </div>
             ${dailyPanelHtml}
         </div>
-    `;
+    `,
+    );
 
     // Khôi phục hoặc tự động cuộn mượt tới gần vạch giờ hiện tại thực tế
     const scrollEl = container.querySelector('#timegrid-scroll');
@@ -938,23 +943,23 @@ function buildDailyStudioPanel(state, occs) {
     return `
         <aside class="daily-studio-panel" data-testid="daily-studio-panel">
             <div class="daily-card">
-                <div style="font-size:11px;font-weight:700;color:var(--sky-600);text-transform:uppercase">Tóm tắt trong ngày</div>
-                <div style="font-size:20px;font-weight:700;margin-top:4px" class="tabular-nums">${esc(state.selectedDate)}</div>
-                <div style="font-size:12px;color:var(--text-secondary);margin-top:6px">
+                <div class="daily-kicker">Tóm tắt trong ngày</div>
+                <div class="daily-date tabular-nums">${esc(state.selectedDate)}</div>
+                <div class="daily-stats">
                     ${dayOccs.length} mục lịch • Tổng ${formatDurationLabel(totalMins)}
                 </div>
             </div>
-            <div class="daily-card" style="display:flex;flex-direction:column;gap:8px">
-                <div style="font-size:12px;font-weight:700">Lịch trình chi tiết</div>
+            <div class="daily-card daily-agenda">
+                <div class="daily-agenda-title">Lịch trình chi tiết</div>
                 ${
                     dayOccs.length === 0
-                        ? `<div style="font-size:12px;color:var(--text-muted)">Ngày này hiện đang trống lịch.</div>`
+                        ? `<div class="daily-empty">Ngày này hiện đang trống lịch.</div>`
                         : dayOccs
                               .map(
                                   (o) => `
-                        <div style="padding:8px 10px;border-radius:12px;background:var(--bg-subtle);border-left:3px solid ${esc(o.color)}">
-                            <div style="font-size:12px;font-weight:600">${esc(o.item.title)}</div>
-                            <div class="tabular-nums" style="font-size:11px;color:var(--text-muted)">${esc(o.item.startTime)} – ${esc(o.item.endTime)}</div>
+                        <div class="daily-entry" ${dyn({ 'border-left-color': o.color })}>
+                            <div class="daily-entry-title">${esc(o.item.title)}</div>
+                            <div class="daily-entry-time tabular-nums">${esc(o.item.startTime)} – ${esc(o.item.endTime)}</div>
                         </div>
                     `,
                               )

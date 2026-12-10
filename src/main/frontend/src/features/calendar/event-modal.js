@@ -1,6 +1,7 @@
 import { esc, getRecurrenceLabel } from '../../shared/calendar-engine.js';
 import { closeActiveCustomSelect, upgradeCustomSelects } from '../../shared/ui/custom-select.js';
 import { icon } from '../../shared/ui/icons.js';
+import { dyn, setHtml } from '../../shared/ui/dom.js';
 import { animateGhostExit, animateOverlayEnter, tweenFromTo } from '../../shared/ui/motion.js';
 
 /** Hộp thoại tạo / sửa sự kiện; lỗi từ server (400, 409) hiện ngay trong hộp thoại. */
@@ -58,12 +59,14 @@ export function renderEventModal(root, state, handlers) {
           ? 'cal-tasks'
           : state.calendars[0]?.id || 'cal-personal';
 
-    root.innerHTML = `
+    setHtml(
+        root,
+        `
         <div class="backdrop" id="event-modal-backdrop">
             <div class="modal-card" data-testid="gcal-event-modal">
                 <div class="modal-head">
                     <span>${isEdit ? 'Chỉnh sửa mục lịch' : 'Tạo mục mới'}</span>
-                    <button type="button" class="icon-btn" id="btn-modal-close" style="width:28px;height:28px">${icon('x', 14)}</button>
+                    <button type="button" class="icon-btn icon-btn-28" id="btn-modal-close">${icon('x', 14)}</button>
                 </div>
 
                 <form id="gcal-event-form" class="modal-form">
@@ -73,11 +76,11 @@ export function renderEventModal(root, state, handlers) {
                         <div id="modal-error-slot"></div>
                     </div>
 
-                    <div class="field-row" style="justify-content:space-between">
-                        <div style="display:flex;gap:8px;align-items:center">
+                    <div class="field-row field-row-between">
+                        <div class="kind-tabs">
                             <input type="hidden" id="modal-kind-input" value="${esc(kind)}" />
-                            <button type="button" data-kind-tab="event" class="${kind === 'event' ? 'btn-save' : 'btn-cancel'}" style="padding:6px 14px;font-size:12px">Sự kiện</button>
-                            <button type="button" data-kind-tab="task" class="${kind === 'task' ? 'btn-save' : 'btn-cancel'}" style="padding:6px 14px;font-size:12px">Việc cần làm</button>
+                            <button type="button" data-kind-tab="event" class="${kind === 'event' ? 'btn-save' : 'btn-cancel'} btn-tab">Sự kiện</button>
+                            <button type="button" data-kind-tab="task" class="${kind === 'task' ? 'btn-save' : 'btn-cancel'} btn-tab">Việc cần làm</button>
                         </div>
                         <label class="allday-toggle-label">
                             <input type="checkbox" id="modal-allday-check" data-testid="gcal-modal-allday" ${isAllDay ? 'checked' : ''} />
@@ -87,7 +90,7 @@ export function renderEventModal(root, state, handlers) {
 
                     <div class="field-row">
                         <input type="date" class="field-input tabular-nums" data-testid="gcal-modal-start-date" value="${esc(startDate)}" />
-                        <span id="modal-time-wrap" style="display:${isAllDay ? 'none' : 'inline-flex'};align-items:center;gap:6px">
+                        <span id="modal-time-wrap" class="modal-time-wrap" ${dyn({ display: isAllDay ? 'none' : 'inline-flex' })}>
                             <input type="time" class="field-input tabular-nums" data-testid="gcal-modal-start-time" value="${esc(startTime)}" />
                             <span>–</span>
                             <input type="time" class="field-input tabular-nums" data-testid="gcal-modal-end-time" value="${esc(endTime)}" />
@@ -97,7 +100,7 @@ export function renderEventModal(root, state, handlers) {
                     </div>
 
                     <div class="field-row">
-                        <select class="field-select" data-testid="gcal-modal-recurrence" data-fp-icon="repeat" style="flex:1">
+                        <select class="field-select fp-grow" data-testid="gcal-modal-recurrence" data-fp-icon="repeat">
                             ${['none', 'daily', 'weekly', 'weekdays', 'monthly', 'yearly']
                                 .map(
                                     (r) => `
@@ -108,7 +111,7 @@ export function renderEventModal(root, state, handlers) {
                                 )
                                 .join('')}
                         </select>
-                        <select class="field-select" data-testid="gcal-modal-calendar" style="flex:1">
+                        <select class="field-select fp-grow" data-testid="gcal-modal-calendar">
                             ${state.calendars
                                 .map(
                                     (c) => `
@@ -119,20 +122,20 @@ export function renderEventModal(root, state, handlers) {
                         </select>
                     </div>
 
-                    <div class="field-row" id="modal-recurrence-until-row" style="display:${recurrence === 'none' ? 'none' : 'flex'}">
-                        <span style="font-size:12px;color:var(--text-secondary);font-weight:600">Kết thúc lặp (tùy chọn):</span>
-                        <input type="date" class="field-input tabular-nums" data-testid="gcal-modal-recurrence-until"
-                               min="${esc(startDate)}" value="${esc(recurrenceUntil)}" style="flex:1" />
+                    <div class="field-row" id="modal-recurrence-until-row" ${dyn({ display: recurrence === 'none' ? 'none' : 'flex' })}>
+                        <span class="field-hint-label">Kết thúc lặp (tùy chọn):</span>
+                        <input type="date" class="field-input tabular-nums fp-grow" data-testid="gcal-modal-recurrence-until"
+                               min="${esc(startDate)}" value="${esc(recurrenceUntil)}" />
                     </div>
 
-                    <div class="field-row" style="justify-content:space-between">
+                    <div class="field-row field-row-between">
                         <div class="color-swatch-row" role="group" aria-label="Màu riêng cho thẻ">
                             <input type="hidden" id="modal-color-override" value="${esc(selectedColor)}" />
                             <button type="button" class="color-swatch-btn auto ${!selectedColor ? 'active' : ''}" data-color-val="" title="Theo màu bộ lịch">Mặc định</button>
                             ${EVENT_COLOR_SWATCHES.map(
                                 (hex) => `
                                 <button type="button" class="color-swatch-btn ${selectedColor.toLowerCase() === hex.toLowerCase() ? 'active' : ''}"
-                                        data-color-val="${hex}" style="background:${hex}" title="${hex}"></button>
+                                        data-color-val="${hex}" ${dyn({ background: hex })} title="${hex}"></button>
                             `,
                             ).join('')}
                         </div>
@@ -143,7 +146,7 @@ export function renderEventModal(root, state, handlers) {
                     </div>
 
                     <div class="field-row">
-                        <input type="text" class="field-input" data-testid="gcal-modal-location" style="flex:1"
+                        <input type="text" class="field-input fp-grow" data-testid="gcal-modal-location"
                                value="${esc(editing ? editing.location : '')}" placeholder="Thêm vị trí / địa điểm" />
                         <select class="field-select" data-testid="gcal-modal-reminder" data-fp-icon="bell">
                             ${REMINDER_OPTIONS.map(
@@ -155,9 +158,9 @@ export function renderEventModal(root, state, handlers) {
                     </div>
 
                     <div class="field-row">
-                        <input type="url" class="field-input" data-testid="gcal-modal-video" style="flex:1"
+                        <input type="url" class="field-input fp-grow" data-testid="gcal-modal-video"
                                value="${esc(editing?.videoLink || '')}" placeholder="Link họp trực tuyến (Google Meet, Zoom, Teams...)" />
-                        <button type="button" class="btn-soft-pill" id="btn-gen-meet" style="height:35px;padding:0 11px;font-size:11.5px;flex-shrink:0">
+                        <button type="button" class="btn-soft-pill btn-pill-35" id="btn-gen-meet">
                             ${icon('video', 13)}<span>Tạo Meet</span>
                         </button>
                     </div>
@@ -171,16 +174,17 @@ export function renderEventModal(root, state, handlers) {
 
                 <div class="modal-footer">
                     <div>
-                        ${isEdit ? `<button type="button" id="btn-modal-delete" style="color:var(--rose-500);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px">${icon('trash', 14)}<span>Xóa</span></button>` : ''}
+                        ${isEdit ? `<button type="button" id="btn-modal-delete" class="btn-danger-text">${icon('trash', 14)}<span>Xóa</span></button>` : ''}
                     </div>
-                    <div style="display:flex;gap:8px">
+                    <div class="modal-actions">
                         <button type="button" class="btn-cancel" id="btn-modal-cancel">Hủy</button>
                         <button type="submit" form="gcal-event-form" class="btn-save" data-testid="btn-gcal-save">Lưu</button>
                     </div>
                 </div>
             </div>
         </div>
-    `;
+    `,
+    );
 
     if (justOpened) {
         animateOverlayEnter(root.querySelector('#event-modal-backdrop'), '.modal-card');
