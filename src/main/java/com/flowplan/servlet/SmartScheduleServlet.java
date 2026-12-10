@@ -34,11 +34,11 @@ public class SmartScheduleServlet extends BaseJsonServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
-                writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
+                writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
                 return;
             }
             String date = req.getParameter("date");
@@ -68,17 +68,17 @@ public class SmartScheduleServlet extends BaseJsonServlet {
                 return;
             }
 
-            writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
+            writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
         });
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
-                writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
+                writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
                 return;
             }
 
@@ -107,7 +107,7 @@ public class SmartScheduleServlet extends BaseJsonServlet {
                 return;
             }
 
-            writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
+            writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
         });
     }
 }

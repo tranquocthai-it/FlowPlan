@@ -7,6 +7,8 @@ services:
     envVars:
       - key: APP_ENV
         value: production
+      - key: LOG_FORMAT
+        value: json
       - key: AUTH_SECRET
         generateValue: true
       - key: AUTH_REQUIRED

@@ -34,6 +34,7 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 | `service/SmartSchedulerServiceTest` | Unit (không trình duyệt) | Bộ phân tích Gõ nhanh: ngày, giờ, lặp, địa điểm, task, Unicode NFD; hồi quy BUG-01 (TEST-01) |
 | `service/AuthServiceSessionTest` | Unit (đồng hồ giả) | Gia hạn phiên giữ lựa chọn "Ghi nhớ", không vượt hạn tối đa (SEC-06) |
 | `architecture/ArchitectureTest` | Kiến trúc (ArchUnit) | 5 luật phân tầng, không vòng, không service locator, chỉ `AppConfig` đọc env, không gọi giờ hệ thống trực tiếp (ARCH-03) |
+| `servlet/ApiErrorResponseTest` | API (HTTP thật) | Lỗi 500 không lộ chi tiết, log có `requestId`; JSON hỏng trả 400; 404 / 400 dạng problem+json; header `X-Request-Id` (ARCH-04, SEC-08) |
 | `config/CompositionRootTest` | Unit | Hai context độc lập, không gian người dùng mới và "hôm nay" dùng `Clock` truyền vào (ARCH-02) |
 | `config/AppConfigTest` | Unit | Đọc biến môi trường, giá trị mặc định, báo đủ lỗi; production thiếu database / `AUTH_SECRET` thì không khởi động; không lộ bí mật (ARCH-01, SEC-01, SEC-09) |
 | `util/UserTimeTest` | Unit (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng, không theo UTC của máy chủ (BUG-05) |

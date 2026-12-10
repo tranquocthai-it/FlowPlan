@@ -30,7 +30,7 @@ public class AuthServlet extends BaseJsonServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             String[] segments = pathSegments(req);
             if (segments.length == 1 && "me".equals(segments[0])) {
                 Optional<UserAccount> user = auth.authenticateRequest(req);
@@ -49,16 +49,16 @@ public class AuthServlet extends BaseJsonServlet {
                 writeJson(resp, HttpServletResponse.SC_OK, body);
                 return;
             }
-            writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn xác thực không tồn tại.");
+            writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn xác thực không tồn tại.");
         });
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
-                writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn xác thực không tồn tại.");
+                writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn xác thực không tồn tại.");
                 return;
             }
 
@@ -116,18 +116,18 @@ public class AuthServlet extends BaseJsonServlet {
                 return;
             }
 
-            writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn xác thực không tồn tại.");
+            writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn xác thực không tồn tại.");
         });
     }
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             String[] segments = pathSegments(req);
             if (segments.length == 1 && "profile".equals(segments[0])) {
                 Optional<UserAccount> current = auth.authenticateRequest(req);
                 if (current.isEmpty()) {
-                    writeError(resp, HttpServletResponse.SC_UNAUTHORIZED, null, "Vui lòng đăng nhập.");
+                    writeError(req, resp, HttpServletResponse.SC_UNAUTHORIZED, null, "Vui lòng đăng nhập.");
                     return;
                 }
                 @SuppressWarnings("unchecked")
@@ -138,7 +138,11 @@ public class AuthServlet extends BaseJsonServlet {
                             payload.get("personalPhoto") == null ? null : String.valueOf(payload.get("personalPhoto"));
                     if (photo != null && photo.length() > 1_500_000) {
                         writeError(
-                                resp, HttpServletResponse.SC_BAD_REQUEST, "personalPhoto", "Dung lượng ảnh quá lớn.");
+                                req,
+                                resp,
+                                HttpServletResponse.SC_BAD_REQUEST,
+                                "personalPhoto",
+                                "Dung lượng ảnh quá lớn.");
                         return;
                     }
                     updated.setPersonalPhoto(photo != null && photo.isBlank() ? null : photo);
@@ -156,7 +160,7 @@ public class AuthServlet extends BaseJsonServlet {
                 writeJson(resp, HttpServletResponse.SC_OK, Map.of("user", saved.toPublicView()));
                 return;
             }
-            writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn xác thực không tồn tại.");
+            writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn xác thực không tồn tại.");
         });
     }
 

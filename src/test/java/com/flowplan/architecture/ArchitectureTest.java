@@ -2,6 +2,8 @@ package com.flowplan.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
+import static com.tngtech.archunit.library.GeneralCodingRules.ACCESS_STANDARD_STREAMS;
+import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -96,5 +98,16 @@ public class ArchitectureTest {
                 .callMethod(LocalTime.class, "now")
                 .because("container chạy UTC sẽ lệch ngày với người dùng Việt Nam (BUG-05)")
                 .check(mainClasses);
+    }
+
+    @Test(description = "ARCH-04: ghi log qua SLF4J, không dùng System.out / System.err hay java.util.logging")
+    public void logThroughSlf4j() {
+        noClasses()
+                .that()
+                .doNotHaveFullyQualifiedName("com.flowplan.FlowPlanServer")
+                .should(ACCESS_STANDARD_STREAMS)
+                .because("chỉ FlowPlanServer.main được in lỗi cấu hình ra stderr, khi Logback có thể chưa dùng được")
+                .check(mainClasses);
+        NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING.check(mainClasses);
     }
 }

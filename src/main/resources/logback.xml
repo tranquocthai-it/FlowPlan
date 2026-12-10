@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logging (ARCH-04, ADR 0007). LOG_FORMAT=text (mặc định, khi chạy ở máy) hoặc json (production: mỗi dòng một JSON,
+  requestId nằm trong mdc). Không log mật khẩu, token hay nội dung sự kiện.
+-->
+<configuration>
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener"/>
+
+    <!-- Tomcat ghi log qua java.util.logging; FlowPlanServer chuyển sang SLF4J bằng jul-to-slf4j. -->
+    <contextListener class="ch.qos.logback.classic.jul.LevelChangePropagator">
+        <resetJUL>true</resetJUL>
+    </contextListener>
+
+    <appender name="text" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level [%X{requestId:--}] %logger{24} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <appender name="json" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="ch.qos.logback.classic.encoder.JsonEncoder"/>
+    </appender>
+
+    <logger name="org.apache" level="WARN"/>
+    <logger name="com.zaxxer.hikari" level="WARN"/>
+    <logger name="com.flowplan" level="INFO"/>
+
+    <root level="WARN">
+        <appender-ref ref="${LOG_FORMAT:-text}"/>
+    </root>
+</configuration>

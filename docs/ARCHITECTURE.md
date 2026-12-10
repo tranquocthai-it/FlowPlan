@@ -43,14 +43,26 @@ Luồng phụ thuộc chỉ đi một chiều: `servlet → service → reposito
 - Mã chính không gọi `AppContext.getInstance()`.
 - Chỉ `AppConfig` đọc biến môi trường (`FlowPlanServer.main` chuyển `System.getenv()` vào).
 - Không gọi `LocalDate.now()`, `LocalDateTime.now()`, `LocalTime.now()`; dùng `UserTime` hoặc `Clock` truyền vào.
+- Ghi log qua SLF4J; không dùng `System.out` / `System.err` (trừ lỗi cấu hình lúc khởi động trong `FlowPlanServer.main`) hay `java.util.logging`.
 
 ARCH-06 sẽ siết thêm khi chuyển sang chia gói theo tính năng.
+
+### Log và lỗi API (ARCH-04)
+
+- Log qua SLF4J + Logback (`src/main/resources/logback.xml`); log của Tomcat (java.util.logging) đi qua `jul-to-slf4j`.
+  `LOG_FORMAT=text` (mặc định) hoặc `json` (production, mỗi dòng một JSON).
+- `filter/RequestIdFilter` gắn mã tra cứu cho mỗi request `/api/*`: nhận `X-Request-Id` hợp lệ từ client hoặc sinh mới,
+  đặt vào MDC (mọi dòng log có `requestId`) và header phản hồi; ghi một dòng log truy cập (phương thức, đường dẫn,
+  mã HTTP, thời gian; không ghi query string).
+- Mọi lỗi API trả `application/problem+json` (RFC 9457, `model/ProblemDetail`): `type`, `title`, `status`, `detail`
+  (câu tiếng Việt cho người dùng), `instance`, `requestId`, `field` (trường lỗi, nếu có). Lỗi ngoài dự kiến trả 500
+  với câu chung + mã tra cứu; exception đầy đủ chỉ nằm trong log.
 
 ## 3. Dữ liệu và người dùng
 
 - Mỗi người dùng có kho lịch riêng: file `data/schedules/<userId>.json` hoặc các dòng có `user_id` trong DB.
 - Chọn lưu trữ: có `DATABASE_URL` / `JDBC_DATABASE_URL` → JDBC (HikariCP); không có → file JSON trong `FLOWPLAN_DATA_DIR` (mặc định `./data`).
-- Test khởi động server ở chế độ bộ nhớ trong (`server.start(0, null)`), không đụng `data/`.
+- Test khởi động server ở chế độ bộ nhớ trong (`server.start(0)`), không đụng `data/`.
 
 ## 4. Xác thực
 
@@ -67,7 +79,7 @@ ARCH-06 sẽ siết thêm khi chuyển sang chia gói theo tính năng.
 | File | Trách nhiệm |
 |---|---|
 | `app.js` | Trạng thái toàn cục, khởi động, điều phối render |
-| `api.js` | Gọi REST API |
+| `api.js` | Gọi REST API; lỗi đọc từ `detail` của problem+json, giữ `requestId` |
 | `auth.js` | Màn hình đăng nhập / đăng ký |
 | `time-grid.js` | Lưới tuần / ngày, kéo thả |
 | `views.js` | Chế độ Tháng, Năm, Lịch biểu |

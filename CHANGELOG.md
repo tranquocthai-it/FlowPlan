@@ -16,11 +16,13 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Thay đổi
+- Log qua SLF4J + Logback, mỗi request API có mã tra cứu `X-Request-Id`; `LOG_FORMAT=json` cho production. Mọi lỗi API trả `application/problem+json` (ARCH-04, #43).
 - ArchUnit kiểm tra luật phân tầng trong `mvn verify`; sửa 2 chỗ vi phạm có sẵn: servlet lưu hồ sơ thẳng qua repository, repository gọi ngược tầng service (ARCH-03, #42).
 - Servlet nhận service qua constructor từ một composition root; bỏ singleton `AppContext` và trạng thái tĩnh của `UserTime` trong mã chính (ARCH-02, #41).
 - Cấu hình đọc một lần vào `AppConfig`, báo đủ lỗi rồi dừng khi sai (ARCH-01, #40).
 
 ### Sửa lỗi
+- Lỗi 500 không còn gửi thông báo nội bộ của Java cho trình duyệt; người dùng nhận câu chung kèm mã tra cứu, chi tiết ghi trong log (SEC-08, #30). Gửi JSON hỏng trả 400 thay vì 500.
 - Gõ nhanh gợi ý bộ lịch theo nội dung câu thay vì luôn chọn "Lịch cá nhân" (BUG-02, #21) và không còn tự thêm mô tả "Tạo nhanh từ câu lệnh…" (BUG-03, #22).
 - Khi `APP_ENV=production`, server từ chối khởi động nếu thiếu database hoặc `AUTH_SECRET` (≥ 32 ký tự), tránh mất dữ liệu trên hosting miễn phí và khóa ký yếu (SEC-01 #19, SEC-09 #62).
 - Server xác định "hôm nay" theo múi giờ Việt Nam (cấu hình qua `APP_TIMEZONE`) thay vì UTC của máy chủ; API không còn dùng mốc cứng 01/12/2026 khi client không gửi ngày (BUG-05, #31).

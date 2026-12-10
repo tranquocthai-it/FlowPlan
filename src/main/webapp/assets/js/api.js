@@ -1,9 +1,10 @@
 export class ApiError extends Error {
-    constructor(status, message, field = null) {
+    constructor(status, message, field = null, requestId = null) {
         super(message);
         this.name = 'ApiError';
         this.status = status;
         this.field = field;
+        this.requestId = requestId;
     }
 }
 
@@ -13,7 +14,7 @@ async function request(url, options = {}) {
         ...options,
         headers: {
             'Content-Type': 'application/json',
-            Accept: 'application/json',
+            Accept: 'application/json, application/problem+json',
             ...(options.headers || {}),
         },
     });
@@ -27,7 +28,13 @@ async function request(url, options = {}) {
         if (res.status === 401 && !url.startsWith('api/auth/')) {
             window.dispatchEvent(new CustomEvent('flowplan:unauthorized'));
         }
-        throw new ApiError(res.status, body?.message || `Lỗi máy chủ (HTTP ${res.status})`, body?.field || null);
+        // Lỗi theo RFC 9457 (application/problem+json): câu cho người dùng nằm ở `detail`.
+        throw new ApiError(
+            res.status,
+            body?.detail || `Lỗi máy chủ (HTTP ${res.status})`,
+            body?.field || null,
+            body?.requestId || res.headers.get('X-Request-Id'),
+        );
     }
     return body;
 }

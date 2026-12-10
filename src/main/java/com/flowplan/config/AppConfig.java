@@ -86,6 +86,12 @@ public record AppConfig(
             }
         }
 
+        // Logback đọc LOG_FORMAT trực tiếp (logback.xml); ở đây chỉ kiểm tra để giá trị sai không làm mất log.
+        String logFormat = value(env, "LOG_FORMAT");
+        if (logFormat != null && !"text".equals(logFormat) && !"json".equals(logFormat)) {
+            problems.add("LOG_FORMAT chỉ nhận text hoặc json, đang là \"" + logFormat + "\".");
+        }
+
         if (production) {
             if (databaseUrl == null) {
                 problems.add("APP_ENV=production cần DATABASE_URL (hoặc JDBC_DATABASE_URL): lưu file JSON trên hosting"
