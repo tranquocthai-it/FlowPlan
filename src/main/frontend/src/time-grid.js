@@ -10,8 +10,8 @@ import {
     minutesToTimeStr,
     parseDateStr,
     parseTimeToMinutes,
-} from './calendar-engine.js?v=20261207-1';
-import { icon } from './icons.js?v=20261207-1';
+} from './calendar-engine.js';
+import { icon } from './icons.js';
 import {
     animateLandedCard,
     bindSmoothCardHover,
@@ -20,7 +20,7 @@ import {
     mountSlidingPill,
     prefersReducedMotion,
     tweenFromTo,
-} from './motion.js?v=20261207-5';
+} from './motion.js';
 
 const DENSITY_OPTIONS = [
     { id: 'compact', label: 'Nhỏ', hourHeight: 54 },

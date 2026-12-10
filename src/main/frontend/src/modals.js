@@ -1,6 +1,6 @@
-import { api } from './api.js?v=20261210-3';
-import { esc, formatHoursText, getLiveClockState, getRecurrenceLabel } from './calendar-engine.js?v=20261207-1';
-import { icon } from './icons.js?v=20261207-1';
+import { api } from './api.js';
+import { esc, formatHoursText, getLiveClockState, getRecurrenceLabel } from './calendar-engine.js';
+import { icon } from './icons.js';
 import {
     animateGhostExit,
     animateInsightsContent,
@@ -9,7 +9,7 @@ import {
     mountSlidingPill,
     prefersReducedMotion,
     tweenFromTo,
-} from './motion.js?v=20261207-22';
+} from './motion.js';
 
 let activeFpSelect = null;
 let fpGlobalBound = false;

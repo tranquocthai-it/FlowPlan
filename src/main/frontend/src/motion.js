@@ -1,5 +1,5 @@
 /**
- * FlowPlan Motion Engine (GSAP 3.12 + Web Animations API Offline Fallback)
+ * FlowPlan Motion Engine (GSAP 3 đóng gói qua npm + Web Animations API dự phòng)
  * -------------------------------------------------------------------------
  * Cung cấp hệ thống chuyển động mượt mà, đồng bộ cho toàn bộ ứng dụng:
  * - FLIP Sliding Pill cho các cụm nút chuyển đổi (Ngày/Tuần/Tháng/Năm/Lịch biểu, Cỡ lưới, Tab Time DNA...)
@@ -12,14 +12,17 @@
  * - Cổng không gian thu phóng khi vào/thoát Phòng Tập Trung Sâu 3D & các hộp thoại
  */
 
+import { gsap } from 'gsap';
+
 const pillSnapshots = new Map();
 
 export function prefersReducedMotion() {
     return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
 }
 
+/** GSAP được Vite đóng gói cùng ứng dụng (ARCH-11), không còn tải từ CDN. */
 function getGsap() {
-    return typeof window !== 'undefined' ? window.gsap || null : null;
+    return gsap;
 }
 
 function getExitRoot() {
