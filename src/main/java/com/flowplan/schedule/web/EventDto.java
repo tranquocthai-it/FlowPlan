@@ -26,7 +26,8 @@ public record EventDto(
         String description,
         boolean completed,
         List<String> completedDates,
-        List<String> excludedDates) {
+        List<String> excludedDates,
+        Integer version) {
 
     public static EventDto from(CalendarItem item) {
         return new EventDto(
@@ -51,6 +52,7 @@ public record EventDto(
                 item.getDescription(),
                 item.isCompleted(),
                 List.copyOf(item.getCompletedDates()),
-                List.copyOf(item.getExcludedDates()));
+                List.copyOf(item.getExcludedDates()),
+                item.getVersion());
     }
 }

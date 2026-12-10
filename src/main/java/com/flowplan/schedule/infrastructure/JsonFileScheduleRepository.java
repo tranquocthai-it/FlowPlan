@@ -3,6 +3,7 @@ package com.flowplan.schedule.infrastructure;
 import com.flowplan.schedule.domain.CalendarItem;
 import com.flowplan.schedule.domain.ScheduleRepository;
 import com.flowplan.schedule.domain.UserCalendar;
+import com.flowplan.shared.error.ConflictException;
 import com.flowplan.shared.storage.AtomicJsonFile;
 import com.flowplan.shared.time.UserTime;
 import java.io.IOException;
@@ -51,7 +52,7 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
     public synchronized List<CalendarItem> findAllItems() {
         List<CalendarItem> copy = new ArrayList<>(items.size());
         for (CalendarItem it : items) {
-            copy.add(it.copy());
+            copy.add(versioned(it));
         }
         return copy;
     }
@@ -60,7 +61,7 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
     public synchronized Optional<CalendarItem> findItemById(String id) {
         for (CalendarItem it : items) {
             if (it.getId().equals(id)) {
-                return Optional.of(it.copy());
+                return Optional.of(versioned(it));
             }
         }
         return Optional.empty();
@@ -68,17 +69,63 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
 
     @Override
     public synchronized CalendarItem saveItem(CalendarItem item) {
-        CalendarItem toSave = item.copy();
+        return saveItems(List.of(item)).get(0);
+    }
+
+    /**
+     * Khóa lạc quan như kho PostgreSQL (ARCH-09): kiểm tra {@code version} của mọi bản trước rồi mới ghi, nên một bản
+     * lệch thì không bản nào được lưu.
+     */
+    @Override
+    public synchronized List<CalendarItem> saveItems(List<CalendarItem> toSave) {
+        List<CalendarItem> prepared = new ArrayList<>(toSave.size());
+        for (CalendarItem item : toSave) {
+            CalendarItem copy = item.copy();
+            int index = indexOf(copy.getId());
+            if (index < 0) {
+                copy.setVersion(0);
+            } else {
+                int current = versionOf(items.get(index));
+                if (copy.getVersion() != null && copy.getVersion() != current) {
+                    throw new ConflictException("Sự kiện \"" + copy.getTitle() + "\" vừa được sửa ở nơi khác (bản "
+                            + current + ", bạn đang sửa bản " + copy.getVersion() + "). Hãy tải lại rồi sửa tiếp.");
+                }
+                copy.setVersion(current + 1);
+            }
+            prepared.add(copy);
+        }
+        List<CalendarItem> saved = new ArrayList<>(prepared.size());
+        for (CalendarItem copy : prepared) {
+            int index = indexOf(copy.getId());
+            if (index >= 0) {
+                items.set(index, copy);
+            } else {
+                items.add(0, copy);
+            }
+            saved.add(copy.copy());
+        }
+        persist();
+        return saved;
+    }
+
+    private int indexOf(String id) {
         for (int i = 0; i < items.size(); i++) {
-            if (items.get(i).getId().equals(toSave.getId())) {
-                items.set(i, toSave);
-                persist();
-                return toSave.copy();
+            if (items.get(i).getId().equals(id)) {
+                return i;
             }
         }
-        items.add(0, toSave);
-        persist();
-        return toSave.copy();
+        return -1;
+    }
+
+    /** Dữ liệu lưu trước ARCH-09 chưa có version: coi là bản 0. */
+    private static int versionOf(CalendarItem item) {
+        return item.getVersion() == null ? 0 : item.getVersion();
+    }
+
+    private static CalendarItem versioned(CalendarItem item) {
+        CalendarItem copy = item.copy();
+        copy.setVersion(versionOf(item));
+        return copy;
     }
 
     @Override

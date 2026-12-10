@@ -1,6 +1,7 @@
 package com.flowplan.shared.http;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.flowplan.shared.error.ConflictException;
 import com.flowplan.shared.error.NotFoundException;
 import com.flowplan.shared.error.TooManyRequestsException;
 import com.flowplan.shared.error.UnauthorizedException;
@@ -69,6 +70,8 @@ public abstract class BaseJsonServlet extends HttpServlet {
             writeError(req, resp, HttpServletResponse.SC_BAD_REQUEST, ex.getField(), ex.getMessage());
         } catch (NotFoundException ex) {
             writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, ex.getMessage());
+        } catch (ConflictException ex) {
+            writeError(req, resp, HttpServletResponse.SC_CONFLICT, null, ex.getMessage());
         } catch (JsonProcessingException ex) {
             writeError(req, resp, HttpServletResponse.SC_BAD_REQUEST, null, "Dữ liệu gửi lên không phải JSON hợp lệ.");
         } catch (IllegalArgumentException ex) {

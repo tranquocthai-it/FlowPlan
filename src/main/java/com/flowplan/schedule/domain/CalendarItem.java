@@ -35,6 +35,7 @@ public class CalendarItem {
     private List<String> completedDates = new ArrayList<>();
     private List<String> excludedDates =
             new ArrayList<>(); // Ngày tách riêng (EXDATE) khi dời 1 buổi khỏi chuỗi lặp/nhiều ngày
+    private Integer version; // ARCH-09: khóa lạc quan; null = client không gửi (ghi đè không kiểm tra)
 
     public CalendarItem() {}
 
@@ -62,7 +63,17 @@ public class CalendarItem {
         c.completed = this.completed;
         c.completedDates = this.completedDates != null ? new ArrayList<>(this.completedDates) : new ArrayList<>();
         c.excludedDates = this.excludedDates != null ? new ArrayList<>(this.excludedDates) : new ArrayList<>();
+        c.version = this.version;
         return c;
+    }
+
+    /** Số lần đã lưu (bắt đầu từ 0); kho lưu từ chối bản có version khác bản đang lưu. */
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
     }
 
     public String getId() {

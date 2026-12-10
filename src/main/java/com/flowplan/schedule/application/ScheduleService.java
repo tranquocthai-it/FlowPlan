@@ -119,11 +119,12 @@ public class ScheduleService {
             validator.validateItem(detached);
 
             // Đánh dấu ngoại lệ (EXDATE) cho đúng ngày originDate ở chuỗi gốc -> các ngày bên trái/phải giữ nguyên 100%
+            // Ghi chuỗi gốc và thẻ tách trong cùng một transaction (ARCH-09): không bao giờ mất hoặc nhân đôi buổi.
             List<String> excluded = new ArrayList<>(existing.getExcludedDates());
             if (!excluded.contains(originDate)) {
                 excluded.add(originDate);
                 existing.setExcludedDates(excluded);
-                repository.saveItem(existing);
+                return repository.saveItems(List.of(existing, detached)).get(1);
             }
             return repository.saveItem(detached);
         }
@@ -208,11 +209,9 @@ public class ScheduleService {
     }
 
     public void deleteCalendar(String id) {
-        boolean deleted = repository.deleteCalendar(id);
-        if (!deleted) {
+        if (!repository.deleteCalendarWithItems(id)) {
             throw new NotFoundException("Không tìm thấy bộ lịch để xóa: " + id);
         }
-        repository.deleteItemsByCalendarId(id);
     }
 
     public void resetDemoData() {

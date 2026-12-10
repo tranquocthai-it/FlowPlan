@@ -92,8 +92,16 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 - Test khởi động server ở chế độ bộ nhớ trong (`server.start(0)`), không đụng `data/`.
 - Schema database do Flyway quản lý (ARCH-09, ADR 0005): SQL trong `src/main/resources/db/migration`, migration Java
   trong `persistence/migration`; chạy lúc `JdbcDataStore` khởi động. Database tạo trước Flyway được đánh mốc V1.
-  Đổi schema = thêm file `V<n>__mo_ta.sql` mới, không sửa file đã phát hành. Phần 2 (bảng sự kiện có cột thật thay cho
-  `payload`, khóa lạc quan) làm sau.
+  Đổi schema = thêm file `V<n>__mo_ta.sql` mới, không sửa file đã phát hành.
+- Sự kiện trong database (ARCH-09 phần 2): bảng `fp_events` có cột thật (`start_date DATE`, `start_time TIME`,
+  `end_*`, `recurrence`, `completed`, `version`; `guests`, `reminders` là mảng JSON dạng chữ), index
+  `(user_id, start_date)`. Ngày đã xong / ngày tách khỏi chuỗi lặp ở `fp_event_occurrence_overrides`
+  (`override_type` = `completed` | `excluded`, xóa dây chuyền theo sự kiện). V3 chuyển dữ liệu từ `fp_items.payload`;
+  bảng `fp_items` giữ nguyên một bản phát hành làm đường lùi, code không còn ghi vào đó. Đọc / ghi nằm ở
+  `persistence/JdbcEvents`, mỗi thao tác của kho chạy trong một transaction.
+- Khóa lạc quan: `CalendarItem.version` bắt đầu từ 0, mỗi lần lưu tăng 1. Lưu kèm `version` khác bản đang lưu thì kho
+  ném `ConflictException` (API trả 409); không kèm `version` (client cũ) thì ghi đè. Chế độ file JSON theo cùng quy tắc.
+  Thao tác nhiều bước dùng `ScheduleRepository.saveItems` và `deleteCalendarWithItems` (tất cả hoặc không gì cả).
 - Mô hình lịch có kiểu (ARCH-08): `schedule/domain/Recurrence` (quy tắc lặp, `matches(start, day)`) và `TimeRange`
   (khung giờ bận, `overlaps`). `CalendarItem` vẫn lưu và trả JSON dạng chuỗi (`startDate`, `startTime`, `recurrence`)
   để không đổi file dữ liệu, cột `payload` và API; logic đọc qua `startDay()`, `endDay()`, `recurrenceRule()`,
