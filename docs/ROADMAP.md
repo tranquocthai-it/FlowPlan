@@ -31,7 +31,7 @@
 | TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ✅ | — |
 | SEC-06 | 🟠 P1 | S | `/api/auth/me` luôn gia hạn cookie 90 ngày, bỏ qua lựa chọn "Ghi nhớ" | ✅ | #28 |
 | SEC-07 | 🟠 P1 | M | Không thu hồi được phiên đăng nhập (đổi mật khẩu, đăng xuất mọi nơi) | ⬜ | #29 |
-| SEC-08 | 🟠 P1 | S | Lỗi 500 trả nguyên `ex.getMessage()` cho client | ⬜ | #30 |
+| SEC-08 | 🟠 P1 | S | Lỗi 500 trả nguyên `ex.getMessage()` cho client | ✅ | #30 |
 | BUG-05 | 🟠 P1 | S | Server lấy ngày theo múi giờ máy chủ (UTC trên Render) | ✅ | #31 |
 | UI-02 | 🟡 P2 | S | Màu "Lịch cá nhân" trùng màu chủ đạo | ⬜ | #32 |
 | UI-03 | 🟡 P2 | M | Sự kiện lặp mỗi ngày lấp đầy chế độ Tháng | ⬜ | #33 |
@@ -45,7 +45,7 @@
 | ARCH-01 | 🟠 P1 | M | `AppConfig` kiểu chặt + `Clock` truyền vào | ✅ | #40 |
 | ARCH-02 | 🟠 P1 | M | Composition root, DI qua constructor, bỏ `AppContext.getInstance()` | ✅ | #41 |
 | ARCH-03 | 🟠 P1 | S | ArchUnit kiểm tra luật phân tầng | ✅ | #42 |
-| ARCH-04 | 🟠 P1 | M | SLF4J + Logback, `requestId`, lỗi `problem+json` | ⬜ | #43 |
+| ARCH-04 | 🟠 P1 | M | SLF4J + Logback, `requestId`, lỗi `problem+json` | ✅ | #43 |
 | ARCH-05 | 🟠 P1 | L | Router khai báo + DTO + `/api/v1` + OpenAPI | ⬜ | #44 |
 | ARCH-06 | 🟡 P2 | L | Chia gói theo tính năng | ⬜ | #45 |
 | ARCH-07 | 🟡 P2 | M | Tách `SmartSchedulerService` (parser / insights / slots) | ⬜ | #46 |
@@ -168,6 +168,7 @@
 ### SEC-08 🟠 Lỗi 500 lộ thông tin nội bộ
 - **Vị trí**: [BaseJsonServlet.java:60](../src/main/java/com/flowplan/servlet/BaseJsonServlet.java:60) trả `"Lỗi hệ thống: " + ex.getMessage()`.
 - **Cách sửa**: client chỉ nhận thông báo chung + `requestId`; chi tiết ghi log phía server (làm cùng ARCH-04).
+- **Ghi chú xử lý**: ✅ 2026-12-10 cùng ARCH-04: lỗi 500 trả câu chung + mã tra cứu, exception ghi log kèm `requestId`; JSON hỏng trả 400.
 - **Ghi chú**: nguồn: đánh giá 2026-12-09.
 
 ### SEC-09 🟡 Khóa ký token suy ra từ `DATABASE_URL`

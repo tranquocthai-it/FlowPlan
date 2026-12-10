@@ -76,6 +76,7 @@ docker run -p 8080:8080 -v flowplan-data:/app/data flowplan
 | `DATABASE_URL` / `JDBC_DATABASE_URL` | — | Nếu có, dùng PostgreSQL / MySQL thay cho file JSON |
 | `APP_ENV` | — | Đặt `production` khi deploy: bắt buộc có `DATABASE_URL` và `AUTH_SECRET` (≥ 32 ký tự), thiếu thì server không khởi động |
 | `APP_TIMEZONE` | `Asia/Ho_Chi_Minh` | Múi giờ dùng khi server tự xác định "hôm nay" |
+| `LOG_FORMAT` | `text` | `text` (đọc bằng mắt) hoặc `json` (mỗi dòng một JSON, cho production) |
 | `DB_USER`, `DB_PASSWORD` | — | Thông tin đăng nhập database (nếu không có trong URL) |
 
 ## REST API
