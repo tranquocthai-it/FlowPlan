@@ -134,9 +134,9 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 - Đăng xuất mọi nơi (SEC-07): mỗi người dùng có `tokenVersion`, token mang số đó; `POST /api/v1/auth/logout-all` tăng số
   này nên mọi token đã cấp (mọi thiết bị) bị từ chối từ request kế tiếp. Token trước SEC-07 (4 phần) tính là 0.
   Database: cột `fp_users.token_version` (Flyway V2).
-- `shared/http/filter/SecurityHeadersFilter` (mọi phản hồi): CSP chỉ cho phép trang + GSAP (jsDelivr), Google Fonts, âm thanh mixkit;
-  `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`; HSTS khi HTTPS. `style-src` còn
-  `'unsafe-inline'` vì JS gán style trực tiếp. Thêm nguồn ngoài mới phải sửa CSP, không thì `ContentSecurityPolicyUiTest` đỏ.
+- `shared/http/filter/SecurityHeadersFilter` (mọi phản hồi): CSP chỉ cho phép script của chính trang, Google Fonts, âm thanh mixkit;
+  `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`; HSTS khi HTTPS. `style-src` không có
+  `'unsafe-inline'` (TECH-03), riêng `/docs` (Swagger UI) được phép. Thêm nguồn ngoài mới phải sửa CSP, không thì `ContentSecurityPolicyUiTest` đỏ.
 - Thứ tự filter: `SecurityHeadersFilter` (`/*`) → `RequestIdFilter` → CORS → `AuthenticationFilter` (`/api/*`).
 
 ## 5. Frontend (`src/main/frontend`)
@@ -156,6 +156,8 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 - Trạng thái nằm trong `store` (`shared/store.js`, tạo ở `app/context.js`): `store.set(patch)` chỉ báo cho người
   đăng ký khi giá trị đổi; `state` là bản đọc. Thêm / sửa / xóa sự kiện qua hàm thuần `upsertItem`, `removeItem`.
 - Tính năng không gọi thẳng nhau để vẽ lại: dùng `view` (`app/view.js`), `app.js` đăng ký các hàm vẽ khi khởi động.
+- Không viết `style="..."` trong template JS (ESLint chặn, CSP chặn): style cố định là class, giá trị động dùng
+  `dyn()` + `setHtml()` của `shared/ui/dom.js` (TECH-03).
 - Unit test JS (Vitest + jsdom) đặt cạnh file: `*.test.js`; `npm test`, Maven chạy ở pha `test`.
 
 | Thư mục / file | Trách nhiệm |
@@ -172,7 +174,8 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 | `shared/calendar-engine.js` | Hàm thuần: ngày, lặp lại, `.ics`, `esc()` chống XSS |
 | `shared/store.js`, `shared/preferences.js` | Store, cài đặt lưu ở trình duyệt |
 | `shared/ui/` | Biểu tượng, hiệu ứng, custom select, snackbar |
-| `styles/style.css` | Điểm vào CSS, `@import` các file theo khối (`calendar.css`, `auth.css`, ...) theo đúng thứ tự cascade; `responsive.css` đứng sau các khối nó ghi đè |
+| `shared/ui/dom.js` | Style động không qua thuộc tính `style="..."` (CSP chặn): `dyn({...})` trong template, `setHtml()` gán HTML rồi đặt style qua CSSOM |
+| `styles/style.css` | Điểm vào CSS, `@import` các file theo khối (`calendar.css`, `auth.css`, ...) theo đúng thứ tự cascade; `responsive.css` đứng sau các khối nó ghi đè; `js-views.css` (HTML do JS sinh) đứng cuối |
 
 Mọi chuỗi người dùng nhập phải qua `esc()` trước khi đưa vào `innerHTML`.
 

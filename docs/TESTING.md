@@ -63,8 +63,10 @@ mvn test -Dtest='*IntegrationTest' -Dflowplan.test.postgres=jdbc:postgresql://lo
 | `auth/application/TokenVersionTest` | Unit (đồng hồ cố định) | Đăng xuất mọi nơi thu hồi mọi token, gia hạn không cứu token đã thu hồi, token 4 phần cũ tính là phiên bản 0 (SEC-07) |
 | `auth/web/AuthenticationFilterTest` | HTTP thật (bắt buộc đăng nhập) | Chưa đăng nhập: API dữ liệu v1 trả 401 problem+json, health và `auth/me` vẫn mở; `logout-all` thu hồi phiên thiết bị khác; `logout-all` cần đăng nhập (ARCH-10, SEC-07) |
 | `auth/application/LoginThrottleTest` | Unit | Khóa sau 5 lần sai, hết khóa sau 15 phút, đúng mật khẩu xóa bộ đếm, khác địa chỉ không bị khóa (SEC-03) |
-| `shared/http/filter/SecurityHeadersTest` | HTTP thật | CSP và header bảo mật trên trang / API / docs; HSTS chỉ khi HTTPS; đăng nhập bị khóa trả 429 (ARCH-10, SEC-03) |
+| `shared/http/filter/SecurityHeadersTest` | HTTP thật | CSP và header bảo mật trên trang / API / docs; chỉ `/docs` được style inline (TECH-03); HSTS chỉ khi HTTPS; đăng nhập bị khóa trả 429 (ARCH-10, SEC-03) |
 | `regression/ContentSecurityPolicyUiTest` | Giao diện | Trang chính, Gõ nhanh, Insights và `/docs` không bị CSP chặn (ARCH-10) |
+| `regression/InlineStyleCspRegressionTest` | Giao diện | Server gửi `style-src` không `'unsafe-inline'`; đi qua 5 chế độ lịch, Tasks, tìm kiếm, popover, modal, Gõ nhanh, Trợ lý, thêm bộ lịch, Phòng Tập Trung dưới CSP đó: không vi phạm CSP, thẻ sự kiện vẫn đúng vị trí, không còn style động chưa áp (TECH-03) |
+| `shared/ui/dom.test.js` (JS) | Unit (Vitest + jsdom) | `dyn()` không sinh `style=`; `setHtml()` đặt style qua CSSOM rồi gỡ thuộc tính tạm; giá trị lạ không chèn được khai báo khác; bỏ qua null (TECH-03) |
 | `shared/http/LegacyApiRemovedTest` | HTTP thật | 9 đường API cũ (`/api/health`, `/api/auth/*`, `/api/events`, `/api/calendars`, `/api/schedule/*`) trả 404 problem+json; tạo sự kiện qua đường cũ không ghi gì, `/api/v1` vẫn chạy (ARCH-12) |
 | `shared/http/ApiErrorResponseTest` | API (HTTP thật) | Lỗi 500 (đồng hồ hỏng giả lập) không lộ chi tiết, log có `requestId`; JSON hỏng trả 400; 404 / 400 dạng problem+json; header `X-Request-Id` (ARCH-04, SEC-08) |
 | `config/CompositionRootTest` | Unit | Hai context độc lập, không gian người dùng mới và "hôm nay" dùng `Clock` truyền vào (ARCH-02) |
