@@ -47,7 +47,7 @@
 | ARCH-03 | 🟠 P1 | S | ArchUnit kiểm tra luật phân tầng | ✅ | #42 |
 | ARCH-04 | 🟠 P1 | M | SLF4J + Logback, `requestId`, lỗi `problem+json` | ✅ | #43 |
 | ARCH-05 | 🟠 P1 | L | Router khai báo + DTO + `/api/v1` + OpenAPI | ✅ | #44 |
-| ARCH-06 | 🟡 P2 | L | Chia gói theo tính năng | ⬜ | #45 |
+| ARCH-06 | 🟡 P2 | L | Chia gói theo tính năng | ✅ | #45 |
 | ARCH-07 | 🟡 P2 | M | Tách `SmartSchedulerService` (parser / insights / slots) | ⬜ | #46 |
 | ARCH-08 | 🟡 P2 | L | Mô hình miền có kiểu (`LocalDate`, `TimeRange`, `zoneId`) | ⬜ | #47 |
 | ARCH-09 | 🟡 P2 | L | Flyway + schema quan hệ + migrate dữ liệu | ⬜ | #48 |
@@ -97,7 +97,7 @@
 
 ### BUG-05 🟠 Server lấy ngày theo múi giờ máy chủ
 - **Hiện tượng**: `LocalDate.now()` dùng múi giờ của container (UTC trên Render); người dùng ở Việt Nam (UTC+7) đăng ký từ 0h đến 7h sáng sẽ nhận dữ liệu mẫu lệch một ngày.
-- **Vị trí**: [AuthServlet.java:65](../src/main/java/com/flowplan/servlet/AuthServlet.java:65), [JsonFileScheduleRepository.java:158](../src/main/java/com/flowplan/repository/JsonFileScheduleRepository.java:158)
+- **Vị trí**: [AuthServlet.java:65](../src/main/java/com/flowplan/auth/web/AuthServlet.java:65), [JsonFileScheduleRepository.java:158](../src/main/java/com/flowplan/schedule/infrastructure/JsonFileScheduleRepository.java:158)
 - **Cách sửa**: client gửi ngày / múi giờ hiện tại, hoặc lưu `zoneId` của người dùng; server dùng `Clock` truyền vào (ARCH-01) thay cho `now()`.
 - **Ghi chú**: ✅ xong 2026-12-09 — `util/UserTime` (múi giờ `APP_TIMEZONE`, mặc định `Asia/Ho_Chi_Minh`) thay mọi `LocalDate.now()` và mốc cứng `2026-12-01` khi client không gửi ngày. Test: `UserTimeTest`.
 
@@ -135,18 +135,18 @@
 - **Ghi chú**: ✅ xong 2026-12-09 (dự án chưa deploy lần nào) — `config/StartupChecks`: `APP_ENV=production` thiếu `DATABASE_URL` thì không khởi động; `render.yaml` đặt `APP_ENV=production`. Test: `StartupChecksTest`.
 
 ### SEC-02 🔴 Ghi file JSON không nguyên tử
-- **Vị trí**: [JsonFileScheduleRepository.java:201](../src/main/java/com/flowplan/repository/JsonFileScheduleRepository.java:201), [JsonUserRepository.java:98](../src/main/java/com/flowplan/repository/JsonUserRepository.java:98)
+- **Vị trí**: [JsonFileScheduleRepository.java:201](../src/main/java/com/flowplan/schedule/infrastructure/JsonFileScheduleRepository.java:201), [JsonUserRepository.java:98](../src/main/java/com/flowplan/auth/infrastructure/JsonUserRepository.java:98)
 - **Cách sửa**: ghi ra `*.tmp` rồi `Files.move(tmp, target, ATOMIC_MOVE, REPLACE_EXISTING)`; giữ thêm 1 bản `.bak`.
 - **Ghi chú**: ✅ xong 2026-12-09 — `util/AtomicJsonFile`: ghi file tạm + `force` + đổi tên nguyên tử, giữ `.bak`; file hỏng đổi tên `.corrupt-<thời điểm>` rồi nạp từ `.bak` (trước đây file người dùng hỏng bị coi là rỗng và bị ghi đè ở lần lưu sau). Test: `AtomicJsonFileTest`, `JsonFileStorageRegressionTest`.
 
 ### SEC-03 🟠 Chưa giới hạn số lần đăng nhập sai
-- **Vị trí**: [AuthServlet.java:80](../src/main/java/com/flowplan/servlet/AuthServlet.java:80)
+- **Vị trí**: [AuthServlet.java:80](../src/main/java/com/flowplan/auth/web/AuthServlet.java:80)
 - **Cách sửa**: đếm lần sai theo email + IP; khóa tạm 5–15 phút sau 5 lần sai; trả HTTP 429.
 - **Ghi chú**: ✅ 2026-12-10 cùng ARCH-10: `service/LoginThrottle` khóa cặp email + địa chỉ 15 phút sau 5 lần sai trong 15 phút; API cũ và v1 trả 429 + `Retry-After`. Trạng thái trong bộ nhớ (một instance); sau proxy dùng chung một địa chỉ thì thành giới hạn theo email.
 
 ### SEC-04 🟡 CORS mở cho mọi nguồn
 - **Đánh giá lại (2026-12-09)**: không gửi `Access-Control-Allow-Credentials` nên trang lạ không đọc được dữ liệu kèm cookie; hạ từ P1 xuống P2.
-- **Vị trí**: [ApiEncodingAndCorsFilter.java:25](../src/main/java/com/flowplan/filter/ApiEncodingAndCorsFilter.java:25)
+- **Vị trí**: [ApiEncodingAndCorsFilter.java:25](../src/main/java/com/flowplan/shared/http/filter/ApiEncodingAndCorsFilter.java:25)
 - **Cách sửa**: frontend và API cùng origin → bỏ header CORS, hoặc chỉ cho phép danh sách origin từ biến môi trường `ALLOWED_ORIGINS`.
 - **Ghi chú**:
 
@@ -156,7 +156,7 @@
 
 ### SEC-06 🟠 `/api/auth/me` luôn gia hạn cookie 90 ngày
 - **Hiện tượng**: mỗi lần tải trang, `/me` cấp lại cookie với `rememberMe = true`, nên người dùng không chọn "Ghi nhớ" vẫn được phiên 90 ngày, và phiên tự kéo dài mãi.
-- **Vị trí**: [AuthServlet.java:29](../src/main/java/com/flowplan/servlet/AuthServlet.java:29)
+- **Vị trí**: [AuthServlet.java:29](../src/main/java/com/flowplan/auth/web/AuthServlet.java:29)
 - **Cách sửa**: lưu cờ `rememberMe` trong token; `/me` chỉ gia hạn theo đúng cờ đó và có hạn tối đa tuyệt đối (vd 30 ngày kể từ lúc đăng nhập).
 - **Ghi chú**: ✅ xong 2026-12-09 — token mang cờ ghi nhớ và thời điểm đăng nhập; `/me` gia hạn theo đúng cờ, tối đa 30 ngày kể từ lúc đăng nhập ("Ghi nhớ" đổi từ 90 xuống 30 ngày). Token cũ vẫn dùng được. Nguồn: đánh giá 2026-12-09. Test: `AuthServiceSessionTest`.
 
@@ -166,14 +166,14 @@
 - **Ghi chú**: nguồn: đánh giá 2026-12-09.
 
 ### SEC-08 🟠 Lỗi 500 lộ thông tin nội bộ
-- **Vị trí**: [BaseJsonServlet.java:60](../src/main/java/com/flowplan/servlet/BaseJsonServlet.java:60) trả `"Lỗi hệ thống: " + ex.getMessage()`.
+- **Vị trí**: [BaseJsonServlet.java:60](../src/main/java/com/flowplan/shared/http/BaseJsonServlet.java:60) trả `"Lỗi hệ thống: " + ex.getMessage()`.
 - **Cách sửa**: client chỉ nhận thông báo chung + `requestId`; chi tiết ghi log phía server (làm cùng ARCH-04).
 - **Ghi chú xử lý**: ✅ 2026-12-10 cùng ARCH-04: lỗi 500 trả câu chung + mã tra cứu, exception ghi log kèm `requestId`; JSON hỏng trả 400.
 - **Ghi chú**: nguồn: đánh giá 2026-12-09.
 
 ### SEC-09 🟡 Khóa ký token suy ra từ `DATABASE_URL`
 - **Hiện tượng**: thiếu `AUTH_SECRET` nhưng có `DATABASE_URL` thì khóa HMAC là `"flowplan-hmac-" + DATABASE_URL`; lộ chuỗi kết nối DB là giả mạo được cookie.
-- **Vị trí**: [AuthService.java](../src/main/java/com/flowplan/service/AuthService.java) `resolveOrCreateSecret`
+- **Vị trí**: [AuthService.java](../src/main/java/com/flowplan/auth/application/AuthService.java) `resolveOrCreateSecret`
 - **Cách sửa**: production bắt buộc `AUTH_SECRET` (≥ 32 byte), thiếu thì dừng khởi động (cùng ARCH-01). `render.yaml` đã tự sinh `AUTH_SECRET`.
 - **Ghi chú**: phát hiện khi làm SEC-02; ✅ xong 2026-12-09 cùng SEC-01 — production thiếu `AUTH_SECRET` (≥ 32 ký tự) thì không khởi động.
 
@@ -194,7 +194,7 @@
 
 ### TECH-04 🟡 Ảnh góc riêng lưu base64 trong bản ghi người dùng
 - **Hiện tượng**: `personalPhoto` (tới 1,5 MB base64) nằm trong `UserAccount`, bị đọc / ghi / trả về ở mọi thao tác liên quan đến người dùng.
-- **Vị trí**: [UserAccount.java](../src/main/java/com/flowplan/model/UserAccount.java), [AuthServlet.java:126](../src/main/java/com/flowplan/servlet/AuthServlet.java:126)
+- **Vị trí**: [UserAccount.java](../src/main/java/com/flowplan/auth/domain/UserAccount.java), [AuthServlet.java:126](../src/main/java/com/flowplan/auth/web/AuthServlet.java:126)
 - **Cách sửa**: tách ra bảng / file riêng và endpoint `GET /api/v1/me/photo`; nén ảnh phía client trước khi tải lên.
 - **Ghi chú**: nguồn: đánh giá 2026-12-09.
 
@@ -216,9 +216,9 @@ Mỗi mã ARCH là một PR; làm theo thứ tự ARCH-01 → ARCH-12 (ARCH-10 l
 ## 5. Kiểm thử (TEST)
 
 ### TEST-01 🟠 Unit test cho bộ phân tích tiếng Việt
-- **Vị trí**: [SmartSchedulerService.java](../src/main/java/com/flowplan/service/SmartSchedulerService.java) (~570 dòng, ít test riêng)
+- **Vị trí**: [SmartSchedulerService.java](../src/main/java/com/flowplan/assistant/application/SmartSchedulerService.java) (~570 dòng, ít test riêng)
 - **Cần test**: `thứ 2..7`, `chủ nhật`, `ngày mai`, `ngày kia`, `tuần sau`, `14h-15h30`, `14 giờ 30 phút`, `từ 9 đến 11`, `trong 45 phút`, `tại ...`, `lặp hàng tuần`, `mỗi ngày`, `T2-T6`, nhận diện task, chữ có dấu NFC/NFD.
-- **Ghi chú**: ✅ xong 2026-12-09 — `src/test/java/com/flowplan/service/SmartSchedulerServiceTest.java` (32 ca).
+- **Ghi chú**: ✅ xong 2026-12-09 — `src/test/java/com/flowplan/assistant/application/SmartSchedulerServiceTest.java` (32 ca).
 
 ### TEST-02 🟠 CI chạy test tự động
 - **Cách sửa**: `.github/workflows/ci.yml` chạy `mvn -B test` (cài trình duyệt Playwright) trên mỗi push / PR.
