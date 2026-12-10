@@ -53,7 +53,7 @@ public abstract class BaseUiTest {
     @BeforeClass
     public void startServerAndBrowser() throws Exception {
         server = new FlowPlanServer();
-        baseUrl = "http://localhost:" + server.start(0, null);
+        baseUrl = "http://localhost:" + server.start(0);
         scheduleService = AppContext.getInstance().getScheduleService();
         playwright = Playwright.create();
         browser = launchBrowser();

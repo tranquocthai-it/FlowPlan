@@ -1,7 +1,8 @@
 package com.flowplan;
 
+import com.flowplan.config.AppConfig;
 import com.flowplan.config.AppContext;
-import com.flowplan.config.StartupChecks;
+import com.flowplan.config.InvalidConfigException;
 import com.flowplan.filter.ApiEncodingAndCorsFilter;
 import com.flowplan.servlet.AuthServlet;
 import com.flowplan.servlet.CalendarServlet;
@@ -12,7 +13,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
+import java.time.Clock;
 import java.util.logging.LogManager;
 import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
@@ -40,13 +41,19 @@ public class FlowPlanServer {
         }
     }
 
-    public int start(int port, Path storeFile) throws LifecycleException, IOException {
-        if (storeFile != null) {
-            AppContext.initWithStoreFile(storeFile);
-        } else {
-            AppContext.initInMemory();
-        }
+    /** Chạy với dữ liệu trong bộ nhớ (test). {@code port} 0 = cổng ngẫu nhiên. */
+    public int start(int port) throws LifecycleException, IOException {
+        AppContext.initInMemory();
+        return startTomcat(port);
+    }
 
+    /** Chạy theo cấu hình môi trường. */
+    public int start(AppConfig config) throws LifecycleException, IOException {
+        AppContext.init(config, Clock.systemUTC());
+        return startTomcat(config.port());
+    }
+
+    private int startTomcat(int port) throws LifecycleException, IOException {
         Path webappDir = resolveWebappDir();
         Path baseDir = Files.createTempDirectory("flowplan-tomcat-");
         baseDir.toFile().deleteOnExit();
@@ -150,35 +157,24 @@ public class FlowPlanServer {
     }
 
     public static void main(String[] args) throws Exception {
-        List<String> configProblems = StartupChecks.problems(System.getenv());
-        if (!configProblems.isEmpty()) {
-            System.err.println("FlowPlan không khởi động vì cấu hình chưa đủ:");
-            configProblems.forEach(p -> System.err.println("  - " + p));
+        AppConfig config;
+        try {
+            config = AppConfig.fromEnv(System.getenv(), Path.of(System.getProperty("user.dir")));
+        } catch (InvalidConfigException ex) {
+            System.err.println("FlowPlan không khởi động. " + ex.getMessage());
             System.exit(1);
+            return;
         }
-
-        int port = 8080;
-        String envPort = System.getenv("PORT");
-        if (envPort != null && !envPort.isBlank()) {
-            port = Integer.parseInt(envPort.trim());
-        } else if (args.length > 0) {
-            port = Integer.parseInt(args[0]);
-        }
-
-        String envDataDir = System.getenv("FLOWPLAN_DATA_DIR");
-        Path dataDir = (envDataDir != null && !envDataDir.isBlank())
-                ? Path.of(envDataDir.trim())
-                : Path.of(System.getProperty("user.dir"), "data");
-        Path storeFile = dataDir.resolve("flowplan-store.json");
 
         FlowPlanServer server = new FlowPlanServer();
-        int runningPort = server.start(port, storeFile);
+        int runningPort = server.start(config);
 
         System.out.println("=========================================================");
         System.out.println("  FlowPlan Studio (Java Servlet + Embedded Tomcat 11)");
         System.out.println("  Giao diện Web : http://localhost:" + runningPort);
         System.out.println("  Health Check  : http://localhost:" + runningPort + "/api/health");
         System.out.println("  Kho lưu trữ   : " + AppContext.getInstance().getStorageMode());
+        System.out.println("  Cấu hình      : " + config);
         System.out.println("=========================================================");
 
         Runtime.getRuntime().addShutdownHook(new Thread(server::stop));

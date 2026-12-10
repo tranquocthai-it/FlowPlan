@@ -10,7 +10,9 @@ import com.flowplan.service.CalendarEngineService;
 import com.flowplan.service.ScheduleService;
 import com.flowplan.service.ScheduleValidator;
 import com.flowplan.service.SmartSchedulerService;
+import com.flowplan.util.UserTime;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -20,6 +22,8 @@ public final class AppContext {
 
     private static volatile AppContext instance;
 
+    private final AppConfig config;
+    private final Clock clock;
     private final Path dataDir;
     private final JdbcDataStore jdbcStore;
     private final String storageMode;
@@ -33,7 +37,10 @@ public final class AppContext {
     private final ScheduleService defaultScheduleService;
     private final ConcurrentMap<String, ScheduleService> userServices = new ConcurrentHashMap<>();
 
-    private AppContext(Path storeFile, boolean inMemoryMode) {
+    private AppContext(AppConfig config, boolean inMemoryMode, Clock clock) {
+        this.config = config;
+        this.clock = clock;
+        UserTime.configure(config.zone(), clock);
         this.validator = new ScheduleValidator();
         this.calendarEngineService = new CalendarEngineService();
         this.smartSchedulerService = new SmartSchedulerService(calendarEngineService);
@@ -44,51 +51,44 @@ public final class AppContext {
             this.storageMode = "memory";
             this.authRequired = false;
             this.userRepository = JsonUserRepository.inMemory();
-            this.authService = new AuthService(userRepository, AuthService.resolveOrCreateSecret(null));
+            this.authService = new AuthService(
+                    userRepository, AuthService.resolveOrCreateSecret(config.authSecret(), null), clock);
             this.defaultRepository = JsonFileScheduleRepository.inMemory();
             this.defaultScheduleService = new ScheduleService(defaultRepository, validator);
             return;
         }
 
-        Path resolvedDir = storeFile != null && storeFile.getParent() != null
-                ? storeFile.getParent()
-                : Path.of(System.getProperty("user.dir"), "data");
-        String envDataDir = System.getenv("FLOWPLAN_DATA_DIR");
-        if (envDataDir != null && !envDataDir.isBlank()) {
-            resolvedDir = Path.of(envDataDir.trim());
-        }
-        this.dataDir = resolvedDir;
+        this.dataDir = config.dataDir();
+        this.authRequired = config.authRequired();
 
-        String rawAuthFlag = System.getenv("AUTH_REQUIRED");
-        this.authRequired = rawAuthFlag == null || !"false".equalsIgnoreCase(rawAuthFlag.trim());
-
-        String dbUrl = firstNonBlank(System.getenv("DATABASE_URL"), System.getenv("JDBC_DATABASE_URL"));
-        if (dbUrl != null) {
-            this.jdbcStore = new JdbcDataStore(dbUrl, System.getenv("DB_USER"), System.getenv("DB_PASSWORD"));
+        if (config.databaseUrl() != null) {
+            this.jdbcStore = new JdbcDataStore(config.databaseUrl(), config.dbUser(), config.dbPassword());
             this.storageMode = jdbcStore.getDialect();
             this.userRepository = jdbcStore.getUserRepository();
             this.defaultRepository = jdbcStore.createUserScheduleRepository(DEFAULT_USER_ID, false);
         } else {
             this.jdbcStore = null;
             this.storageMode = "json";
-            this.userRepository = new JsonUserRepository(this.dataDir.resolve("users.json"));
-            Path defaultStorePath = storeFile != null ? storeFile : this.dataDir.resolve("flowplan-store.json");
-            this.defaultRepository = new JsonFileScheduleRepository(defaultStorePath, false);
+            this.userRepository = new JsonUserRepository(dataDir.resolve("users.json"));
+            this.defaultRepository = new JsonFileScheduleRepository(dataDir.resolve("flowplan-store.json"), false);
         }
 
-        this.authService = new AuthService(userRepository, AuthService.resolveOrCreateSecret(this.dataDir));
+        this.authService =
+                new AuthService(userRepository, AuthService.resolveOrCreateSecret(config.authSecret(), dataDir), clock);
         this.defaultScheduleService = new ScheduleService(defaultRepository, validator);
     }
 
-    public static synchronized AppContext initWithStoreFile(Path storeFile) {
+    /** Khởi tạo theo cấu hình đã đọc từ môi trường (gọi từ {@code FlowPlanServer.main}). */
+    public static synchronized AppContext init(AppConfig config, Clock clock) {
         closeQuietly(instance);
-        instance = new AppContext(storeFile, false);
+        instance = new AppContext(config, false, clock);
         return instance;
     }
 
+    /** Khởi tạo lưu trong bộ nhớ, không đọc biến môi trường (dùng cho test). */
     public static synchronized AppContext initInMemory() {
         closeQuietly(instance);
-        instance = new AppContext(null, true);
+        instance = new AppContext(AppConfig.local(null), true, Clock.systemUTC());
         return instance;
     }
 
@@ -96,8 +96,8 @@ public final class AppContext {
         if (instance == null) {
             synchronized (AppContext.class) {
                 if (instance == null) {
-                    Path defaultStore = Path.of(System.getProperty("user.dir"), "data", "flowplan-store.json");
-                    instance = new AppContext(defaultStore, false);
+                    Path dataDir = Path.of(System.getProperty("user.dir"), "data");
+                    instance = new AppContext(AppConfig.local(dataDir), false, Clock.systemUTC());
                 }
             }
         }
@@ -113,14 +113,12 @@ public final class AppContext {
         }
     }
 
-    private static String firstNonBlank(String a, String b) {
-        if (a != null && !a.isBlank()) {
-            return a.trim();
-        }
-        if (b != null && !b.isBlank()) {
-            return b.trim();
-        }
-        return null;
+    public AppConfig getConfig() {
+        return config;
+    }
+
+    public Clock getClock() {
+        return clock;
     }
 
     public boolean isAuthRequired() {
