@@ -16,7 +16,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Thay đổi
-- API `/api/v1` cho sự kiện và bộ lịch: router khai báo, DTO riêng, hợp đồng `docs/openapi.yaml` có test kiểm tra; API cũ giữ nguyên (ARCH-05, #44, phần 1).
+- API `/api/v1` (tài khoản, sự kiện, bộ lịch, trợ lý lịch, health): router khai báo, DTO riêng, hợp đồng `openapi.yaml` có test kiểm tra, tài liệu Swagger UI tại `/docs`; API cũ giữ nguyên tới khi frontend chuyển (ARCH-05, #44).
 - Log qua SLF4J + Logback, mỗi request API có mã tra cứu `X-Request-Id`; `LOG_FORMAT=json` cho production. Mọi lỗi API trả `application/problem+json` (ARCH-04, #43).
 - ArchUnit kiểm tra luật phân tầng trong `mvn verify`; sửa 2 chỗ vi phạm có sẵn: servlet lưu hồ sơ thẳng qua repository, repository gọi ngược tầng service (ARCH-03, #42).
 - Servlet nhận service qua constructor từ một composition root; bỏ singleton `AppContext` và trạng thái tĩnh của `UserTime` trong mã chính (ARCH-02, #41).

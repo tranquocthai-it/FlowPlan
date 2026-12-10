@@ -12,6 +12,7 @@ import com.flowplan.servlet.HealthServlet;
 import com.flowplan.servlet.SmartScheduleServlet;
 import com.flowplan.servlet.WorkspaceResolver;
 import com.flowplan.web.ApiV1Servlet;
+import com.flowplan.web.DocsServlet;
 import com.flowplan.web.v1.ApiV1;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -133,9 +134,24 @@ public class FlowPlanServer {
         ctx.addServletMappingDecoded("/api/auth/*", "AuthServlet");
 
         // API v1 (ARCH-05): router khai báo, DTO; chạy song song API cũ tới khi frontend chuyển hết.
-        Tomcat.addServlet(ctx, "ApiV1Servlet", new ApiV1Servlet(ApiV1.router(workspaces)))
+        Tomcat.addServlet(
+                        ctx,
+                        "ApiV1Servlet",
+                        new ApiV1Servlet(ApiV1.router(new ApiV1.Services(
+                                workspaces,
+                                context.getAuthService(),
+                                context.getWorkspaces(),
+                                context.getSmartSchedulerService(),
+                                context.getUserTime(),
+                                context.isAuthRequired(),
+                                context.getStorageMode()))))
                 .setLoadOnStartup(1);
         ctx.addServletMappingDecoded("/api/v1/*", "ApiV1Servlet");
+
+        // Tài liệu API v1 (Swagger UI) tại /docs
+        Tomcat.addServlet(ctx, "DocsServlet", new DocsServlet());
+        ctx.addServletMappingDecoded("/docs", "DocsServlet");
+        ctx.addServletMappingDecoded("/docs/*", "DocsServlet");
 
         Tomcat.addServlet(ctx, "HealthServlet", new HealthServlet(context.getStorageMode(), context.isAuthRequired()))
                 .setLoadOnStartup(1);

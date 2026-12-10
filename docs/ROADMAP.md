@@ -46,7 +46,7 @@
 | ARCH-02 | 🟠 P1 | M | Composition root, DI qua constructor, bỏ `AppContext.getInstance()` | ✅ | #41 |
 | ARCH-03 | 🟠 P1 | S | ArchUnit kiểm tra luật phân tầng | ✅ | #42 |
 | ARCH-04 | 🟠 P1 | M | SLF4J + Logback, `requestId`, lỗi `problem+json` | ✅ | #43 |
-| ARCH-05 | 🟠 P1 | L | Router khai báo + DTO + `/api/v1` + OpenAPI | 🔄 phần 1/2 | #44 |
+| ARCH-05 | 🟠 P1 | L | Router khai báo + DTO + `/api/v1` + OpenAPI | ✅ | #44 |
 | ARCH-06 | 🟡 P2 | L | Chia gói theo tính năng | ⬜ | #45 |
 | ARCH-07 | 🟡 P2 | M | Tách `SmartSchedulerService` (parser / insights / slots) | ⬜ | #46 |
 | ARCH-08 | 🟡 P2 | L | Mô hình miền có kiểu (`LocalDate`, `TimeRange`, `zoneId`) | ⬜ | #47 |

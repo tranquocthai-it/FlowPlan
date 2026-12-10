@@ -3,7 +3,7 @@ package com.flowplan.web.v1;
 import com.flowplan.model.CalendarItem;
 import java.util.List;
 
-/** Sự kiện hoặc việc cần làm trả về từ API v1 (schema {@code EventDto} trong {@code docs/openapi.yaml}). */
+/** Sự kiện hoặc việc cần làm trả về từ API v1 (schema {@code EventDto} trong {@code openapi.yaml}). */
 public record EventDto(
         String id,
         String kind,
