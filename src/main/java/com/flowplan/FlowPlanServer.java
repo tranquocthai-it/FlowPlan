@@ -9,6 +9,7 @@ import com.flowplan.servlet.CalendarServlet;
 import com.flowplan.servlet.EventServlet;
 import com.flowplan.servlet.HealthServlet;
 import com.flowplan.servlet.SmartScheduleServlet;
+import com.flowplan.servlet.WorkspaceResolver;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -30,6 +31,7 @@ import org.apache.tomcat.util.descriptor.web.FilterMap;
 public class FlowPlanServer {
 
     private Tomcat tomcat;
+    private AppContext context;
     private int boundPort;
 
     static {
@@ -43,14 +45,23 @@ public class FlowPlanServer {
 
     /** Chạy với dữ liệu trong bộ nhớ (test). {@code port} 0 = cổng ngẫu nhiên. */
     public int start(int port) throws LifecycleException, IOException {
-        AppContext.initInMemory();
-        return startTomcat(port);
+        return start(AppContext.inMemory(Clock.systemUTC()), port);
     }
 
     /** Chạy theo cấu hình môi trường. */
     public int start(AppConfig config) throws LifecycleException, IOException {
-        AppContext.init(config, Clock.systemUTC());
-        return startTomcat(config.port());
+        return start(AppContext.create(config, Clock.systemUTC()), config.port());
+    }
+
+    /** Chạy với một context đã dựng sẵn; server sở hữu context và đóng nó khi {@link #stop()}. */
+    public int start(AppContext appContext, int port) throws LifecycleException, IOException {
+        this.context = appContext;
+        return startTomcat(port);
+    }
+
+    /** Context đang phục vụ server (test đọc service từ đây). */
+    public AppContext getContext() {
+        return context;
     }
 
     private int startTomcat(int port) throws LifecycleException, IOException {
@@ -94,22 +105,36 @@ public class FlowPlanServer {
         Tomcat.addServlet(ctx, "default", new DefaultServlet()).setLoadOnStartup(1);
         ctx.addServletMappingDecoded("/", "default");
 
-        // Đăng ký các Jakarta Servlet REST API
-        Tomcat.addServlet(ctx, "AuthServlet", new AuthServlet()).setLoadOnStartup(1);
+        // Đăng ký các Jakarta Servlet REST API; phụ thuộc truyền qua constructor (ARCH-02)
+        WorkspaceResolver workspaces =
+                new WorkspaceResolver(context.getAuthService(), context.getWorkspaces(), context.isAuthRequired());
+        AuthServlet authServlet = new AuthServlet(
+                context.getAuthService(),
+                context.getUserRepository(),
+                context.getWorkspaces(),
+                context.getUserTime(),
+                context.isAuthRequired(),
+                context.getStorageMode());
+        Tomcat.addServlet(ctx, "AuthServlet", authServlet).setLoadOnStartup(1);
         ctx.addServletMappingDecoded("/api/auth/*", "AuthServlet");
 
-        Tomcat.addServlet(ctx, "HealthServlet", new HealthServlet()).setLoadOnStartup(1);
+        Tomcat.addServlet(ctx, "HealthServlet", new HealthServlet(context.getStorageMode(), context.isAuthRequired()))
+                .setLoadOnStartup(1);
         ctx.addServletMappingDecoded("/api/health", "HealthServlet");
 
-        Tomcat.addServlet(ctx, "EventServlet", new EventServlet()).setLoadOnStartup(1);
+        Tomcat.addServlet(ctx, "EventServlet", new EventServlet(workspaces)).setLoadOnStartup(1);
         ctx.addServletMappingDecoded("/api/events", "EventServlet");
         ctx.addServletMappingDecoded("/api/events/*", "EventServlet");
 
-        Tomcat.addServlet(ctx, "CalendarServlet", new CalendarServlet()).setLoadOnStartup(1);
+        Tomcat.addServlet(ctx, "CalendarServlet", new CalendarServlet(workspaces))
+                .setLoadOnStartup(1);
         ctx.addServletMappingDecoded("/api/calendars", "CalendarServlet");
         ctx.addServletMappingDecoded("/api/calendars/*", "CalendarServlet");
 
-        Tomcat.addServlet(ctx, "SmartScheduleServlet", new SmartScheduleServlet())
+        Tomcat.addServlet(
+                        ctx,
+                        "SmartScheduleServlet",
+                        new SmartScheduleServlet(workspaces, context.getSmartSchedulerService(), context.getUserTime()))
                 .setLoadOnStartup(1);
         ctx.addServletMappingDecoded("/api/schedule/*", "SmartScheduleServlet");
 
@@ -127,6 +152,10 @@ public class FlowPlanServer {
             } finally {
                 tomcat = null;
             }
+        }
+        if (context != null) {
+            context.close();
+            context = null;
         }
     }
 
@@ -173,7 +202,7 @@ public class FlowPlanServer {
         System.out.println("  FlowPlan Studio (Java Servlet + Embedded Tomcat 11)");
         System.out.println("  Giao diện Web : http://localhost:" + runningPort);
         System.out.println("  Health Check  : http://localhost:" + runningPort + "/api/health");
-        System.out.println("  Kho lưu trữ   : " + AppContext.getInstance().getStorageMode());
+        System.out.println("  Kho lưu trữ   : " + server.getContext().getStorageMode());
         System.out.println("  Cấu hình      : " + config);
         System.out.println("=========================================================");
 

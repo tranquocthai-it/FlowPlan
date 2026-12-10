@@ -26,8 +26,10 @@ public class JdbcDataStore implements Closeable {
     private final HikariDataSource dataSource;
     private final String dialect;
     private final UserRepository userRepository;
+    private final UserTime userTime;
 
-    public JdbcDataStore(String rawUrl, String envUser, String envPassword) {
+    public JdbcDataStore(String rawUrl, String envUser, String envPassword, UserTime userTime) {
+        this.userTime = userTime;
         ParsedDbConfig parsed = parseDatabaseUrl(rawUrl, envUser, envPassword);
         this.dialect = parsed.dialect;
 
@@ -285,7 +287,7 @@ public class JdbcDataStore implements Closeable {
                 throw new IllegalStateException("Lỗi kiểm tra kho lịch người dùng: " + ex.getMessage(), ex);
             }
             if (freshWorkspace) {
-                seedFreshUserWorkspace(UserTime.today().toString());
+                seedFreshUserWorkspace(userTime.today().toString());
             } else {
                 resetToDefaultData();
             }
@@ -478,7 +480,7 @@ public class JdbcDataStore implements Closeable {
         @Override
         public void seedFreshUserWorkspace(String baseDate) {
             String anchor =
-                    (baseDate == null || baseDate.isBlank()) ? UserTime.today().toString() : baseDate;
+                    (baseDate == null || baseDate.isBlank()) ? userTime.today().toString() : baseDate;
             replaceAllForUser(
                     JsonFileScheduleRepository.createDefaultCalendars(),
                     JsonFileScheduleRepository.createWelcomeItems(anchor));

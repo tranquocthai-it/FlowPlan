@@ -10,104 +10,104 @@ import com.flowplan.service.CalendarEngineService;
 import com.flowplan.service.ScheduleService;
 import com.flowplan.service.ScheduleValidator;
 import com.flowplan.service.SmartSchedulerService;
+import com.flowplan.service.UserWorkspaces;
 import com.flowplan.util.UserTime;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
+import java.util.function.Function;
 
-public final class AppContext {
+/**
+ * Composition root (ARCH-02): dựng toàn bộ đồ thị đối tượng một lần từ {@link AppConfig} và {@link Clock}.
+ *
+ * <p>Không lớp nào trong {@code src/main} tự tìm phụ thuộc; {@code FlowPlanServer} lấy các service từ đây rồi truyền
+ * vào servlet qua constructor. Mỗi lần gọi {@link #create} hoặc {@link #inMemory} cho một context độc lập.
+ */
+public final class AppContext implements AutoCloseable {
 
-    public static final String DEFAULT_USER_ID = "default";
-
-    private static volatile AppContext instance;
+    /** Chỉ để bộ test môn học cũ đọc context của server vừa chạy. Mã chính không được dùng. */
+    private static volatile AppContext lastCreated;
 
     private final AppConfig config;
-    private final Clock clock;
-    private final Path dataDir;
+    private final UserTime userTime;
     private final JdbcDataStore jdbcStore;
     private final String storageMode;
     private final boolean authRequired;
-    private final ScheduleValidator validator;
-    private final CalendarEngineService calendarEngineService;
     private final SmartSchedulerService smartSchedulerService;
     private final UserRepository userRepository;
     private final AuthService authService;
-    private final ScheduleRepository defaultRepository;
-    private final ScheduleService defaultScheduleService;
-    private final ConcurrentMap<String, ScheduleService> userServices = new ConcurrentHashMap<>();
+    private final UserWorkspaces workspaces;
 
     private AppContext(AppConfig config, boolean inMemoryMode, Clock clock) {
         this.config = config;
-        this.clock = clock;
-        UserTime.configure(config.zone(), clock);
-        this.validator = new ScheduleValidator();
-        this.calendarEngineService = new CalendarEngineService();
-        this.smartSchedulerService = new SmartSchedulerService(calendarEngineService);
+        this.userTime = new UserTime(config.zone(), clock);
+        ScheduleValidator validator = new ScheduleValidator();
+        this.smartSchedulerService = new SmartSchedulerService(new CalendarEngineService());
+
+        Path dataDir = inMemoryMode ? null : config.dataDir();
+        ScheduleRepository defaultRepository;
+        Function<String, ScheduleRepository> userRepositoryFactory;
 
         if (inMemoryMode) {
-            this.dataDir = null;
             this.jdbcStore = null;
             this.storageMode = "memory";
             this.authRequired = false;
             this.userRepository = JsonUserRepository.inMemory();
-            this.authService = new AuthService(
-                    userRepository, AuthService.resolveOrCreateSecret(config.authSecret(), null), clock);
-            this.defaultRepository = JsonFileScheduleRepository.inMemory();
-            this.defaultScheduleService = new ScheduleService(defaultRepository, validator);
-            return;
-        }
-
-        this.dataDir = config.dataDir();
-        this.authRequired = config.authRequired();
-
-        if (config.databaseUrl() != null) {
-            this.jdbcStore = new JdbcDataStore(config.databaseUrl(), config.dbUser(), config.dbPassword());
+            defaultRepository = JsonFileScheduleRepository.inMemory(userTime);
+            userRepositoryFactory = id -> new JsonFileScheduleRepository(null, true, userTime);
+        } else if (config.databaseUrl() != null) {
+            this.jdbcStore = new JdbcDataStore(config.databaseUrl(), config.dbUser(), config.dbPassword(), userTime);
             this.storageMode = jdbcStore.getDialect();
+            this.authRequired = config.authRequired();
             this.userRepository = jdbcStore.getUserRepository();
-            this.defaultRepository = jdbcStore.createUserScheduleRepository(DEFAULT_USER_ID, false);
+            defaultRepository = jdbcStore.createUserScheduleRepository(UserWorkspaces.DEFAULT_USER_ID, false);
+            userRepositoryFactory = id -> jdbcStore.createUserScheduleRepository(id, true);
         } else {
             this.jdbcStore = null;
             this.storageMode = "json";
+            this.authRequired = config.authRequired();
             this.userRepository = new JsonUserRepository(dataDir.resolve("users.json"));
-            this.defaultRepository = new JsonFileScheduleRepository(dataDir.resolve("flowplan-store.json"), false);
+            defaultRepository = new JsonFileScheduleRepository(dataDir.resolve("flowplan-store.json"), false, userTime);
+            userRepositoryFactory = id ->
+                    new JsonFileScheduleRepository(dataDir.resolve("schedules").resolve(id + ".json"), true, userTime);
         }
 
         this.authService =
                 new AuthService(userRepository, AuthService.resolveOrCreateSecret(config.authSecret(), dataDir), clock);
-        this.defaultScheduleService = new ScheduleService(defaultRepository, validator);
+        this.workspaces =
+                new UserWorkspaces(new ScheduleService(defaultRepository, validator), userRepositoryFactory, validator);
+        lastCreated = this;
     }
 
-    /** Khởi tạo theo cấu hình đã đọc từ môi trường (gọi từ {@code FlowPlanServer.main}). */
-    public static synchronized AppContext init(AppConfig config, Clock clock) {
-        closeQuietly(instance);
-        instance = new AppContext(config, false, clock);
-        return instance;
+    /** Dựng context theo cấu hình đã đọc từ môi trường. */
+    public static AppContext create(AppConfig config, Clock clock) {
+        return new AppContext(config, false, clock);
     }
 
-    /** Khởi tạo lưu trong bộ nhớ, không đọc biến môi trường (dùng cho test). */
-    public static synchronized AppContext initInMemory() {
-        closeQuietly(instance);
-        instance = new AppContext(AppConfig.local(null), true, Clock.systemUTC());
-        return instance;
+    /** Dựng context lưu trong bộ nhớ, không đọc biến môi trường và không ghi file (dùng cho test). */
+    public static AppContext inMemory(Clock clock) {
+        return new AppContext(AppConfig.local(null), true, clock);
     }
 
+    /**
+     * Context được dựng gần nhất.
+     *
+     * @deprecated chỉ giữ cho {@code StudioTest} (bộ test môn học không được sửa). Mã chính nhận phụ thuộc qua
+     *     constructor; test mới dùng {@code FlowPlanServer#getContext()}.
+     */
+    @Deprecated
     public static AppContext getInstance() {
-        if (instance == null) {
-            synchronized (AppContext.class) {
-                if (instance == null) {
-                    Path dataDir = Path.of(System.getProperty("user.dir"), "data");
-                    instance = new AppContext(AppConfig.local(dataDir), false, Clock.systemUTC());
-                }
-            }
+        AppContext ctx = lastCreated;
+        if (ctx == null) {
+            throw new IllegalStateException("Chưa có AppContext nào được dựng.");
         }
-        return instance;
+        return ctx;
     }
 
-    private static void closeQuietly(AppContext prev) {
-        if (prev != null && prev.jdbcStore != null) {
+    @Override
+    public void close() {
+        if (jdbcStore != null) {
             try {
-                prev.jdbcStore.close();
+                jdbcStore.close();
             } catch (Exception ignored) {
             }
         }
@@ -117,8 +117,8 @@ public final class AppContext {
         return config;
     }
 
-    public Clock getClock() {
-        return clock;
+    public UserTime getUserTime() {
+        return userTime;
     }
 
     public boolean isAuthRequired() {
@@ -137,42 +137,16 @@ public final class AppContext {
         return userRepository;
     }
 
-    public ScheduleRepository getRepository() {
-        return defaultRepository;
-    }
-
-    public ScheduleValidator getValidator() {
-        return validator;
-    }
-
-    public CalendarEngineService getCalendarEngineService() {
-        return calendarEngineService;
-    }
-
     public SmartSchedulerService getSmartSchedulerService() {
         return smartSchedulerService;
     }
 
-    public ScheduleService getScheduleService() {
-        return defaultScheduleService;
+    public UserWorkspaces getWorkspaces() {
+        return workspaces;
     }
 
-    public ScheduleService getScheduleServiceForUser(String userId) {
-        if (userId == null || userId.isBlank() || DEFAULT_USER_ID.equals(userId)) {
-            return defaultScheduleService;
-        }
-        String safeUserId = userId.replaceAll("[^a-zA-Z0-9_-]", "");
-        return userServices.computeIfAbsent(safeUserId, id -> {
-            ScheduleRepository repo;
-            if (jdbcStore != null) {
-                repo = jdbcStore.createUserScheduleRepository(id, true);
-            } else if (dataDir != null) {
-                Path userFile = dataDir.resolve("schedules").resolve(id + ".json");
-                repo = new JsonFileScheduleRepository(userFile, true);
-            } else {
-                repo = new JsonFileScheduleRepository(null, true);
-            }
-            return new ScheduleService(repo, validator);
-        });
+    /** Không gian lịch mặc định (khi không bắt đăng nhập). */
+    public ScheduleService getScheduleService() {
+        return workspaces.defaultWorkspace();
     }
 }

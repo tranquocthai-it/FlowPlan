@@ -2,7 +2,6 @@ package com.flowplan;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
-import com.flowplan.config.AppContext;
 import com.flowplan.service.ScheduleService;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
@@ -54,7 +53,7 @@ public abstract class BaseUiTest {
     public void startServerAndBrowser() throws Exception {
         server = new FlowPlanServer();
         baseUrl = "http://localhost:" + server.start(0);
-        scheduleService = AppContext.getInstance().getScheduleService();
+        scheduleService = server.getContext().getScheduleService();
         playwright = Playwright.create();
         browser = launchBrowser();
     }

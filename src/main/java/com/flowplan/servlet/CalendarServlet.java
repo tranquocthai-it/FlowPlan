@@ -12,10 +12,16 @@ import java.util.Map;
  */
 public class CalendarServlet extends BaseJsonServlet {
 
+    private final WorkspaceResolver workspaces;
+
+    public CalendarServlet(WorkspaceResolver workspaces) {
+        this.workspaces = workspaces;
+    }
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
-            ScheduleService svc = resolveScheduleService(req);
+            ScheduleService svc = workspaces.resolve(req);
             writeJson(resp, HttpServletResponse.SC_OK, svc.listCalendars());
         });
     }
@@ -23,7 +29,7 @@ public class CalendarServlet extends BaseJsonServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
-            ScheduleService svc = resolveScheduleService(req);
+            ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length == 0) {
                 @SuppressWarnings("unchecked")
@@ -44,7 +50,7 @@ public class CalendarServlet extends BaseJsonServlet {
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
-            ScheduleService svc = resolveScheduleService(req);
+            ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length == 2 && "color".equals(segments[1])) {
                 @SuppressWarnings("unchecked")
@@ -60,7 +66,7 @@ public class CalendarServlet extends BaseJsonServlet {
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         handleSafely(resp, () -> {
-            ScheduleService svc = resolveScheduleService(req);
+            ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
                 writeError(resp, HttpServletResponse.SC_BAD_REQUEST, null, "Thiếu mã bộ lịch cần xóa.");

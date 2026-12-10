@@ -1,10 +1,7 @@
 package com.flowplan.servlet;
 
-import com.flowplan.config.AppContext;
 import com.flowplan.model.ApiError;
-import com.flowplan.model.UserAccount;
 import com.flowplan.service.NotFoundException;
-import com.flowplan.service.ScheduleService;
 import com.flowplan.service.UnauthorizedException;
 import com.flowplan.service.ValidationException;
 import com.flowplan.util.JsonMapper;
@@ -13,21 +10,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Optional;
 
 public abstract class BaseJsonServlet extends HttpServlet {
-
-    protected ScheduleService resolveScheduleService(HttpServletRequest req) {
-        AppContext ctx = AppContext.getInstance();
-        Optional<UserAccount> user = ctx.getAuthService().authenticateRequest(req);
-        if (user.isPresent()) {
-            return ctx.getScheduleServiceForUser(user.get().getId());
-        }
-        if (!ctx.isAuthRequired()) {
-            return ctx.getScheduleService();
-        }
-        throw new UnauthorizedException("Phiên đăng nhập đã hết hạn hoặc chưa đăng nhập.");
-    }
 
     protected <T> T readBody(HttpServletRequest req, Class<T> clazz) throws IOException {
         req.setCharacterEncoding(StandardCharsets.UTF_8.name());
