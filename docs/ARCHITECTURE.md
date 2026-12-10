@@ -24,15 +24,15 @@ Service (nghiệp vụ)  →  Repository (lưu trữ)  →  File JSON trong data
 
 | Gói | Trách nhiệm | Quy tắc |
 |---|---|---|
-| `FlowPlanServer` | Khởi động Tomcat, đăng ký servlet và filter | Không chứa nghiệp vụ |
+| `FlowPlanServer` | Khởi động Tomcat, lấy service từ `AppContext` rồi truyền vào servlet qua constructor | Không chứa nghiệp vụ |
 | `config/AppConfig` | Đọc mọi biến môi trường một lần lúc khởi động, kiểm tra và báo đủ lỗi (`InvalidConfigException`) | Điểm duy nhất đọc biến môi trường (ARCH-01) |
-| `config/AppContext` | Tạo và nối các service / repository (DI thủ công) từ `AppConfig` và một `Clock` | Còn dùng `getInstance()` (bỏ ở ARCH-02) |
+| `config/AppContext` | Composition root: dựng service / repository một lần từ `AppConfig` và một `Clock`; mỗi lần `create()` / `inMemory()` là một context độc lập | Mã chính không gọi `getInstance()`; hàm này chỉ còn cho `StudioTest` (ARCH-02) |
 | `filter/` | Xử lý chung cho `/api/*` | |
-| `servlet/` | Nhận HTTP, đọc / ghi JSON, gọi service, đổi exception thành mã HTTP (`BaseJsonServlet`) | Không truy cập repository trực tiếp |
-| `service/` | Nghiệp vụ: lịch (`ScheduleService`), kiểm tra dữ liệu (`ScheduleValidator`), lặp lại và khung giờ (`CalendarEngineService`), Gõ nhanh tiếng Việt + Time DNA (`SmartSchedulerService`), xác thực (`AuthService`) | Không phụ thuộc servlet |
+| `servlet/` | Nhận HTTP, đọc / ghi JSON, gọi service, đổi exception thành mã HTTP (`BaseJsonServlet`); `WorkspaceResolver` chọn không gian lịch theo người đăng nhập | Nhận phụ thuộc qua constructor; không truy cập repository trực tiếp |
+| `service/` | Nghiệp vụ: lịch (`ScheduleService`), kiểm tra dữ liệu (`ScheduleValidator`), lặp lại và khung giờ (`CalendarEngineService`), Gõ nhanh tiếng Việt + Time DNA (`SmartSchedulerService`), xác thực (`AuthService`), không gian lịch theo người dùng (`UserWorkspaces`) | Không phụ thuộc servlet |
 | `repository/` | Lưu trữ: `JsonFileScheduleRepository`, `JsonUserRepository`, `JdbcDataStore` | Chỉ tầng này biết dữ liệu lưu ở đâu |
 | `model/` | Đối tượng dữ liệu | Không chứa logic I/O |
-| `util/` | Tiện ích (Jackson `JsonMapper`) | |
+| `util/` | Tiện ích (Jackson `JsonMapper`, `UserTime` cho "hôm nay" theo múi giờ người dùng) | `UserTime` là instance truyền vào, không có trạng thái tĩnh |
 
 Luồng phụ thuộc chỉ đi một chiều: `servlet → service → repository → model`.
 
