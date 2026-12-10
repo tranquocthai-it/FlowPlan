@@ -1,0 +1,151 @@
+/* ==========================================================================
+   HỆ THỐNG CHUYỂN ĐỘNG NÂNG CAO (GSAP + FLIP + VIEW TRANSITIONS)
+   ========================================================================== */
+
+.motion-exit-root {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+    overflow: hidden;
+}
+
+/* Con trượt FLIP dưới các cụm nút chuyển chế độ */
+.pill-glider {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 999px;
+    background: var(--sky-500);
+    box-shadow: 0 3px 10px -2px rgba(14, 165, 233, 0.52);
+    will-change: transform, width, height;
+}
+
+.pill-glider.pill-compact {
+    border-radius: 999px;
+    box-shadow: 0 2px 6px -2px rgba(14, 165, 233, 0.45);
+}
+
+.pill-glider.pill-surface {
+    border-radius: 10px;
+    background: var(--bg-panel);
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.14);
+}
+
+/* Bản sao thẻ nổi đi theo con trỏ chuột khi kéo dời lịch */
+.drag-floating-preview {
+    border-color: var(--sky-400) !important;
+    box-shadow:
+        0 20px 42px -10px rgba(14, 165, 233, 0.38),
+        0 10px 24px -8px rgba(15, 23, 42, 0.3),
+        0 0 0 2px var(--sky-400) !important;
+    will-change: transform;
+}
+
+/* Vòng sáng phản hồi êm khi thẻ sự kiện vừa hạ cánh sang ô giờ mới */
+.event-card.just-landed {
+    animation: cardLandedGlow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cardLandedGlow {
+    0% {
+        box-shadow:
+            0 0 0 3.5px rgba(56, 189, 248, 0.62),
+            0 12px 26px -6px rgba(14, 165, 233, 0.35);
+    }
+    100% {
+        box-shadow:
+            0 2px 10px -3px rgba(15, 23, 42, 0.18),
+            0 0 0 1.5px var(--bg-panel);
+    }
+}
+
+@keyframes cardDetailReveal {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Chuyển đổi Sáng / Tối mờ dần mượt mà 100% trên GPU (View Transitions Crossfade) */
+html.theme-view-transition::view-transition-old(root),
+html.theme-view-transition::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html.theme-view-transition::view-transition-old(root) {
+    z-index: 1;
+}
+
+html.theme-view-transition::view-transition-new(root) {
+    z-index: 9999;
+}
+
+html.theme-smooth-fallback .app-shell,
+html.theme-smooth-fallback .sidebar-inner,
+html.theme-smooth-fallback .main-panel,
+html.theme-smooth-fallback .insights-drawer-inner,
+html.theme-smooth-fallback .event-card,
+html.theme-smooth-fallback .mini-cal {
+    transition:
+        background-color 0.28s ease,
+        border-color 0.28s ease,
+        color 0.24s ease;
+}
+
+/* Tương tác nhấn nhẹ (micro-interactions) cho các nút điều hướng */
+.mini-cal-day {
+    transition:
+        background-color 0.16s ease,
+        color 0.16s ease,
+        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mini-cal-day:active,
+.nav-cluster button:active,
+.icon-btn:active,
+.btn-primary-pill:active,
+.btn-soft-pill:active {
+    transform: scale(0.95);
+}
+
+.btn-focus-banner:hover .btn-focus-arrow {
+    transform: translateX(2px);
+}
+
+.btn-focus-arrow {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sound-btn,
+.focus-pill,
+.preset-btn,
+.free-slot-card,
+.slot-filter-grid button,
+.year-month-card,
+.agenda-row,
+.search-row,
+.task-row {
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.18s ease;
+}
+
+.sound-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    transform: translateY(-1px);
+}
+
+.free-slot-card:hover,
+.year-month-card:hover {
+    border-color: var(--sky-400);
+    transform: translateY(-1px);
+}

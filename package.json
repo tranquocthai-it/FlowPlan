@@ -14,7 +14,8 @@
     "lint": "eslint src/main/frontend",
     "lint:fix": "eslint --fix src/main/frontend",
     "format": "prettier --write \"src/main/frontend/src/**/*.{js,css}\" vite.config.js",
-    "format:check": "prettier --check \"src/main/frontend/src/**/*.{js,css}\" vite.config.js"
+    "format:check": "prettier --check \"src/main/frontend/src/**/*.{js,css}\" vite.config.js",
+    "test": "vitest run"
   },
   "dependencies": {
     "gsap": "3.15.1"
@@ -24,6 +25,8 @@
     "eslint": "10.0.1",
     "globals": "17.15.0",
     "prettier": "3.10.2",
-    "vite": "8.4.2"
+    "vite": "8.4.2",
+    "vitest": "5.1.2",
+    "jsdom": "31.0.1"
   }
 }

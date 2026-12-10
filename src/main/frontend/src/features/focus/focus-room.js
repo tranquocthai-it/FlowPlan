@@ -1,13 +1,13 @@
-import { esc, parseTimeToMinutes } from './calendar-engine.js';
-import { icon } from './icons.js';
+import { esc, parseTimeToMinutes } from '../../shared/calendar-engine.js';
+import { icon } from '../../shared/ui/icons.js';
 import {
     animateFocusRoomEnter,
     animateFocusRoomExit,
     animateGhostExit,
     animateSoundPanelEnter,
     tweenFromTo,
-} from './motion.js';
-import { loadPreferences, savePreferences } from './preferences.js';
+} from '../../shared/ui/motion.js';
+import { loadPreferences, savePreferences } from '../../shared/preferences.js';
 
 /**
  * Phòng Tập Trung Sâu 3D:

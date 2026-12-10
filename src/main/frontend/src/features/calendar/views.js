@@ -8,8 +8,8 @@ import {
     getStartOfWeek,
     parseDateStr,
     resolveItemColor,
-} from './calendar-engine.js';
-import { icon } from './icons.js';
+} from '../../shared/calendar-engine.js';
+import { icon } from '../../shared/ui/icons.js';
 
 /**
  * Các chế độ xem phụ: Tháng, Năm, Lịch biểu (Agenda), Bảng Việc cần làm (Tasks) và Kết quả tìm kiếm.
