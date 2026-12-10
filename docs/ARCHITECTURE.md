@@ -36,6 +36,16 @@ Service (nghiệp vụ)  →  Repository (lưu trữ)  →  File JSON trong data
 
 Luồng phụ thuộc chỉ đi một chiều: `servlet → service → repository → model`.
 
+`architecture/ArchitectureTest` (ArchUnit, chạy trong `mvn verify`) kiểm tra các luật này:
+
+- Servlet / filter chỉ được composition root gọi; service chỉ được servlet gọi; repository chỉ được service gọi.
+- Không có phụ thuộc vòng giữa các gói.
+- Mã chính không gọi `AppContext.getInstance()`.
+- Chỉ `AppConfig` đọc biến môi trường (`FlowPlanServer.main` chuyển `System.getenv()` vào).
+- Không gọi `LocalDate.now()`, `LocalDateTime.now()`, `LocalTime.now()`; dùng `UserTime` hoặc `Clock` truyền vào.
+
+ARCH-06 sẽ siết thêm khi chuyển sang chia gói theo tính năng.
+
 ## 3. Dữ liệu và người dùng
 
 - Mỗi người dùng có kho lịch riêng: file `data/schedules/<userId>.json` hoặc các dòng có `user_id` trong DB.
@@ -75,5 +85,5 @@ Mọi chuỗi người dùng nhập phải qua `esc()` trước khi đưa vào `
 
 ## 7. Nợ kỹ thuật đã biết
 
-Xem `docs/ROADMAP.md` (mục SEC, TECH). Chính: ghi file JSON chưa nguyên tử, file frontend lớn,
-cache-busting `?v=` sửa tay, chưa có migration DB, chưa có CI.
+Xem `docs/ROADMAP.md` (mục SEC, TECH). Chính: file frontend lớn, cache-busting `?v=` sửa tay,
+chưa có migration DB, `SmartSchedulerService` quá lớn.

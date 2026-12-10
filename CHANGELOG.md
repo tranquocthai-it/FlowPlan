@@ -16,6 +16,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Thay đổi
+- ArchUnit kiểm tra luật phân tầng trong `mvn verify`; sửa 2 chỗ vi phạm có sẵn: servlet lưu hồ sơ thẳng qua repository, repository gọi ngược tầng service (ARCH-03, #42).
 - Servlet nhận service qua constructor từ một composition root; bỏ singleton `AppContext` và trạng thái tĩnh của `UserTime` trong mã chính (ARCH-02, #41).
 - Cấu hình đọc một lần vào `AppConfig`, báo đủ lỗi rồi dừng khi sai (ARCH-01, #40).
 
