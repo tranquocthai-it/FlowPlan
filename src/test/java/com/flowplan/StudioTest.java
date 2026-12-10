@@ -2,8 +2,8 @@ package com.flowplan;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
+import com.flowplan.assistant.domain.WeeklyTimeDna;
 import com.flowplan.config.AppContext;
-import com.flowplan.model.WeeklyTimeDna;
 import com.microsoft.playwright.Locator;
 import org.testng.Assert;
 import org.testng.annotations.Test;

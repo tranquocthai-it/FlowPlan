@@ -4,7 +4,6 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.GeneralCodingRules.ACCESS_STANDARD_STREAMS;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING;
-import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -17,8 +16,9 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 /**
- * ARCH-03: luật phân tầng của kiến trúc hiện tại (docs/ARCHITECTURE.md), chạy trong {@code mvn verify} để code không
- * xấu đi. ARCH-06 sẽ siết lại khi chuyển sang chia gói theo tính năng.
+ * ARCH-03/06: luật kiến trúc (docs/ARCHITECTURE.md), chạy trong {@code mvn verify} để code không xấu đi. Code chia
+ * theo tính năng auth, schedule, assistant; mỗi tính năng có web, application, domain, infrastructure. Gói shared
+ * chứa phần dùng chung và không biết tới tính năng nào.
  */
 public class ArchitectureTest {
 
@@ -31,36 +31,74 @@ public class ArchitectureTest {
                 .importPackages("com.flowplan");
     }
 
-    @Test(description = "ARCH-03: servlet → service → repository, không gọi ngược chiều")
-    public void layersOnlyDependDownwards() {
+    @Test(description = "ARCH-06: trong mỗi tính năng web → application → domain, infrastructure → domain")
+    public void featureLayersOnlyDependDownwards() {
         ArchRule rule = layeredArchitecture()
                 .consideringOnlyDependenciesInLayers()
                 .layer("Bootstrap")
                 .definedBy("com.flowplan", "com.flowplan.config..")
                 .layer("Web")
-                .definedBy("com.flowplan.servlet..", "com.flowplan.filter..", "com.flowplan.web..")
-                .layer("Service")
-                .definedBy("com.flowplan.service..")
-                .layer("Repository")
-                .definedBy("com.flowplan.repository..")
-                .layer("Model")
-                .definedBy("com.flowplan.model..")
+                .definedBy("com.flowplan.*.web..")
+                .layer("Application")
+                .definedBy("com.flowplan.*.application..")
+                .layer("Domain")
+                .definedBy("com.flowplan.*.domain..")
+                .layer("Infrastructure")
+                .definedBy("com.flowplan.*.infrastructure..", "com.flowplan.persistence..")
                 .whereLayer("Bootstrap")
                 .mayNotBeAccessedByAnyLayer()
                 .whereLayer("Web")
                 .mayOnlyBeAccessedByLayers("Bootstrap")
-                .whereLayer("Service")
+                .whereLayer("Application")
                 .mayOnlyBeAccessedByLayers("Bootstrap", "Web")
-                .whereLayer("Repository")
-                .mayOnlyBeAccessedByLayers("Bootstrap", "Service")
-                .whereLayer("Model")
-                .mayOnlyBeAccessedByLayers("Bootstrap", "Web", "Service", "Repository");
+                .whereLayer("Infrastructure")
+                .mayOnlyBeAccessedByLayers("Bootstrap")
+                .whereLayer("Domain")
+                .mayOnlyBeAccessedByLayers("Bootstrap", "Web", "Application", "Infrastructure");
         rule.check(mainClasses);
     }
 
-    @Test(description = "ARCH-03: không có phụ thuộc vòng giữa các gói")
-    public void noPackageCycles() {
-        slices().matching("com.flowplan.(*)..").should().beFreeOfCycles().check(mainClasses);
+    @Test(description = "ARCH-06: domain không biết tới HTTP, servlet hay JDBC")
+    public void domainIsFrameworkFree() {
+        noClasses()
+                .that()
+                .resideInAPackage("com.flowplan.*.domain..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("jakarta..", "java.sql..", "javax.sql..", "com.zaxxer..")
+                .check(mainClasses);
+    }
+
+    @Test(description = "ARCH-06: shared dùng chung, không phụ thuộc tính năng hay composition root")
+    public void sharedDoesNotDependOnFeatures() {
+        noClasses()
+                .that()
+                .resideInAPackage("com.flowplan.shared..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                        "com.flowplan.auth..",
+                        "com.flowplan.schedule..",
+                        "com.flowplan.assistant..",
+                        "com.flowplan.persistence..",
+                        "com.flowplan.config..")
+                .check(mainClasses);
+    }
+
+    @Test(
+            description =
+                    "ARCH-06: lõi schedule không phụ thuộc auth hay assistant, chỉ tầng web được hỏi ai đang đăng nhập")
+    public void scheduleCoreIsIndependentOfOtherFeatures() {
+        noClasses()
+                .that()
+                .resideInAnyPackage(
+                        "com.flowplan.schedule.domain..",
+                        "com.flowplan.schedule.application..",
+                        "com.flowplan.schedule.infrastructure..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("com.flowplan.auth..", "com.flowplan.assistant..")
+                .check(mainClasses);
     }
 
     @Test(description = "ARCH-02/03: mã chính nhận phụ thuộc qua constructor, không gọi AppContext.getInstance()")

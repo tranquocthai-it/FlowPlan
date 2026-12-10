@@ -20,39 +20,54 @@ Embedded Tomcat 11 (FlowPlanServer)
 Service (nghiệp vụ)  →  Repository (lưu trữ)  →  File JSON trong data/  hoặc  PostgreSQL / MySQL
 ```
 
-## 2. Các tầng backend (`src/main/java/com/flowplan`)
+## 2. Gói backend theo tính năng (`src/main/java/com/flowplan`, ARCH-06)
 
-| Gói | Trách nhiệm | Quy tắc |
+Code chia theo **tính năng**, mỗi tính năng tự có các tầng của nó:
+
+| Gói | Nội dung |
+|---|---|
+| `FlowPlanServer` | Khởi động Tomcat nhúng, đăng ký servlet / filter, lấy phụ thuộc từ `AppContext` rồi truyền qua constructor |
+| `config/` | `AppConfig` (điểm duy nhất đọc biến môi trường, ARCH-01), `AppContext` (composition root, ARCH-02), `ApiV1` (ghép route của các tính năng thành `/api/v1`) |
+| `auth/` | Tài khoản và phiên: `domain` (`UserAccount`, `UserRepository`), `application` (`AuthService`, `LoginThrottle`), `infrastructure` (`JsonUserRepository`), `web` (`AuthServlet`, `AuthRoutes`, DTO) |
+| `schedule/` | Lịch và sự kiện: `domain` (`CalendarItem`, `UserCalendar`, `ExpandedOccurrence`, `ScheduleRepository`), `application` (`ScheduleService`, `ScheduleValidator`, `CalendarEngineService`, `UserWorkspaces`), `infrastructure` (`JsonFileScheduleRepository`), `web` (`EventServlet`, `CalendarServlet`, `WorkspaceResolver`, route, DTO) |
+| `assistant/` | Trợ lý lịch (Gõ nhanh tiếng Việt, Time DNA, khung giờ trống): `domain` (`ParsedSchedule`, `WeeklyTimeDna`, `FreeSlot`, `TimeConflict`), `application` (`SmartSchedulerService`), `web` (`SmartScheduleServlet`, `AssistantRoutes`, DTO) |
+| `persistence/` | `JdbcDataStore`: lưu chung cho mọi tính năng khi có `DATABASE_URL` |
+| `shared/` | Dùng chung, không biết tính năng nào: `error` (exception nghiệp vụ), `http` (`BaseJsonServlet`, `ProblemDetail`, `Router`, `ApiV1Servlet`, `DocsServlet`, `HealthServlet`), `http/filter` (3 filter), `json` (`JsonMapper`), `time` (`UserTime`), `storage` (`AtomicJsonFile`) |
+
+Trong mỗi tính năng:
+
+| Tầng | Trách nhiệm | Được gọi bởi |
 |---|---|---|
-| `FlowPlanServer` | Khởi động Tomcat, lấy service từ `AppContext` rồi truyền vào servlet qua constructor | Không chứa nghiệp vụ |
-| `config/AppConfig` | Đọc mọi biến môi trường một lần lúc khởi động, kiểm tra và báo đủ lỗi (`InvalidConfigException`) | Điểm duy nhất đọc biến môi trường (ARCH-01) |
-| `config/AppContext` | Composition root: dựng service / repository một lần từ `AppConfig` và một `Clock`; mỗi lần `create()` / `inMemory()` là một context độc lập | Mã chính không gọi `getInstance()`; hàm này chỉ còn cho `StudioTest` (ARCH-02) |
-| `filter/` | Xử lý chung cho `/api/*` | |
-| `servlet/` | Nhận HTTP, đọc / ghi JSON, gọi service, đổi exception thành mã HTTP (`BaseJsonServlet`); `WorkspaceResolver` chọn không gian lịch theo người đăng nhập | Nhận phụ thuộc qua constructor; không truy cập repository trực tiếp |
-| `service/` | Nghiệp vụ: lịch (`ScheduleService`), kiểm tra dữ liệu (`ScheduleValidator`), lặp lại và khung giờ (`CalendarEngineService`), Gõ nhanh tiếng Việt + Time DNA (`SmartSchedulerService`), xác thực (`AuthService`), không gian lịch theo người dùng (`UserWorkspaces`) | Không phụ thuộc servlet |
-| `repository/` | Lưu trữ: `JsonFileScheduleRepository`, `JsonUserRepository`, `JdbcDataStore` | Chỉ tầng này biết dữ liệu lưu ở đâu |
-| `model/` | Đối tượng dữ liệu | Không chứa logic I/O |
-| `util/` | Tiện ích (Jackson `JsonMapper`, `UserTime` cho "hôm nay" theo múi giờ người dùng) | `UserTime` là instance truyền vào, không có trạng thái tĩnh |
+| `web` | Nhận HTTP, đọc / ghi JSON, đổi exception thành problem+json, DTO của API | Chỉ composition root |
+| `application` | Nghiệp vụ, điều phối repository | `web`, composition root |
+| `domain` | Model và interface repository; không biết servlet, JDBC | Mọi tầng |
+| `infrastructure` | Cài đặt repository (file JSON); chỉ tầng này biết dữ liệu lưu ở đâu | Chỉ composition root |
 
-Luồng phụ thuộc chỉ đi một chiều: `servlet → service → repository → model`.
+Phụ thuộc giữa tính năng: `assistant` dùng `schedule`; `auth/web` dùng `schedule/application` để tạo không gian lịch
+khi đăng ký; `schedule/web` hỏi `auth` ai đang đăng nhập. Lõi `schedule` (domain, application, infrastructure) không
+phụ thuộc tính năng khác.
 
 `architecture/ArchitectureTest` (ArchUnit, chạy trong `mvn verify`) kiểm tra các luật này:
 
-- Servlet / filter chỉ được composition root gọi; service chỉ được servlet gọi; repository chỉ được service gọi.
-- Không có phụ thuộc vòng giữa các gói.
+- Trong mỗi tính năng `web → application → domain`, `infrastructure → domain`; `web` và `infrastructure` chỉ composition root được gọi.
+- `domain` không phụ thuộc `jakarta.*`, JDBC hay HikariCP.
+- `shared` không phụ thuộc tính năng, `persistence` hay `config`.
+- Lõi `schedule` không phụ thuộc `auth`, `assistant`.
+- Không có phụ thuộc vòng giữa các tính năng, cũng như giữa mọi gói con.
 - Mã chính không gọi `AppContext.getInstance()`.
 - Chỉ `AppConfig` đọc biến môi trường (`FlowPlanServer.main` chuyển `System.getenv()` vào).
 - Không gọi `LocalDate.now()`, `LocalDateTime.now()`, `LocalTime.now()`; dùng `UserTime` hoặc `Clock` truyền vào.
 - Ghi log qua SLF4J; không dùng `System.out` / `System.err` (trừ lỗi cấu hình lúc khởi động trong `FlowPlanServer.main`) hay `java.util.logging`.
 
-ARCH-06 sẽ siết thêm khi chuyển sang chia gói theo tính năng.
+Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trên, khai báo route trong `<tên>/web/<Tên>Routes`, ghép vào
+`config/ApiV1` và dựng phụ thuộc trong `config/AppContext`.
 
 ### API v1 (ARCH-05)
 
-- `web/Router` khai báo `method + đường dẫn → handler`; `web/ApiV1Servlet` phục vụ toàn bộ `/api/v1/*`
+- `shared/http/Router` khai báo `method + đường dẫn → handler`; `shared/http/ApiV1Servlet` phục vụ toàn bộ `/api/v1/*`
   (404 khi không có đường dẫn, 405 kèm `Allow` khi sai phương thức).
-- `web/v1`: route theo nhóm (`AuthRoutes`, `EventRoutes`, `CalendarRoutes`, `AssistantRoutes`, health trong `ApiV1`)
-  và DTO `record` (`EventDto`, `SessionDto`, `WeeklyInsightsDto`, …); model nội bộ không đi thẳng ra API.
+- Route nằm trong gói `web` của từng tính năng (`AuthRoutes`, `EventRoutes`, `CalendarRoutes`, `AssistantRoutes`), `config/ApiV1`
+  ghép lại và thêm health; DTO `record` (`EventDto`, `SessionDto`, `WeeklyInsightsDto`, …); model nội bộ không đi thẳng ra API.
 - `src/main/resources/openapi.yaml` là hợp đồng, xem bằng Swagger UI tại `/docs` (webjar, không cần CDN). Thêm / sửa route hoặc DTO phải sửa spec cùng PR; `OpenApiContractTest` đỏ nếu
   route, tên trường hay phản hồi thật lệch spec.
 - API cũ `/api/*` giữ nguyên tới khi frontend chuyển sang v1 (ARCH-11), rồi xóa ở ARCH-12.
@@ -63,10 +78,10 @@ ARCH-06 sẽ siết thêm khi chuyển sang chia gói theo tính năng.
 
 - Log qua SLF4J + Logback (`src/main/resources/logback.xml`); log của Tomcat (java.util.logging) đi qua `jul-to-slf4j`.
   `LOG_FORMAT=text` (mặc định) hoặc `json` (production, mỗi dòng một JSON).
-- `filter/RequestIdFilter` gắn mã tra cứu cho mỗi request `/api/*`: nhận `X-Request-Id` hợp lệ từ client hoặc sinh mới,
+- `shared/http/filter/RequestIdFilter` gắn mã tra cứu cho mỗi request `/api/*`: nhận `X-Request-Id` hợp lệ từ client hoặc sinh mới,
   đặt vào MDC (mọi dòng log có `requestId`) và header phản hồi; ghi một dòng log truy cập (phương thức, đường dẫn,
   mã HTTP, thời gian; không ghi query string).
-- Mọi lỗi API trả `application/problem+json` (RFC 9457, `model/ProblemDetail`): `type`, `title`, `status`, `detail`
+- Mọi lỗi API trả `application/problem+json` (RFC 9457, `shared/http/ProblemDetail`): `type`, `title`, `status`, `detail`
   (câu tiếng Việt cho người dùng), `instance`, `requestId`, `field` (trường lỗi, nếu có). Lỗi ngoài dự kiến trả 500
   với câu chung + mã tra cứu; exception đầy đủ chỉ nằm trong log.
 

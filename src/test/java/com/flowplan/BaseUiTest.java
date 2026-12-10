@@ -2,7 +2,7 @@ package com.flowplan;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
-import com.flowplan.service.ScheduleService;
+import com.flowplan.schedule.application.ScheduleService;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.BrowserType;

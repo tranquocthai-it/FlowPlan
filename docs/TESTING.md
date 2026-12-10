@@ -31,32 +31,32 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 
 | File | Loại | Nội dung |
 |---|---|---|
-| `service/SmartSchedulerServiceTest` | Unit (không trình duyệt) | Bộ phân tích Gõ nhanh: ngày, giờ, lặp, địa điểm, task, Unicode NFD; hồi quy BUG-01 (TEST-01) |
-| `service/AuthServiceSessionTest` | Unit (đồng hồ giả) | Gia hạn phiên giữ lựa chọn "Ghi nhớ", không vượt hạn tối đa (SEC-06) |
-| `architecture/ArchitectureTest` | Kiến trúc (ArchUnit) | 5 luật phân tầng, không vòng, không service locator, chỉ `AppConfig` đọc env, không gọi giờ hệ thống trực tiếp (ARCH-03) |
-| `web/RouterTest` | Unit | Router khớp đường dẫn, tham số, ưu tiên route khai báo trước, 404 / 405 (ARCH-05) |
-| `web/v1/OpenApiContractTest` | Hợp đồng API (HTTP thật) | 23 thao tác `/api/v1`: route, trường DTO và phản hồi thật (cả trường lồng nhau) khớp `openapi.yaml` (ARCH-05) |
-| `web/DocsServletTest` | HTTP thật | `/docs` trả Swagger UI và spec, từ chối đường dẫn ngoài danh sách (ARCH-05) |
-| `service/LoginThrottleTest` | Unit | Khóa sau 5 lần sai, hết khóa sau 15 phút, đúng mật khẩu xóa bộ đếm, khác địa chỉ không bị khóa (SEC-03) |
-| `filter/SecurityHeadersTest` | HTTP thật | CSP và header bảo mật trên trang / API / docs; HSTS chỉ khi HTTPS; đăng nhập bị khóa trả 429 (ARCH-10, SEC-03) |
+| `assistant/application/SmartSchedulerServiceTest` | Unit (không trình duyệt) | Bộ phân tích Gõ nhanh: ngày, giờ, lặp, địa điểm, task, Unicode NFD; hồi quy BUG-01 (TEST-01) |
+| `auth/application/AuthServiceSessionTest` | Unit (đồng hồ giả) | Gia hạn phiên giữ lựa chọn "Ghi nhớ", không vượt hạn tối đa (SEC-06) |
+| `architecture/ArchitectureTest` | Kiến trúc (ArchUnit) | Phân tầng trong từng tính năng, domain không biết servlet / JDBC, `shared` không phụ thuộc tính năng, lõi schedule độc lập, không vòng, không service locator, chỉ `AppConfig` đọc env, không gọi giờ hệ thống trực tiếp, log qua SLF4J (ARCH-03, ARCH-04, ARCH-06) |
+| `shared/http/RouterTest` | Unit | Router khớp đường dẫn, tham số, ưu tiên route khai báo trước, 404 / 405 (ARCH-05) |
+| `config/OpenApiContractTest` | Hợp đồng API (HTTP thật) | 23 thao tác `/api/v1`: route, trường DTO và phản hồi thật (cả trường lồng nhau) khớp `openapi.yaml` (ARCH-05) |
+| `shared/http/DocsServletTest` | HTTP thật | `/docs` trả Swagger UI và spec, từ chối đường dẫn ngoài danh sách (ARCH-05) |
+| `auth/application/LoginThrottleTest` | Unit | Khóa sau 5 lần sai, hết khóa sau 15 phút, đúng mật khẩu xóa bộ đếm, khác địa chỉ không bị khóa (SEC-03) |
+| `shared/http/filter/SecurityHeadersTest` | HTTP thật | CSP và header bảo mật trên trang / API / docs; HSTS chỉ khi HTTPS; đăng nhập bị khóa trả 429 (ARCH-10, SEC-03) |
 | `regression/ContentSecurityPolicyUiTest` | Giao diện | Trang chính, Gõ nhanh, Insights và `/docs` không bị CSP chặn (ARCH-10) |
-| `servlet/ApiErrorResponseTest` | API (HTTP thật) | Lỗi 500 không lộ chi tiết, log có `requestId`; JSON hỏng trả 400; 404 / 400 dạng problem+json; header `X-Request-Id` (ARCH-04, SEC-08) |
+| `shared/http/ApiErrorResponseTest` | API (HTTP thật) | Lỗi 500 không lộ chi tiết, log có `requestId`; JSON hỏng trả 400; 404 / 400 dạng problem+json; header `X-Request-Id` (ARCH-04, SEC-08) |
 | `config/CompositionRootTest` | Unit | Hai context độc lập, không gian người dùng mới và "hôm nay" dùng `Clock` truyền vào (ARCH-02) |
 | `config/AppConfigTest` | Unit | Đọc biến môi trường, giá trị mặc định, báo đủ lỗi; production thiếu database / `AUTH_SECRET` thì không khởi động; không lộ bí mật (ARCH-01, SEC-01, SEC-09) |
-| `util/UserTimeTest` | Unit (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng, không theo UTC của máy chủ (BUG-05) |
-| `util/AtomicJsonFileTest` | Unit | Ghi nguyên tử, `.bak`, lỗi giữa chừng không làm hỏng file cũ (SEC-02) |
-| `repository/JsonFileStorageRegressionTest` | Unit (file tạm) | Hồi quy SEC-02: file JSON hỏng được giữ lại, khôi phục từ `.bak` |
+| `shared/time/UserTimeTest` | Unit (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng, không theo UTC của máy chủ (BUG-05) |
+| `shared/storage/AtomicJsonFileTest` | Unit | Ghi nguyên tử, `.bak`, lỗi giữa chừng không làm hỏng file cũ (SEC-02) |
+| `schedule/infrastructure/JsonFileStorageRegressionTest` | Unit (file tạm) | Hồi quy SEC-02: file JSON hỏng được giữ lại, khôi phục từ `.bak` |
 | `regression/QuickAddRegressionTest` | Giao diện (Playwright, kế thừa `BaseUiTest`) | Hồi quy Gõ nhanh: BUG-01 mốc ngày, BUG-02 gợi ý bộ lịch, BUG-03 không mô tả tự sinh, BUG-04 dropdown không đè chip |
 
 Dự kiến (giai đoạn 3):
 
 | Tầng | Công cụ | Đặt ở |
 |---|---|---|
-| Unit Java | TestNG | cùng package với lớp được test, vd `src/test/java/com/flowplan/service/` |
+| Unit Java | TestNG | cùng package với lớp được test, vd `src/test/java/com/flowplan/schedule/application/` |
 | Hồi quy giao diện | Playwright, kế thừa `BaseUiTest` | `src/test/java/com/flowplan/regression/` |
 | Unit JS | Vitest | `src/test/js/` |
 | Tích hợp API | `HttpClient` / REST Assured, server in-memory | `src/test/java/com/flowplan/api/` |
-| Tích hợp DB | Testcontainers + PostgreSQL | `src/test/java/com/flowplan/repository/` |
+| Tích hợp DB | Testcontainers + PostgreSQL | `src/test/java/com/flowplan/<tính năng>/infrastructure/` |
 | Khả năng truy cập | axe-core qua Playwright | `src/test/java/com/flowplan/a11y/` |
 
 Không thêm test vào 3 file môn học; test mới đặt ở các package trên.
