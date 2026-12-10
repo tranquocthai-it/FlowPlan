@@ -31,6 +31,10 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 
 | File | Loại | Nội dung |
 |---|---|---|
+| `schedule/application/CalendarEngineServiceTest` | Unit (chốt hành vi) | Bung lịch: một ngày, bộ lịch ẩn, nhiều ngày bắt đầu trước khoảng, ngày bị tách, lặp tuần / ngày làm việc / tháng ngày 31 / năm, hạn lặp, ngày đã xong (ARCH-08) |
+| `schedule/domain/RecurrenceTest` | Unit | Đọc mã lặp (trống, lạ), ngày khớp quy tắc (ARCH-08) |
+| `schedule/domain/TimeRangeTest` | Unit | Khung giờ bận đọc khoan dung như trước, chồng lấn, không tràn qua nửa đêm (ARCH-08) |
+| `schedule/domain/CalendarItemTypedTest` | Unit | Đọc ngày / lặp / giờ theo kiểu; JSON không thêm trường (ARCH-08) |
 | `assistant/application/VietnameseScheduleParserTest` | Unit | Câu quá 300 ký tự bị từ chối; chuỗi lặp gây chậm regex vẫn phân tích nhanh; buổi sáng / chiều / tối và dấu thừa hai đầu tiêu đề (ARCH-07, CodeQL ReDoS) |
 | `assistant/application/FreeSlotFinderTest` | Unit | Khe rảnh bỏ qua giờ bận và khe quá ngắn; khung gỡ xung đột gần nhất; ngày kín lịch không có khung (ARCH-07) |
 | `assistant/application/TimeDnaAnalyzerTest` | Unit | Hai việc trùng giờ thành xung đột kèm khung gợi ý; ngày từ 6 giờ bị đánh dấu quá tải (ARCH-07) |
