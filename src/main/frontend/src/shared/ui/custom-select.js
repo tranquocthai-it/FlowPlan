@@ -1,6 +1,7 @@
 import { esc } from '../../shared/calendar-engine.js';
 import { icon } from '../../shared/ui/icons.js';
 import { prefersReducedMotion } from '../../shared/ui/motion.js';
+import { dyn, setHtml } from './dom.js';
 
 /** Ô chọn tùy biến `fp-select` dùng chung cho các hộp thoại (thay `<select>` gốc, menu nổi trong portal). */
 let activeFpSelect = null;
@@ -83,6 +84,9 @@ export function upgradeCustomSelects(container) {
 
         const wrapper = document.createElement('div');
         wrapper.className = 'fp-select';
+        if (selectEl.classList.contains('fp-grow')) {
+            wrapper.classList.add('fp-grow');
+        }
         if (selectEl.style.flex) {
             wrapper.style.flex = selectEl.style.flex;
             selectEl.style.flex = '';
@@ -111,16 +115,19 @@ export function upgradeCustomSelects(container) {
             const label = opt ? opt.textContent.trim() : '';
             const dotColor = opt?.dataset?.dot || '';
             const leadHtml = dotColor
-                ? `<span class="fp-select-dot" style="background:${esc(dotColor)}"></span>`
+                ? `<span class="fp-select-dot" ${dyn({ background: dotColor })}></span>`
                 : leadIcon
                   ? `<span class="fp-select-lead-icon">${icon(leadIcon, 13)}</span>`
                   : '';
 
-            triggerBtn.innerHTML = `
+            setHtml(
+                triggerBtn,
+                `
                 ${leadHtml}
                 <span class="fp-select-label">${esc(label)}</span>
                 <span class="fp-select-chevron">${icon('chevronDown', 14)}</span>
-            `;
+            `,
+            );
         };
 
         syncTriggerUI();
@@ -139,23 +146,26 @@ export function upgradeCustomSelects(container) {
             menuEl.setAttribute('role', 'listbox');
 
             const optionsArr = Array.from(selectEl.options);
-            menuEl.innerHTML = optionsArr
-                .map((opt, idx) => {
-                    const isSelected = idx === selectEl.selectedIndex;
-                    const dotColor = opt.dataset.dot || '';
-                    return `
+            setHtml(
+                menuEl,
+                optionsArr
+                    .map((opt, idx) => {
+                        const isSelected = idx === selectEl.selectedIndex;
+                        const dotColor = opt.dataset.dot || '';
+                        return `
                     <button type="button"
                             role="option"
                             class="fp-select-option ${isSelected ? 'is-selected' : ''}"
                             data-opt-idx="${idx}"
                             aria-selected="${isSelected}">
-                        ${dotColor ? `<span class="fp-select-dot" style="background:${esc(dotColor)}"></span>` : ''}
+                        ${dotColor ? `<span class="fp-select-dot" ${dyn({ background: dotColor })}></span>` : ''}
                         <span class="fp-select-opt-text">${esc(opt.textContent.trim())}</span>
                         <span class="fp-select-check">${isSelected ? icon('check', 14) : ''}</span>
                     </button>
                 `;
-                })
-                .join('');
+                    })
+                    .join(''),
+            );
 
             portal.appendChild(menuEl);
             wrapper.classList.add('is-open');

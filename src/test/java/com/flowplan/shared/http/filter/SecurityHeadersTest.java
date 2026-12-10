@@ -32,6 +32,24 @@ public class SecurityHeadersTest {
         server.stop();
     }
 
+    @Test(description = "TECH-03: chỉ Swagger UI tại /docs được style inline; giao diện và API thì không")
+    public void onlyDocsAllowInlineStyles() throws Exception {
+        for (String path : new String[] {"/", "/index.html", "/api/v1/health", "/khong-ton-tai"}) {
+            String csp = get(path, false)
+                    .headers()
+                    .firstValue("Content-Security-Policy")
+                    .orElse("");
+            assertTrue(csp.contains("style-src 'self'"), path + " CSP: " + csp);
+            assertTrue(!csp.contains("'unsafe-inline'"), path + " CSP: " + csp);
+        }
+        String docs = get("/docs/", false)
+                .headers()
+                .firstValue("Content-Security-Policy")
+                .orElse("");
+        assertTrue(docs.contains("style-src 'self' 'unsafe-inline'"), docs);
+        assertTrue(docs.contains("script-src 'self'") && !docs.contains("script-src 'self' 'unsafe"), docs);
+    }
+
     @Test(description = "ARCH-10: trang, API và /docs đều có CSP, nosniff, chặn nhúng iframe")
     public void securityHeadersOnEveryResponse() throws Exception {
         for (String path : new String[] {"/", "/api/health", "/api/v1/health", "/docs/", "/khong-ton-tai"}) {

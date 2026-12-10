@@ -21,6 +21,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Maven Wrapper, `.gitattributes`, `.editorconfig`; CI GitHub Actions, CodeQL, Dependabot.
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
+### Bảo mật
+- CSP bỏ `'unsafe-inline'` ở `style-src` cho giao diện: giao diện không còn sinh thuộc tính `style="..."`, style động đặt qua CSSOM; chỉ Swagger UI tại `/docs` còn được style inline (TECH-03, #39).
+
 ### Đã xóa
 - API cũ ngoài `/api/v1` (`/api/auth`, `/api/events`, `/api/calendars`, `/api/schedule`, `/api/health`): giao diện đã chuyển hết sang `/api/v1`; gọi đường cũ nhận 404 problem+json. Health check của `render.yaml` chuyển sang `/api/v1/health` (ARCH-12, #51).
 

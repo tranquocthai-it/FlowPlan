@@ -47,10 +47,10 @@ export function renderHeader() {
 
         els.header.innerHTML = `
             <div class="search-bar-wrap">
-                <span style="color:var(--sky-600);display:inline-flex">${icon('search', 16)}</span>
+                <span class="search-bar-icon">${icon('search', 16)}</span>
                 <input type="text" data-testid="gcal-search-input" value="${esc(state.searchQuery)}"
                        placeholder="Tìm kiếm sự kiện theo tiêu đề, địa điểm, khách mời..." />
-                <button type="button" id="btn-close-search" style="color:var(--text-muted);display:inline-flex">${icon('x', 16)}</button>
+                <button type="button" id="btn-close-search" class="search-bar-close">${icon('x', 16)}</button>
             </div>
         `;
         if (searchJustOpened && motionState.initialized) {
@@ -92,9 +92,9 @@ export function renderHeader() {
         <div class="header-left">
             <button type="button" class="icon-btn" id="btn-toggle-sidebar" title="Đóng/mở thanh bên">${icon('panelLeft', 16)}</button>
             <div class="nav-cluster">
-                <button type="button" id="btn-prev-period" title="Kỳ trước" style="display:inline-flex;align-items:center">${icon('chevronLeft', 14)}</button>
+                <button type="button" id="btn-prev-period" class="period-nav-btn" title="Kỳ trước">${icon('chevronLeft', 14)}</button>
                 <button type="button" id="btn-today">Hôm nay</button>
-                <button type="button" id="btn-next-period" title="Kỳ sau" style="display:inline-flex;align-items:center">${icon('chevronRight', 14)}</button>
+                <button type="button" id="btn-next-period" class="period-nav-btn" title="Kỳ sau">${icon('chevronRight', 14)}</button>
             </div>
             <div class="period-title">${esc(periodTitleText)}</div>
         </div>

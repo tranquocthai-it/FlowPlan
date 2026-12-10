@@ -18,7 +18,28 @@ export default [
             eqeqeq: ['error', 'smart'],
             'no-var': 'error',
             'prefer-const': 'error',
+            // TECH-03: CSP không cho style inline; style cố định viết thành class, giá trị động dùng dyn() + setHtml()
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: 'TemplateElement[value.raw=/style=/]',
+                    message: 'Không viết style="..." trong HTML (CSP chặn). Dùng class, hoặc dyn() trong shared/ui/dom.js.',
+                },
+                {
+                    selector: 'Literal[value=/style=/]',
+                    message: 'Không viết style="..." trong HTML (CSP chặn). Dùng class, hoặc dyn() trong shared/ui/dom.js.',
+                },
+                {
+                    selector: "CallExpression[callee.property.name='setAttribute'][arguments.0.value='style']",
+                    message: 'setAttribute(\'style\') bị CSP chặn. Dùng el.style.setProperty().',
+                },
+            ],
         },
+    },
+    {
+        // Test được nhắc tới style="..." trong mô tả / kiểm tra
+        files: ['src/main/frontend/src/**/*.test.js'],
+        rules: { 'no-restricted-syntax': 'off' },
     },
     {
         files: ['vite.config.js'],

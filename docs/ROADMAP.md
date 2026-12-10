@@ -41,7 +41,7 @@
 | SEC-09 | 🟡 P2 | S | Khóa ký token suy ra từ `DATABASE_URL` khi thiếu `AUTH_SECRET` | ✅ | #62 |
 | TECH-04 | 🟡 P2 | M | Ảnh góc riêng lưu base64 (tới 1,5 MB) trong bản ghi người dùng | ⬜ | #37 |
 | TECH-02 | 🟡 P2 | M | Media Focus Room tải trực tiếp từ mixkit | ⬜ | #38 |
-| TECH-03 | 🟡 P2 | L | File quá lớn, style inline trong JS | ⬜ | #39 |
+| TECH-03 | 🟡 P2 | L | File quá lớn, style inline trong JS | ✅ | #39 |
 | ARCH-01 | 🟠 P1 | M | `AppConfig` kiểu chặt + `Clock` truyền vào | ✅ | #40 |
 | ARCH-02 | 🟠 P1 | M | Composition root, DI qua constructor, bỏ `AppContext.getInstance()` | ✅ | #41 |
 | ARCH-03 | 🟠 P1 | S | ArchUnit kiểm tra luật phân tầng | ✅ | #42 |
@@ -201,7 +201,7 @@
 ### TECH-03 🟡 File quá lớn, style inline trong JS
 - **Hiện trạng**: `style.css` ~4.700 dòng, `app.js` ~1.500 dòng, `time-grid.js` ~1.200 dòng; `modals.js` dùng nhiều `style="..."`.
 - **Cách sửa**: tách CSS theo khu vực (`sidebar.css`, `grid.css`, `modals.css`, `focus.css`); chuyển style inline thành class; tách `app.js` thành `state.js`, `sidebar.js`, `header.js`.
-- **Ghi chú**:
+- **Ghi chú**: ✅ 2026-12-10. Chia file và CSS làm cùng ARCH-11 phần 3. Style inline: khoảng 175 chỗ `style="..."` trong template JS chuyển thành class (`styles/js-views.css`); giá trị chỉ biết lúc chạy (màu bộ lịch, vị trí thẻ) qua `dyn()` + `setHtml()` (`shared/ui/dom.js`), đặt bằng CSSOM. Nhờ đó CSP bỏ `'unsafe-inline'` ở `style-src` (trừ Swagger UI tại `/docs`). ESLint cấm `style=` trong JS. So ảnh 21 màn hình trước / sau: 17 trùng từng pixel, 4 màn còn lại chỉ khác ở hoạt ảnh.
 
 ---
 

@@ -38,11 +38,11 @@ export function renderMagicModal(root, state, handlers) {
     let userPickedCal = false;
 
     root.innerHTML = `
-        <div class="backdrop" id="magic-backdrop" style="align-items:flex-start;padding-top:11vh">
+        <div class="backdrop backdrop-top" id="magic-backdrop">
             <div class="magic-card" data-testid="magic-schedule-modal">
                 <form id="magic-form">
                     <div class="magic-input-row">
-                        <div class="brand-icon" style="width:36px;height:36px;flex-shrink:0">${icon('sparkles', 18)}</div>
+                        <div class="brand-icon brand-icon-36">${icon('sparkles', 18)}</div>
                         <input type="text" data-testid="magic-schedule-input"
                                placeholder='Gõ tiếng Việt tự nhiên, VD: "Họp nhóm ngày mai 14h-15h30 tại Phòng B2 lặp hàng tuần"' />
                         <button type="button" class="icon-btn" id="btn-magic-close">${icon('x', 15)}</button>
@@ -61,11 +61,11 @@ export function renderMagicModal(root, state, handlers) {
     const renderExamples = () => {
         hadPreview = false;
         bodyArea.innerHTML = `
-            <div style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:8px">
-                <div style="font-size:12px;color:var(--text-muted);font-weight:600">Thử chọn nhanh một câu lệnh tiếng Việt mẫu:</div>
+            <div class="magic-examples">
+                <div class="magic-examples-title">Thử chọn nhanh một câu lệnh tiếng Việt mẫu:</div>
                 ${MAGIC_EXAMPLES.map(
                     (ex, i) => `
-                    <button type="button" data-magic-ex="${i}" style="padding:10px 14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-soft);text-align:left;font-size:12.5px">
+                    <button type="button" data-magic-ex="${i}" class="magic-example">
                         ${esc(ex)}
                     </button>
                 `,
@@ -87,17 +87,17 @@ export function renderMagicModal(root, state, handlers) {
             selectedMagicCalId = parsed.suggestedCalendarId;
         }
         const conflictHtml = parsed.conflict
-            ? `<div class="conflict-card" style="flex-direction:row;align-items:center">${icon('alertTriangle', 15)}<span>Trùng khung giờ với <strong>&ldquo;${esc(parsed.conflict.title)}&rdquo;</strong> (${esc(parsed.conflict.startTime)} – ${esc(parsed.conflict.endTime)})</span></div>`
-            : `<div style="font-size:12px;font-weight:600;color:var(--emerald-600);display:flex;align-items:center;gap:6px">${icon('checkCircle', 15)}<span>Khung giờ trống — sẵn sàng xếp lên lịch!</span></div>`;
+            ? `<div class="conflict-card conflict-card-inline">${icon('alertTriangle', 15)}<span>Trùng khung giờ với <strong>&ldquo;${esc(parsed.conflict.title)}&rdquo;</strong> (${esc(parsed.conflict.startTime)} – ${esc(parsed.conflict.endTime)})</span></div>`
+            : `<div class="magic-free-note">${icon('checkCircle', 15)}<span>Khung giờ trống — sẵn sàng xếp lên lịch!</span></div>`;
 
         bodyArea.innerHTML = `
             <div class="magic-preview-box" data-testid="magic-parsed-preview">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-                    <div style="min-width:0;flex:1">
-                        <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--sky-600)">
+                <div class="magic-preview-head">
+                    <div class="list-main">
+                        <div class="magic-kind">
                             ${parsed.kind === 'task' ? 'Nhận diện: Việc cần làm (Task)' : 'Nhận diện: Sự kiện lịch'}
                         </div>
-                        <div style="font-size:16px;font-weight:700;margin-top:2px">${esc(parsed.title)}</div>
+                        <div class="magic-title">${esc(parsed.title)}</div>
                     </div>
                     <select id="magic-cal-select" class="field-select" data-fp-min-width="192">
                         ${state.calendars
@@ -110,14 +110,14 @@ export function renderMagicModal(root, state, handlers) {
                     </select>
                 </div>
                 <div class="chip-row tabular-nums">
-                    <span class="info-chip" style="display:inline-flex;align-items:center;gap:5px">${icon('calendar', 13)}<span>${esc(parsed.startDate)}${parsed.endDate > parsed.startDate ? ` → ${esc(parsed.endDate)}` : ''}</span></span>
-                    <span class="info-chip" style="display:inline-flex;align-items:center;gap:5px">${icon('clock', 13)}<span>${esc(parsed.startTime)} – ${esc(parsed.endTime)}</span></span>
-                    ${parsed.recurrence && parsed.recurrence !== 'none' ? `<span class="info-chip" style="display:inline-flex;align-items:center;gap:5px">${icon('repeat', 13)}<span>${esc(getRecurrenceLabel(parsed.recurrence, parsed.startDate))}</span></span>` : ''}
-                    ${parsed.location ? `<span class="info-chip" style="display:inline-flex;align-items:center;gap:5px">${icon('mapPin', 13)}<span>${esc(parsed.location)}</span></span>` : ''}
+                    <span class="info-chip info-chip-icon">${icon('calendar', 13)}<span>${esc(parsed.startDate)}${parsed.endDate > parsed.startDate ? ` → ${esc(parsed.endDate)}` : ''}</span></span>
+                    <span class="info-chip info-chip-icon">${icon('clock', 13)}<span>${esc(parsed.startTime)} – ${esc(parsed.endTime)}</span></span>
+                    ${parsed.recurrence && parsed.recurrence !== 'none' ? `<span class="info-chip info-chip-icon">${icon('repeat', 13)}<span>${esc(getRecurrenceLabel(parsed.recurrence, parsed.startDate))}</span></span>` : ''}
+                    ${parsed.location ? `<span class="info-chip info-chip-icon">${icon('mapPin', 13)}<span>${esc(parsed.location)}</span></span>` : ''}
                 </div>
                 ${conflictHtml}
-                <div style="display:flex;justify-content:flex-end">
-                    <button type="submit" class="btn-save" data-testid="btn-magic-submit" style="display:inline-flex;align-items:center;gap:6px"><span>Xếp lên lịch ngay</span>${icon('arrowRight', 14)}</button>
+                <div class="magic-submit-row">
+                    <button type="submit" class="btn-save btn-icon-text" data-testid="btn-magic-submit"><span>Xếp lên lịch ngay</span>${icon('arrowRight', 14)}</button>
                 </div>
             </div>
         `;

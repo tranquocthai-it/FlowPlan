@@ -1,5 +1,6 @@
 import { esc, parseTimeToMinutes } from '../../shared/calendar-engine.js';
 import { icon } from '../../shared/ui/icons.js';
+import { dyn, setHtml } from '../../shared/ui/dom.js';
 import {
     animateFocusRoomEnter,
     animateFocusRoomExit,
@@ -284,8 +285,10 @@ export class FocusRoomController {
             { mins: 5, label: 'Nghỉ 5p' },
         ];
 
-        this.root.innerHTML = `
-            <div class="focus-room" data-testid="deep-focus-room" data-scene="${esc(scene.id)}" style="background:${scene.bg}">
+        setHtml(
+            this.root,
+            `
+            <div class="focus-room" data-testid="deep-focus-room" data-scene="${esc(scene.id)}" ${dyn({ background: scene.bg })}>
                 <div class="focus-bg-layer">
                     ${
                         this.showVideoBg && scene.video
@@ -299,7 +302,7 @@ export class FocusRoomController {
 
                 <div class="focus-header">
                     <span class="focus-pill active">${icon(scene.iconName, 14)}<span>${esc(scene.label)}</span></span>
-                    <div style="display:flex;gap:8px">
+                    <div class="focus-header-actions">
                         ${
                             scene.video
                                 ? `
@@ -320,8 +323,8 @@ export class FocusRoomController {
                     <div class="focus-grid ${this.zenMode ? 'zen' : ''}">
                         <div class="focus-center">
                             <div>
-                                <h2 style="margin:0;font-size:24px;font-weight:700">${esc(this.linkedItem ? this.linkedItem.title : 'Phiên tập trung sâu')}</h2>
-                                ${this.linkedItem ? `<div class="tabular-nums" style="font-size:12.5px;color:#BAE6FD;margin-top:4px;display:inline-flex;align-items:center;gap:5px">${icon('clock', 13)}<span>${esc(this.linkedItem.startTime)} – ${esc(this.linkedItem.endTime)}</span></div>` : ''}
+                                <h2 class="focus-title">${esc(this.linkedItem ? this.linkedItem.title : 'Phiên tập trung sâu')}</h2>
+                                ${this.linkedItem ? `<div class="focus-when tabular-nums">${icon('clock', 13)}<span>${esc(this.linkedItem.startTime)} – ${esc(this.linkedItem.endTime)}</span></div>` : ''}
                             </div>
 
                             <div class="solar-canvas-wrap" data-testid="focus-room-3d-canvas">
@@ -340,11 +343,11 @@ export class FocusRoomController {
                                     .join('')}
                             </div>
 
-                            <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
-                                <button type="button" class="btn-primary-pill" style="padding:0 24px;height:44px;border-radius:999px;font-size:14px" data-testid="btn-focus-play-toggle">
+                            <div class="focus-controls">
+                                <button type="button" class="btn-primary-pill focus-play-btn" data-testid="btn-focus-play-toggle">
                                     ${this.isRunning ? `${icon('pause', 16)}<span>Tạm dừng</span>` : `${icon('play', 16)}<span>Bắt đầu tập trung</span>`}
                                 </button>
-                                <button type="button" class="focus-pill" style="height:44px;width:44px;justify-content:center;padding:0" id="btn-focus-reset" title="Đặt lại đồng hồ">${icon('rotateCcw', 16)}</button>
+                                <button type="button" class="focus-pill focus-reset-btn" id="btn-focus-reset" title="Đặt lại đồng hồ">${icon('rotateCcw', 16)}</button>
                             </div>
                         </div>
 
@@ -353,14 +356,14 @@ export class FocusRoomController {
                                 ? ''
                                 : `
                             <div class="sound-panel">
-                                <div style="font-size:13px;font-weight:700;color:#E0F2FE;display:flex;align-items:center;gap:8px">${icon('headphones', 16)}<span>12 Không gian Âm thanh &amp; Video HD</span></div>
+                                <div class="sound-panel-title">${icon('headphones', 16)}<span>12 Không gian Âm thanh &amp; Video HD</span></div>
                                 <div class="sound-grid">
                                     ${FOCUS_SCENES.map(
                                         (sc) => `
                                         <button type="button" class="sound-btn ${sc.id === this.soundscape ? 'active' : ''}"
                                                 data-testid="soundscape-${sc.id}" data-scene-id="${sc.id}">
                                             <span class="sound-icon-box">${icon(sc.iconName, 15)}</span>
-                                            <div style="min-width:0">
+                                            <div class="min-w-0">
                                                 <div class="sound-btn-title">${esc(sc.label)}</div>
                                                 <div class="sound-btn-sub">${esc(sc.subtitle)}</div>
                                             </div>
@@ -371,10 +374,10 @@ export class FocusRoomController {
                                 ${
                                     this.soundscape !== 'off'
                                         ? `
-                                    <div style="display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid rgba(186,230,253,0.16)">
-                                        <span style="font-size:12px;opacity:0.85">Âm lượng</span>
-                                        <input type="range" min="0.05" max="1" step="0.05" value="${this.volume}" id="focus-volume-slider" style="flex:1;accent-color:#38BDF8" />
-                                        <span id="focus-volume-pct" class="tabular-nums" style="font-size:12px;font-weight:700;width:38px;text-align:right">${Math.round(this.volume * 100)}%</span>
+                                    <div class="volume-row">
+                                        <span class="volume-label">Âm lượng</span>
+                                        <input type="range" min="0.05" max="1" step="0.05" value="${this.volume}" id="focus-volume-slider" class="volume-slider" />
+                                        <span id="focus-volume-pct" class="volume-pct tabular-nums">${Math.round(this.volume * 100)}%</span>
                                     </div>
                                 `
                                         : ''
@@ -385,7 +388,8 @@ export class FocusRoomController {
                     </div>
                 </div>
             </div>
-        `;
+        `,
+        );
 
         // Chuyển động theo ngữ cảnh thao tác trong Phòng 3D
         const roomEl = this.root.querySelector('.focus-room');

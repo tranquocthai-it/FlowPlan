@@ -1,6 +1,7 @@
 import { api } from '../../shared/api/client.js';
 import { esc, formatHoursText } from '../../shared/calendar-engine.js';
 import { icon } from '../../shared/ui/icons.js';
+import { dyn, setHtml } from '../../shared/ui/dom.js';
 import { animateInsightsContent, capturePillState, mountSlidingPill } from '../../shared/ui/motion.js';
 
 /** Ngăn Trợ lý Quỹ Thời Gian: Time DNA của tuần và khe rảnh (`/api/v1/assistant/insights`, `/free-slots`). */
@@ -38,11 +39,11 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
     if (!innerEl.querySelector('#insights-body')) {
         innerEl.innerHTML = `
             <div class="drawer-header">
-                <div style="font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px">
+                <div class="drawer-title">
                     <span class="icon-badge-sky">${icon('sparkles', 13)}</span>
                     <span>Trợ lý Quỹ Thời Gian</span>
                 </div>
-                <button type="button" class="icon-btn" id="btn-close-insights" style="width:28px;height:28px">${icon('x', 14)}</button>
+                <button type="button" class="icon-btn icon-btn-28" id="btn-close-insights">${icon('x', 14)}</button>
             </div>
             <div class="drawer-tabs">
                 <div class="drawer-tabs-inner">
@@ -51,7 +52,7 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
                 </div>
             </div>
             <div class="drawer-body" id="insights-body">
-                <div style="font-size:12px;color:var(--text-muted)">Đang phân tích từ Java Backend...</div>
+                <div class="muted-12">Đang phân tích từ Java Backend...</div>
             </div>
         `;
     } else {
@@ -86,23 +87,23 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
         const barHtml = dna.byCalendar
             .map(
                 (c) => `
-            <div style="width:${Math.max(4, c.percent)}%;background:${esc(c.color)};height:100%" title="${esc(c.name)}: ${c.percent}%"></div>
+            <div class="dna-bar-seg" ${dyn({ width: `${Math.max(4, c.percent)}%`, background: c.color })} title="${esc(c.name)}: ${c.percent}%"></div>
         `,
             )
             .join('');
 
         const listHtml =
             dna.byCalendar.length === 0
-                ? `<div style="font-size:12px;color:var(--text-muted)">Chưa có sự kiện nào trong tuần này.</div>`
+                ? `<div class="muted-12">Chưa có sự kiện nào trong tuần này.</div>`
                 : dna.byCalendar
                       .map(
                           (c) => `
-                <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
-                    <div style="display:flex;align-items:center;gap:8px;min-width:0">
-                        <span style="width:9px;height:9px;border-radius:999px;background:${esc(c.color)};flex-shrink:0"></span>
-                        <span style="font-weight:500">${esc(c.name)}</span>
+                <div class="dna-row">
+                    <div class="dna-row-name">
+                        <span class="list-dot list-dot-9" ${dyn({ background: c.color })}></span>
+                        <span class="fw-500">${esc(c.name)}</span>
                     </div>
-                    <span class="tabular-nums" style="color:var(--text-secondary)"><strong>${formatHoursText(c.minutes)}</strong> (${c.percent}%)</span>
+                    <span class="dna-row-value tabular-nums"><strong>${formatHoursText(c.minutes)}</strong> (${c.percent}%)</span>
                 </div>
             `,
                       )
@@ -110,18 +111,18 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
 
         const conflictsHtml =
             dna.conflicts.length === 0
-                ? `<div style="padding:12px;border-radius:14px;background:rgba(5,150,105,0.1);color:var(--emerald-600);font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px">${icon('checkCircle', 15)}<span>Không có xung đột khung giờ nào trong tuần này!</span></div>`
+                ? `<div class="no-conflict-card">${icon('checkCircle', 15)}<span>Không có xung đột khung giờ nào trong tuần này!</span></div>`
                 : dna.conflicts
                       .map(
                           (cf, idx) => `
                 <div class="conflict-card">
-                    <div style="font-weight:700;display:flex;align-items:center;gap:6px">${icon('alertTriangle', 14)}<span>Trùng ngày ${cf.date.slice(8, 10)}/${cf.date.slice(5, 7)} (${esc(cf.overlapStart)} – ${esc(cf.overlapEnd)})</span></div>
-                    <div style="font-size:11.5px">• ${esc(cf.first.title)}</div>
-                    <div style="font-size:11.5px">• ${esc(cf.second.title)}</div>
+                    <div class="conflict-title">${icon('alertTriangle', 14)}<span>Trùng ngày ${cf.date.slice(8, 10)}/${cf.date.slice(5, 7)} (${esc(cf.overlapStart)} – ${esc(cf.overlapEnd)})</span></div>
+                    <div class="fs-11-5">• ${esc(cf.first.title)}</div>
+                    <div class="fs-11-5">• ${esc(cf.second.title)}</div>
                     ${
                         cf.suggestedStartTime
                             ? `
-                        <button type="button" class="btn-save" style="width:100%;padding:7px 12px;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px"
+                        <button type="button" class="btn-save btn-resolve"
                                 data-resolve-idx="${idx}">
                             ${icon('wand', 13)}<span>Tự dời sang ${esc(cf.suggestedStartTime)} – ${esc(cf.suggestedEndTime)}</span>
                         </button>
@@ -133,36 +134,39 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
                       )
                       .join('');
 
-        bodyEl.innerHTML = `
+        setHtml(
+            bodyEl,
+            `
             <div class="dna-card">
-                <div style="display:flex;justify-content:space-between;align-items:flex-end">
+                <div class="dna-summary">
                     <div>
-                        <div style="font-size:11px;color:var(--text-muted)">Tổng giờ đã xếp trong tuần</div>
-                        <div class="tabular-nums" style="font-size:22px;font-weight:700;margin-top:2px">${formatHoursText(dna.totalMinutes)}</div>
+                        <div class="dna-summary-label">Tổng giờ đã xếp trong tuần</div>
+                        <div class="dna-summary-value tabular-nums">${formatHoursText(dna.totalMinutes)}</div>
                     </div>
                     ${
                         dna.busiestDay
                             ? `
-                        <div style="text-align:right">
-                            <div style="font-size:10.5px;color:var(--text-muted)">Ngày bận nhất</div>
-                            <div style="font-size:12px;font-weight:700;color:var(--sky-600)">${esc(dna.busiestDay.label)}</div>
+                        <div class="text-right">
+                            <div class="dna-busiest-label">Ngày bận nhất</div>
+                            <div class="dna-busiest-value">${esc(dna.busiestDay.label)}</div>
                         </div>
                     `
                             : ''
                     }
                 </div>
                 ${dna.byCalendar.length ? `<div class="dna-bar">${barHtml}</div>` : ''}
-                <div style="display:flex;flex-direction:column;gap:8px">${listHtml}</div>
+                <div class="stack-8">${listHtml}</div>
             </div>
 
-            <div style="display:flex;flex-direction:column;gap:10px">
-                <div style="font-size:12.5px;font-weight:700;display:flex;justify-content:space-between">
+            <div class="stack-10">
+                <div class="section-title-12 section-title-split">
                     <span>Radar Xung Đột &amp; Cân Bằng</span>
-                    ${dna.conflicts.length ? `<span style="color:var(--rose-500);font-size:11px">${dna.conflicts.length} trùng giờ</span>` : ''}
+                    ${dna.conflicts.length ? `<span class="conflict-count">${dna.conflicts.length} trùng giờ</span>` : ''}
                 </div>
                 ${conflictsHtml}
             </div>
-        `;
+        `,
+        );
 
         animateInsightsContent(bodyEl);
 
@@ -190,9 +194,9 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
         ];
 
         bodyEl.innerHTML = `
-            <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="stack-10">
                 <div>
-                    <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Thời lượng bạn cần tìm</div>
+                    <div class="filter-label">Thời lượng bạn cần tìm</div>
                     <div class="slot-filter-grid">
                         ${durOptions
                             .map(
@@ -204,7 +208,7 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
                     </div>
                 </div>
                 <div>
-                    <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Khung buổi ưu tiên</div>
+                    <div class="filter-label">Khung buổi ưu tiên</div>
                     <div class="slot-filter-grid">
                         ${periodOptions
                             .map(
@@ -217,20 +221,20 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
                 </div>
             </div>
 
-            <div style="display:flex;flex-direction:column;gap:8px">
-                <div style="font-size:12.5px;font-weight:700">Gợi ý ${slots.length} khe rảnh đẹp nhất tuần này</div>
+            <div class="stack-8">
+                <div class="section-title-12">Gợi ý ${slots.length} khe rảnh đẹp nhất tuần này</div>
                 ${
                     slots.length === 0
-                        ? `<div style="padding:24px 0;text-align:center;font-size:12px;color:var(--text-muted)">Không tìm thấy khe rảnh phù hợp.</div>`
+                        ? `<div class="slots-empty">Không tìm thấy khe rảnh phù hợp.</div>`
                         : slots
                               .map(
                                   (s, i) => `
                         <div class="free-slot-card" data-testid="free-slot-item-${i}">
                             <div>
-                                <div style="font-size:12.5px;font-weight:700">${esc(s.weekdayLabel)}</div>
-                                <div class="tabular-nums" style="font-size:12px;font-weight:600;color:var(--sky-600);margin-top:2px;display:flex;align-items:center;gap:5px">${icon('clock', 12)}<span>${esc(s.startTime)} – ${esc(s.endTime)}</span></div>
+                                <div class="section-title-12">${esc(s.weekdayLabel)}</div>
+                                <div class="slot-time tabular-nums">${icon('clock', 12)}<span>${esc(s.startTime)} – ${esc(s.endTime)}</span></div>
                             </div>
-                            <button type="button" class="btn-save" style="padding:6px 12px;font-size:11.5px;display:inline-flex;align-items:center;gap:4px" data-book-slot="${i}">${icon('plus', 12)}<span>Đặt lịch</span></button>
+                            <button type="button" class="btn-save btn-book-slot" data-book-slot="${i}">${icon('plus', 12)}<span>Đặt lịch</span></button>
                         </div>
                     `,
                               )

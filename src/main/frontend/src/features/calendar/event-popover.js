@@ -1,5 +1,6 @@
 import { esc, getRecurrenceLabel } from '../../shared/calendar-engine.js';
 import { icon } from '../../shared/ui/icons.js';
+import { dyn, setHtml } from '../../shared/ui/dom.js';
 import { animateGhostExit, animateOverlayEnter } from '../../shared/ui/motion.js';
 
 /** Popover xem nhanh chi tiết sự kiện khi bấm vào thẻ trên lịch. */
@@ -24,7 +25,9 @@ export function renderDetailPopover(root, state, handlers) {
     const reminders = Array.isArray(item.reminders) ? item.reminders : [];
     const timeDisplay = item.allDay ? 'Cả ngày' : `${esc(item.startTime)} – ${esc(item.endTime)}`;
 
-    root.innerHTML = `
+    setHtml(
+        root,
+        `
         <div class="backdrop" id="popover-backdrop">
             <div class="popover-card" data-testid="gcal-event-popover">
                 <div class="popover-toolbar">
@@ -35,11 +38,11 @@ export function renderDetailPopover(root, state, handlers) {
                     <button type="button" class="icon-btn" id="btn-popover-close" title="Đóng">${icon('x', 15)}</button>
                 </div>
                 <div class="popover-body">
-                    <div style="display:flex;align-items:flex-start;gap:10px">
-                        <span style="width:14px;height:14px;border-radius:4px;background:${esc(occ.color)};margin-top:4px;flex-shrink:0"></span>
+                    <div class="popover-head">
+                        <span class="popover-swatch" ${dyn({ background: occ.color })}></span>
                         <div>
-                            <div style="font-size:18px;font-weight:700">${esc(item.title)}</div>
-                            <div class="tabular-nums" style="font-size:12.5px;color:var(--text-secondary);margin-top:3px">
+                            <div class="popover-title">${esc(item.title)}</div>
+                            <div class="popover-when tabular-nums">
                                 ${esc(occ.occurrenceStartDate)}${occ.occurrenceEndDate > occ.occurrenceStartDate ? ` → ${esc(occ.occurrenceEndDate)}` : ''}
                                 • ${timeDisplay}
                             </div>
@@ -58,12 +61,12 @@ export function renderDetailPopover(root, state, handlers) {
                             : ''
                     }
 
-                    ${item.location ? `<div style="font-size:12.5px;color:var(--text-secondary);display:flex;align-items:center;gap:7px">${icon('mapPin', 14)}<span>${esc(item.location)}</span></div>` : ''}
+                    ${item.location ? `<div class="popover-row">${icon('mapPin', 14)}<span>${esc(item.location)}</span></div>` : ''}
 
                     ${
                         item.recurrence && item.recurrence !== 'none'
                             ? `
-                        <div style="font-size:12.5px;color:var(--text-secondary);display:flex;align-items:center;gap:7px">
+                        <div class="popover-row">
                             ${icon('repeat', 14)}
                             <span>${esc(getRecurrenceLabel(item.recurrence, item.startDate))}${item.recurrenceUntil ? ` (đến ${esc(item.recurrenceUntil)})` : ''}</span>
                         </div>
@@ -74,7 +77,7 @@ export function renderDetailPopover(root, state, handlers) {
                     ${
                         cal
                             ? `
-                        <div style="font-size:12.5px;color:var(--text-secondary);display:flex;align-items:center;gap:7px">
+                        <div class="popover-row">
                             ${icon('calendar', 14)}
                             <span>Bộ lịch: <strong>${esc(cal.name)}</strong> • ${item.availability === 'free' ? 'Rảnh' : 'Bận'}</span>
                         </div>
@@ -85,9 +88,9 @@ export function renderDetailPopover(root, state, handlers) {
                     ${
                         guests.length > 0
                             ? `
-                        <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--text-secondary)">
-                            <span style="margin-top:2px;display:inline-flex">${icon('users', 14)}</span>
-                            <div style="display:flex;flex-wrap:wrap;gap:5px">
+                        <div class="popover-row popover-row-small popover-row-top">
+                            <span class="popover-row-icon">${icon('users', 14)}</span>
+                            <div class="popover-guests">
                                 ${guests.map((g) => `<span class="guest-chip">${esc(g)}</span>`).join('')}
                             </div>
                         </div>
@@ -98,7 +101,7 @@ export function renderDetailPopover(root, state, handlers) {
                     ${
                         reminders.length > 0
                             ? `
-                        <div style="font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:7px">
+                        <div class="popover-row popover-row-small">
                             ${icon('bell', 14)}
                             <span>${reminders.map((m) => (m === 0 ? 'Nhắc đúng giờ' : `Nhắc trước ${m} phút`)).join(', ')}</span>
                         </div>
@@ -106,13 +109,13 @@ export function renderDetailPopover(root, state, handlers) {
                             : ''
                     }
 
-                    ${item.description ? `<div style="font-size:12.5px;color:var(--text-secondary);background:var(--bg-subtle);padding:10px 12px;border-radius:12px;border:1px solid var(--border-soft)">${esc(item.description)}</div>` : ''}
+                    ${item.description ? `<div class="popover-desc">${esc(item.description)}</div>` : ''}
 
                     ${
                         isSeriesOrMultiDay && handlers.onDeleteSingleOccurrence
                             ? `
-                        <div style="padding-top:4px;border-top:1px dashed var(--border-soft);display:flex;justify-content:flex-end">
-                            <button type="button" class="btn-soft-pill" id="btn-popover-skip-occ" style="height:30px;padding:0 12px;font-size:11.5px">
+                        <div class="popover-footer">
+                            <button type="button" class="btn-soft-pill btn-pill-30" id="btn-popover-skip-occ">
                                 ${icon('trash', 12)}<span>Chỉ xóa buổi ngày ${esc(occ.occurrenceStartDate)}</span>
                             </button>
                         </div>
@@ -122,7 +125,8 @@ export function renderDetailPopover(root, state, handlers) {
                 </div>
             </div>
         </div>
-    `;
+    `,
+    );
 
     if (occ.occurrenceKey !== prevPopoverKey) {
         animateOverlayEnter(root.querySelector('#popover-backdrop'), '.popover-card');

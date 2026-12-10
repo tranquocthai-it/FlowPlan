@@ -14,25 +14,37 @@ import java.util.Locale;
  * Header bảo mật cho mọi phản hồi (ARCH-10).
  *
  * <p>CSP chỉ cho phép tài nguyên của chính trang, cộng các nguồn ngoài frontend đang dùng: font Google, âm thanh
- * Phòng Tập Trung (mixkit). Script chỉ từ chính trang: GSAP được Vite đóng gói cùng ứng dụng (ARCH-11). {@code style-src 'unsafe-inline'} còn cần vì JS gán style trực tiếp
- * (TECH-03); bỏ được sau ARCH-11. HSTS chỉ gửi khi request đến qua HTTPS (trực tiếp hoặc proxy báo
+ * Phòng Tập Trung (mixkit). Script chỉ từ chính trang: GSAP được Vite đóng gói cùng ứng dụng (ARCH-11). Style không
+ * có {@code 'unsafe-inline'} (TECH-03): giao diện không sinh thuộc tính {@code style="..."}, giá trị động đặt qua CSSOM
+ * ({@code shared/ui/dom.js}). HSTS chỉ gửi khi request đến qua HTTPS (trực tiếp hoặc proxy báo
  * {@code X-Forwarded-Proto}).
  */
 public class SecurityHeadersFilter implements Filter {
 
-    static final String CONTENT_SECURITY_POLICY = String.join(
-            "; ",
-            "default-src 'self'",
-            "script-src 'self'",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            "font-src 'self' https://fonts.gstatic.com",
-            "img-src 'self' data: blob:",
-            "media-src 'self' https://assets.mixkit.co",
-            "connect-src 'self'",
-            "object-src 'none'",
-            "base-uri 'self'",
-            "form-action 'self'",
-            "frame-ancestors 'none'");
+    static final String CONTENT_SECURITY_POLICY = policy("style-src 'self' https://fonts.googleapis.com");
+
+    /**
+     * Swagger UI ({@code /docs}) là thư viện ngoài, tự gán style inline; chỉ trang này được {@code 'unsafe-inline'} cho
+     * style. Script vẫn chỉ từ chính trang.
+     */
+    static final String DOCS_CONTENT_SECURITY_POLICY =
+            policy("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
+
+    private static String policy(String styleSrc) {
+        return String.join(
+                "; ",
+                "default-src 'self'",
+                "script-src 'self'",
+                styleSrc,
+                "font-src 'self' https://fonts.gstatic.com",
+                "img-src 'self' data: blob:",
+                "media-src 'self' https://assets.mixkit.co",
+                "connect-src 'self'",
+                "object-src 'none'",
+                "base-uri 'self'",
+                "form-action 'self'",
+                "frame-ancestors 'none'");
+    }
 
     static final String HSTS = "max-age=31536000; includeSubDomains";
 
@@ -40,7 +52,8 @@ public class SecurityHeadersFilter implements Filter {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         if (request instanceof HttpServletRequest req && response instanceof HttpServletResponse resp) {
-            resp.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
+            resp.setHeader(
+                    "Content-Security-Policy", isDocs(req) ? DOCS_CONTENT_SECURITY_POLICY : CONTENT_SECURITY_POLICY);
             resp.setHeader("X-Content-Type-Options", "nosniff");
             resp.setHeader("X-Frame-Options", "DENY");
             resp.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -50,6 +63,11 @@ public class SecurityHeadersFilter implements Filter {
             }
         }
         chain.doFilter(request, response);
+    }
+
+    private static boolean isDocs(HttpServletRequest req) {
+        String path = req.getRequestURI().substring(req.getContextPath().length());
+        return path.equals("/docs") || path.startsWith("/docs/");
     }
 
     private static boolean isHttps(HttpServletRequest req) {
