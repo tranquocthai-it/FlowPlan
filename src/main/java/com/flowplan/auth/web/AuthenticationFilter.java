@@ -48,7 +48,7 @@ public final class AuthenticationFilter extends HttpFilter {
         Optional<UserAccount> user = authService.authenticateRequest(req);
         if (user.isPresent()) {
             req.setAttribute(ACCOUNT_ATTRIBUTE, user.get());
-            CurrentUser.set(req, user.get().getId());
+            CurrentUser.set(req, user.get().getId(), AuthService.zoneOf(user.get()));
         } else if (authRequired && !isPublic(req)) {
             BaseJsonServlet.writeProblem(
                     req,

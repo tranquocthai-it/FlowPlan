@@ -496,6 +496,7 @@ components:
         createdAt: { type: [string, 'null'] }
         personalPhoto: { type: [string, 'null'], description: Ảnh dạng data URL }
         photoCaption: { type: [string, 'null'], maxLength: 120 }
+        timeZone: { type: [string, 'null'], description: Múi giờ IANA đã chọn; null là theo máy chủ }
     SessionDto:
       type: object
       required: [authenticated, authRequired, storage, user]
@@ -516,6 +517,7 @@ components:
         password: { type: string, minLength: 8 }
         rememberMe: { type: boolean, default: true }
         baseDate: { type: [string, 'null'], format: date, description: Hôm nay của client }
+        timeZone: { type: [string, 'null'], example: Asia/Ho_Chi_Minh, description: Múi giờ IANA của trình duyệt; trống là theo máy chủ }
     LoginRequest:
       type: object
       required: [email, password]
@@ -529,6 +531,7 @@ components:
       properties:
         personalPhoto: { type: [string, 'null'], maxLength: 1500000 }
         photoCaption: { type: [string, 'null'], maxLength: 120 }
+        timeZone: { type: [string, 'null'], example: Asia/Ho_Chi_Minh, description: Múi giờ IANA; chuỗi rỗng là theo máy chủ }
     ParseScheduleRequest:
       type: object
       required: [text]

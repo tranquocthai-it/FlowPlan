@@ -1,4 +1,4 @@
-import { api } from './api.js?v=20261210-1';
+import { api } from './api.js?v=20261210-2';
 import { esc, formatHoursText, getLiveClockState, getRecurrenceLabel } from './calendar-engine.js?v=20261207-1';
 import { icon } from './icons.js?v=20261207-1';
 import {

@@ -10,7 +10,8 @@ public record UserDto(
         String avatarColor,
         String createdAt,
         String personalPhoto,
-        String photoCaption) {
+        String photoCaption,
+        String timeZone) {
 
     public static UserDto from(UserAccount user) {
         return new UserDto(
@@ -20,6 +21,7 @@ public record UserDto(
                 user.getAvatarColor(),
                 user.getCreatedAt(),
                 user.getPersonalPhoto(),
-                user.getPhotoCaption());
+                user.getPhotoCaption(),
+                user.getTimeZone());
     }
 }
