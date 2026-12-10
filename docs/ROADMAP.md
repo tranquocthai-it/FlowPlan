@@ -30,7 +30,7 @@
 | TEST-01 | 🟠 P1 | M | Thiếu unit test cho bộ phân tích tiếng Việt | ✅ | #27 |
 | TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ✅ | — |
 | SEC-06 | 🟠 P1 | S | `/api/auth/me` luôn gia hạn cookie 90 ngày, bỏ qua lựa chọn "Ghi nhớ" | ✅ | #28 |
-| SEC-07 | 🟠 P1 | M | Không thu hồi được phiên đăng nhập (đổi mật khẩu, đăng xuất mọi nơi) | ⬜ | #29 |
+| SEC-07 | 🟠 P1 | M | Không thu hồi được phiên đăng nhập (đổi mật khẩu, đăng xuất mọi nơi) | ✅ | #29 |
 | SEC-08 | 🟠 P1 | S | Lỗi 500 trả nguyên `ex.getMessage()` cho client | ✅ | #30 |
 | BUG-05 | 🟠 P1 | S | Server lấy ngày theo múi giờ máy chủ (UTC trên Render) | ✅ | #31 |
 | UI-02 | 🟡 P2 | S | Màu "Lịch cá nhân" trùng màu chủ đạo | ⬜ | #32 |
@@ -51,7 +51,7 @@
 | ARCH-07 | 🟡 P2 | M | Tách `SmartSchedulerService` (parser / insights / slots) | ⬜ | #46 |
 | ARCH-08 | 🟡 P2 | L | Mô hình miền có kiểu (`LocalDate`, `TimeRange`, `zoneId`) | ⬜ | #47 |
 | ARCH-09 | 🟡 P2 | L | Flyway + schema quan hệ + migrate dữ liệu | ⬜ | #48 |
-| ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | 🔄 phần 1/2 | #49 |
+| ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | ✅ | #49 |
 | ARCH-11 | 🟡 P2 | XL | Frontend: Vite + module + store, gọi `/api/v1` | ⬜ | #50 |
 | ARCH-12 | 🟡 P2 | S | Xóa API cũ và `AppContext`, cập nhật tài liệu kiến trúc | ⬜ | #51 |
 | FEAT-01 | 🟠 P1 | L | PWA: cài lên điện thoại, offline, thông báo đẩy | ⬜ | #52 |
@@ -163,7 +163,7 @@
 ### SEC-07 🟠 Không thu hồi được phiên đăng nhập
 - **Hiện tượng**: token HMAC tự chứa, không có cách vô hiệu hóa khi đổi mật khẩu hoặc đăng xuất mọi thiết bị.
 - **Cách sửa**: thêm `tokenVersion` vào người dùng và token; tăng khi đổi mật khẩu / "đăng xuất mọi nơi" (trùng hướng ARCH-10).
-- **Ghi chú**: nguồn: đánh giá 2026-12-09.
+- **Ghi chú**: ✅ 2026-12-10 cùng ARCH-10: `tokenVersion` trong tài khoản và token, `POST /api/v1/auth/logout-all` thu hồi mọi phiên. Dự án chưa có chức năng đổi mật khẩu; khi thêm thì gọi `AuthService.logoutEverywhere` sau khi đổi. Nút trên giao diện làm cùng ARCH-11 (frontend chuyển sang v1). Nguồn: đánh giá 2026-12-09.
 
 ### SEC-08 🟠 Lỗi 500 lộ thông tin nội bộ
 - **Vị trí**: [BaseJsonServlet.java:60](../src/main/java/com/flowplan/shared/http/BaseJsonServlet.java:60) trả `"Lỗi hệ thống: " + ex.getMessage()`.
