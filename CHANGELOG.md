@@ -18,6 +18,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Thay đổi
+- Trợ lý lịch tách thành `VietnameseScheduleParser`, `TimeDnaAnalyzer`, `FreeSlotFinder`; `SmartSchedulerService` chỉ còn là cửa vào (ARCH-07, #46).
 - Xác thực làm một lần trong filter cho `/api/*`; khi bắt buộc đăng nhập, request chưa đăng nhập trả 401 trước khi vào servlet (ARCH-10, #49).
 - Code backend chia gói theo tính năng `auth`, `schedule`, `assistant` (mỗi tính năng có web / application / domain / infrastructure) và `shared`; ArchUnit kiểm tra luật mới. Bỏ khai báo servlet cũ không dùng trong `web.xml` (ARCH-06, #45).
 - API `/api/v1` (tài khoản, sự kiện, bộ lịch, trợ lý lịch, health): router khai báo, DTO riêng, hợp đồng `openapi.yaml` có test kiểm tra, tài liệu Swagger UI tại `/docs`; API cũ giữ nguyên tới khi frontend chuyển (ARCH-05, #44).

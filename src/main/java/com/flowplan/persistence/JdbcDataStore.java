@@ -120,7 +120,7 @@ public class JdbcDataStore implements Closeable {
 
     /**
      * Bảng {@code fp_users} tạo trước SEC-07 chưa có cột {@code token_version}: thêm vào với giá trị 0. Kiểm tra qua
-     * metadata vì MySQL không hỗ trợ {@code ADD COLUMN IF NOT EXISTS}. Sẽ chuyển sang migration Flyway ở ARCH-08.
+     * metadata vì MySQL không hỗ trợ {@code ADD COLUMN IF NOT EXISTS}. Sẽ chuyển sang migration Flyway ở ARCH-09.
      */
     private static void addTokenVersionColumnIfMissing(Connection conn, Statement st) throws SQLException {
         for (String table : new String[] {"fp_users", "FP_USERS"}) {

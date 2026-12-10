@@ -30,7 +30,7 @@ Code chia theo **tính năng**, mỗi tính năng tự có các tầng của nó
 | `config/` | `AppConfig` (điểm duy nhất đọc biến môi trường, ARCH-01), `AppContext` (composition root, ARCH-02), `ApiV1` (ghép route của các tính năng thành `/api/v1`) |
 | `auth/` | Tài khoản và phiên: `domain` (`UserAccount`, `UserRepository`), `application` (`AuthService`, `LoginThrottle`), `infrastructure` (`JsonUserRepository`), `web` (`AuthServlet`, `AuthRoutes`, DTO) |
 | `schedule/` | Lịch và sự kiện: `domain` (`CalendarItem`, `UserCalendar`, `ExpandedOccurrence`, `ScheduleRepository`), `application` (`ScheduleService`, `ScheduleValidator`, `CalendarEngineService`, `UserWorkspaces`), `infrastructure` (`JsonFileScheduleRepository`), `web` (`EventServlet`, `CalendarServlet`, `WorkspaceResolver`, route, DTO) |
-| `assistant/` | Trợ lý lịch (Gõ nhanh tiếng Việt, Time DNA, khung giờ trống): `domain` (`ParsedSchedule`, `WeeklyTimeDna`, `FreeSlot`, `TimeConflict`), `application` (`SmartSchedulerService`), `web` (`SmartScheduleServlet`, `AssistantRoutes`, DTO) |
+| `assistant/` | Trợ lý lịch (Gõ nhanh tiếng Việt, Time DNA, khung giờ trống): `domain` (`ParsedSchedule`, `WeeklyTimeDna`, `FreeSlot`, `TimeConflict`), `application` (`VietnameseScheduleParser` cho Gõ nhanh, `TimeDnaAnalyzer` cho thống kê tuần và xung đột, `FreeSlotFinder` cho khe rảnh; `SmartSchedulerService` là cửa vào mỏng cho tầng web, ARCH-07), `web` (`SmartScheduleServlet`, `AssistantRoutes`, DTO) |
 | `persistence/` | `JdbcDataStore`: lưu chung cho mọi tính năng khi có `DATABASE_URL` |
 | `shared/` | Dùng chung, không biết tính năng nào: `error` (exception nghiệp vụ), `http` (`BaseJsonServlet`, `ProblemDetail`, `Router`, `ApiV1Servlet`, `DocsServlet`, `HealthServlet`), `http/filter` (3 filter), `json` (`JsonMapper`), `time` (`UserTime`), `storage` (`AtomicJsonFile`) |
 
@@ -108,7 +108,7 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
   `AuthService.authenticateRequest`.
 - Đăng xuất mọi nơi (SEC-07): mỗi người dùng có `tokenVersion`, token mang số đó; `POST /api/v1/auth/logout-all` tăng số
   này nên mọi token đã cấp (mọi thiết bị) bị từ chối từ request kế tiếp. Token trước SEC-07 (4 phần) tính là 0.
-  Database: cột `fp_users.token_version`, tự thêm vào bảng cũ lúc khởi động (sẽ chuyển sang Flyway ở ARCH-08).
+  Database: cột `fp_users.token_version`, tự thêm vào bảng cũ lúc khởi động (sẽ chuyển sang Flyway ở ARCH-09).
 - `shared/http/filter/SecurityHeadersFilter` (mọi phản hồi): CSP chỉ cho phép trang + GSAP (jsDelivr), Google Fonts, âm thanh mixkit;
   `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`; HSTS khi HTTPS. `style-src` còn
   `'unsafe-inline'` vì JS gán style trực tiếp. Thêm nguồn ngoài mới phải sửa CSP, không thì `ContentSecurityPolicyUiTest` đỏ.
@@ -138,4 +138,4 @@ Mọi chuỗi người dùng nhập phải qua `esc()` trước khi đưa vào `
 ## 7. Nợ kỹ thuật đã biết
 
 Xem `docs/ROADMAP.md` (mục SEC, TECH). Chính: file frontend lớn, cache-busting `?v=` sửa tay,
-chưa có migration DB, `SmartSchedulerService` quá lớn.
+chưa có migration DB.

@@ -31,6 +31,8 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 
 | File | Loại | Nội dung |
 |---|---|---|
+| `assistant/application/FreeSlotFinderTest` | Unit | Khe rảnh bỏ qua giờ bận và khe quá ngắn; khung gỡ xung đột gần nhất; ngày kín lịch không có khung (ARCH-07) |
+| `assistant/application/TimeDnaAnalyzerTest` | Unit | Hai việc trùng giờ thành xung đột kèm khung gợi ý; ngày từ 6 giờ bị đánh dấu quá tải (ARCH-07) |
 | `assistant/application/SmartSchedulerServiceTest` | Unit (không trình duyệt) | Bộ phân tích Gõ nhanh: ngày, giờ, lặp, địa điểm, task, Unicode NFD; hồi quy BUG-01 (TEST-01) |
 | `auth/application/AuthServiceSessionTest` | Unit (đồng hồ giả) | Gia hạn phiên giữ lựa chọn "Ghi nhớ", không vượt hạn tối đa (SEC-06) |
 | `architecture/ArchitectureTest` | Kiến trúc (ArchUnit) | Phân tầng trong từng tính năng, domain không biết servlet / JDBC, `shared` không phụ thuộc tính năng, schedule không phụ thuộc auth / assistant, chỉ filter xác thực đọc token, không vòng, không service locator, chỉ `AppConfig` đọc env, không gọi giờ hệ thống trực tiếp, log qua SLF4J (ARCH-03, ARCH-04, ARCH-06, ARCH-10) |
