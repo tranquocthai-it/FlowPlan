@@ -53,7 +53,7 @@
 | ARCH-09 | 🟡 P2 | L | Flyway + schema quan hệ + migrate dữ liệu | ✅ | #48 |
 | ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | ✅ | #49 |
 | ARCH-11 | 🟡 P2 | XL | Frontend: Vite + module + store, gọi `/api/v1` | ✅ | #50 |
-| ARCH-12 | 🟡 P2 | S | Xóa API cũ và `AppContext`, cập nhật tài liệu kiến trúc | ⬜ | #51 |
+| ARCH-12 | 🟡 P2 | S | Xóa API cũ và `AppContext`, cập nhật tài liệu kiến trúc | ✅ | #51 |
 | FEAT-01 | 🟠 P1 | L | PWA: cài lên điện thoại, offline, thông báo đẩy | ⬜ | #52 |
 | FEAT-02 | 🟠 P1 | L | Ghép Focus Room với Task + thống kê giờ tập trung | ⬜ | #53 |
 | FEAT-03 | 🟡 P2 | M | Kéo task vào khung giờ trống (time-blocking) | ⬜ | #54 |
@@ -97,7 +97,7 @@
 
 ### BUG-05 🟠 Server lấy ngày theo múi giờ máy chủ
 - **Hiện tượng**: `LocalDate.now()` dùng múi giờ của container (UTC trên Render); người dùng ở Việt Nam (UTC+7) đăng ký từ 0h đến 7h sáng sẽ nhận dữ liệu mẫu lệch một ngày.
-- **Vị trí**: [AuthServlet.java:65](../src/main/java/com/flowplan/auth/web/AuthServlet.java:65), [JsonFileScheduleRepository.java:158](../src/main/java/com/flowplan/schedule/infrastructure/JsonFileScheduleRepository.java:158)
+- **Vị trí**: `AuthServlet` (đã xóa ở ARCH-12, nay `AuthRoutes`), [JsonFileScheduleRepository.java:158](../src/main/java/com/flowplan/schedule/infrastructure/JsonFileScheduleRepository.java:158)
 - **Cách sửa**: client gửi ngày / múi giờ hiện tại, hoặc lưu `zoneId` của người dùng; server dùng `Clock` truyền vào (ARCH-01) thay cho `now()`.
 - **Ghi chú**: ✅ xong 2026-12-09 — `util/UserTime` (múi giờ `APP_TIMEZONE`, mặc định `Asia/Ho_Chi_Minh`) thay mọi `LocalDate.now()` và mốc cứng `2026-12-01` khi client không gửi ngày. Test: `UserTimeTest`.
 
@@ -140,7 +140,7 @@
 - **Ghi chú**: ✅ xong 2026-12-09 — `util/AtomicJsonFile`: ghi file tạm + `force` + đổi tên nguyên tử, giữ `.bak`; file hỏng đổi tên `.corrupt-<thời điểm>` rồi nạp từ `.bak` (trước đây file người dùng hỏng bị coi là rỗng và bị ghi đè ở lần lưu sau). Test: `AtomicJsonFileTest`, `JsonFileStorageRegressionTest`.
 
 ### SEC-03 🟠 Chưa giới hạn số lần đăng nhập sai
-- **Vị trí**: [AuthServlet.java:80](../src/main/java/com/flowplan/auth/web/AuthServlet.java:80)
+- **Vị trí**: `AuthServlet` (đã xóa ở ARCH-12, nay `AuthRoutes`)
 - **Cách sửa**: đếm lần sai theo email + IP; khóa tạm 5–15 phút sau 5 lần sai; trả HTTP 429.
 - **Ghi chú**: ✅ 2026-12-10 cùng ARCH-10: `service/LoginThrottle` khóa cặp email + địa chỉ 15 phút sau 5 lần sai trong 15 phút; API cũ và v1 trả 429 + `Retry-After`. Trạng thái trong bộ nhớ (một instance); sau proxy dùng chung một địa chỉ thì thành giới hạn theo email.
 
@@ -156,7 +156,7 @@
 
 ### SEC-06 🟠 `/api/auth/me` luôn gia hạn cookie 90 ngày
 - **Hiện tượng**: mỗi lần tải trang, `/me` cấp lại cookie với `rememberMe = true`, nên người dùng không chọn "Ghi nhớ" vẫn được phiên 90 ngày, và phiên tự kéo dài mãi.
-- **Vị trí**: [AuthServlet.java:29](../src/main/java/com/flowplan/auth/web/AuthServlet.java:29)
+- **Vị trí**: `AuthServlet` (đã xóa ở ARCH-12, nay `AuthRoutes`)
 - **Cách sửa**: lưu cờ `rememberMe` trong token; `/me` chỉ gia hạn theo đúng cờ đó và có hạn tối đa tuyệt đối (vd 30 ngày kể từ lúc đăng nhập).
 - **Ghi chú**: ✅ xong 2026-12-09 — token mang cờ ghi nhớ và thời điểm đăng nhập; `/me` gia hạn theo đúng cờ, tối đa 30 ngày kể từ lúc đăng nhập ("Ghi nhớ" đổi từ 90 xuống 30 ngày). Token cũ vẫn dùng được. Nguồn: đánh giá 2026-12-09. Test: `AuthServiceSessionTest`.
 
@@ -194,7 +194,7 @@
 
 ### TECH-04 🟡 Ảnh góc riêng lưu base64 trong bản ghi người dùng
 - **Hiện tượng**: `personalPhoto` (tới 1,5 MB base64) nằm trong `UserAccount`, bị đọc / ghi / trả về ở mọi thao tác liên quan đến người dùng.
-- **Vị trí**: [UserAccount.java](../src/main/java/com/flowplan/auth/domain/UserAccount.java), [AuthServlet.java:126](../src/main/java/com/flowplan/auth/web/AuthServlet.java:126)
+- **Vị trí**: [UserAccount.java](../src/main/java/com/flowplan/auth/domain/UserAccount.java), `AuthServlet` (đã xóa ở ARCH-12, nay `AuthRoutes`)
 - **Cách sửa**: tách ra bảng / file riêng và endpoint `GET /api/v1/me/photo`; nén ảnh phía client trước khi tải lên.
 - **Ghi chú**: nguồn: đánh giá 2026-12-09.
 

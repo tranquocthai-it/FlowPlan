@@ -23,16 +23,7 @@ public final class AuthenticationFilter extends HttpFilter {
 
     /** Đường dẫn mở cho người chưa đăng nhập (tính từ sau context path). */
     private static final Set<String> PUBLIC_PATHS = Set.of(
-            "/api/health",
-            "/api/auth/me",
-            "/api/auth/register",
-            "/api/auth/login",
-            "/api/auth/logout",
-            "/api/v1/health",
-            "/api/v1/auth/me",
-            "/api/v1/auth/register",
-            "/api/v1/auth/login",
-            "/api/v1/auth/logout");
+            "/api/v1/health", "/api/v1/auth/me", "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/logout");
 
     private final transient AuthService authService;
     private final boolean authRequired;

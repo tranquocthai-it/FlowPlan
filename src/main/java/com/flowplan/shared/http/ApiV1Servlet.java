@@ -7,8 +7,7 @@ import java.io.IOException;
 /**
  * Một servlet cho toàn bộ {@code /api/v1/*}: tìm route trong {@link Router} rồi gọi handler (ARCH-05).
  *
- * <p>Đường dẫn không tồn tại trả 404, sai phương thức trả 405 kèm header {@code Allow}; mọi lỗi theo problem+json
- * như API cũ.
+ * <p>Đường dẫn không tồn tại trả 404, sai phương thức trả 405 kèm header {@code Allow}; mọi lỗi theo problem+json.
  */
 public class ApiV1Servlet extends BaseJsonServlet {
 

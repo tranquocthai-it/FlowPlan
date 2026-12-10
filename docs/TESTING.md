@@ -40,7 +40,7 @@ mvn test -Dtest='*IntegrationTest' -Dflowplan.test.postgres=jdbc:postgresql://lo
 
 | File | Loại | Nội dung |
 |---|---|---|
-| `auth/web/UserTimeZoneTest` | HTTP thật (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng: đăng ký kèm múi giờ, mặc định máy chủ, đổi trong hồ sơ, múi giờ sai trả 400 (API cũ và v1) (ARCH-08) |
+| `auth/web/UserTimeZoneTest` | HTTP thật (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng: đăng ký kèm múi giờ, mặc định máy chủ, đổi trong hồ sơ, múi giờ sai trả 400 (ARCH-08) |
 | `persistence/JdbcDataStoreIntegrationTest` | Tích hợp (PostgreSQL 16 thật) | Flyway tạo schema cho database trống; database cũ được đánh mốc V1 rồi nâng cấp, giữ dữ liệu; database đã có cột mới vẫn nâng cấp được; khởi động lần hai không chạy lại; lưu / đọc tài khoản, sự kiện (ARCH-09) |
 | `persistence/RelationalEventsIntegrationTest` | Tích hợp (PostgreSQL 16 thật) | V3 chuyển sự kiện cũ từ `payload` sang cột thật không mất trường nào, có index `(user_id, start_date)`; lưu bằng version cũ bị từ chối; `saveItems` lỗi một bản thì hoàn tác cả lô; xóa sự kiện / bộ lịch xóa luôn ngày ngoại lệ (ARCH-09) |
 | `schedule/infrastructure/JsonFileOptimisticLockTest` | Unit | Chế độ file JSON: version bắt đầu 0 và tăng mỗi lần lưu, version cũ bị từ chối, không gửi version thì ghi đè (ARCH-09) |
@@ -56,16 +56,17 @@ mvn test -Dtest='*IntegrationTest' -Dflowplan.test.postgres=jdbc:postgresql://lo
 | `assistant/application/TimeDnaAnalyzerTest` | Unit | Hai việc trùng giờ thành xung đột kèm khung gợi ý; ngày từ 6 giờ bị đánh dấu quá tải (ARCH-07) |
 | `assistant/application/SmartSchedulerServiceTest` | Unit (không trình duyệt) | Bộ phân tích Gõ nhanh: ngày, giờ, lặp, địa điểm, task, Unicode NFD; hồi quy BUG-01 (TEST-01) |
 | `auth/application/AuthServiceSessionTest` | Unit (đồng hồ giả) | Gia hạn phiên giữ lựa chọn "Ghi nhớ", không vượt hạn tối đa (SEC-06) |
-| `architecture/ArchitectureTest` | Kiến trúc (ArchUnit) | Phân tầng trong từng tính năng, domain không biết servlet / JDBC, `shared` không phụ thuộc tính năng, schedule không phụ thuộc auth / assistant, chỉ filter xác thực đọc token, không vòng, không service locator, chỉ `AppConfig` đọc env, không gọi giờ hệ thống trực tiếp, log qua SLF4J (ARCH-03, ARCH-04, ARCH-06, ARCH-10) |
+| `architecture/ArchitectureTest` | Kiến trúc (ArchUnit) | Phân tầng trong từng tính năng, domain không biết servlet / JDBC, `shared` không phụ thuộc tính năng, schedule không phụ thuộc auth / assistant, chỉ filter xác thực đọc token, không vòng, không service locator, chỉ `AppConfig` đọc env, không gọi giờ hệ thống trực tiếp, log qua SLF4J, servlet chỉ nằm trong `shared.http` (ARCH-03, ARCH-04, ARCH-06, ARCH-10, ARCH-12) |
 | `shared/http/RouterTest` | Unit | Router khớp đường dẫn, tham số, ưu tiên route khai báo trước, 404 / 405 (ARCH-05) |
 | `config/OpenApiContractTest` | Hợp đồng API (HTTP thật) | 23 thao tác `/api/v1`: route, trường DTO và phản hồi thật (cả trường lồng nhau) khớp `openapi.yaml` (ARCH-05) |
 | `shared/http/DocsServletTest` | HTTP thật | `/docs` trả Swagger UI và spec, từ chối đường dẫn ngoài danh sách (ARCH-05) |
 | `auth/application/TokenVersionTest` | Unit (đồng hồ cố định) | Đăng xuất mọi nơi thu hồi mọi token, gia hạn không cứu token đã thu hồi, token 4 phần cũ tính là phiên bản 0 (SEC-07) |
-| `auth/web/AuthenticationFilterTest` | HTTP thật (bắt buộc đăng nhập) | Chưa đăng nhập: API dữ liệu cũ / v1 trả 401 problem+json, health và `auth/me` vẫn mở; `logout-all` thu hồi phiên thiết bị khác; `logout-all` cần đăng nhập (ARCH-10, SEC-07) |
+| `auth/web/AuthenticationFilterTest` | HTTP thật (bắt buộc đăng nhập) | Chưa đăng nhập: API dữ liệu v1 trả 401 problem+json, health và `auth/me` vẫn mở; `logout-all` thu hồi phiên thiết bị khác; `logout-all` cần đăng nhập (ARCH-10, SEC-07) |
 | `auth/application/LoginThrottleTest` | Unit | Khóa sau 5 lần sai, hết khóa sau 15 phút, đúng mật khẩu xóa bộ đếm, khác địa chỉ không bị khóa (SEC-03) |
 | `shared/http/filter/SecurityHeadersTest` | HTTP thật | CSP và header bảo mật trên trang / API / docs; HSTS chỉ khi HTTPS; đăng nhập bị khóa trả 429 (ARCH-10, SEC-03) |
 | `regression/ContentSecurityPolicyUiTest` | Giao diện | Trang chính, Gõ nhanh, Insights và `/docs` không bị CSP chặn (ARCH-10) |
-| `shared/http/ApiErrorResponseTest` | API (HTTP thật) | Lỗi 500 không lộ chi tiết, log có `requestId`; JSON hỏng trả 400; 404 / 400 dạng problem+json; header `X-Request-Id` (ARCH-04, SEC-08) |
+| `shared/http/LegacyApiRemovedTest` | HTTP thật | 9 đường API cũ (`/api/health`, `/api/auth/*`, `/api/events`, `/api/calendars`, `/api/schedule/*`) trả 404 problem+json; tạo sự kiện qua đường cũ không ghi gì, `/api/v1` vẫn chạy (ARCH-12) |
+| `shared/http/ApiErrorResponseTest` | API (HTTP thật) | Lỗi 500 (đồng hồ hỏng giả lập) không lộ chi tiết, log có `requestId`; JSON hỏng trả 400; 404 / 400 dạng problem+json; header `X-Request-Id` (ARCH-04, SEC-08) |
 | `config/CompositionRootTest` | Unit | Hai context độc lập, không gian người dùng mới và "hôm nay" dùng `Clock` truyền vào (ARCH-02) |
 | `config/AppConfigTest` | Unit | Đọc biến môi trường, giá trị mặc định, báo đủ lỗi; production thiếu database / `AUTH_SECRET` thì không khởi động; không lộ bí mật (ARCH-01, SEC-01, SEC-09) |
 | `shared/time/UserTimeTest` | Unit (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng, không theo UTC của máy chủ (BUG-05) |

@@ -12,10 +12,15 @@ import ch.qos.logback.core.read.ListAppender;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flowplan.FlowPlanServer;
+import com.flowplan.config.AppContext;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import org.slf4j.LoggerFactory;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
@@ -29,13 +34,14 @@ public class ApiErrorResponseTest {
 
     private final HttpClient http = HttpClient.newHttpClient();
     private final ListAppender<ILoggingEvent> logs = new ListAppender<>();
+    private final BreakableClock clock = new BreakableClock();
     private FlowPlanServer server;
     private String baseUrl;
 
     @BeforeClass
     public void startServer() throws Exception {
         server = new FlowPlanServer();
-        baseUrl = "http://localhost:" + server.start(0);
+        baseUrl = "http://localhost:" + server.start(AppContext.inMemory(clock), 0);
         logs.start();
         ((Logger) LoggerFactory.getLogger("com.flowplan")).addAppender(logs);
     }
@@ -49,17 +55,20 @@ public class ApiErrorResponseTest {
     @BeforeMethod
     public void clearLogs() {
         logs.list.clear();
+        clock.broken = false;
     }
 
     @Test(description = "SEC-08: lỗi 500 chỉ trả thông báo chung + requestId; chi tiết nằm trong log server")
     public void unexpectedErrorDoesNotLeakInternals() throws Exception {
-        // "text" là số: servlet ép kiểu sang String và ném ClassCastException (lỗi ngoài dự kiến).
-        HttpResponse<String> resp = post("/api/schedule/parse", "{\"text\": 5}");
+        // Đồng hồ hỏng: tính "hôm nay" ném IllegalStateException (lỗi ngoài dự kiến, không phải lỗi nghiệp vụ).
+        clock.broken = true;
+        HttpResponse<String> resp = get("/api/v1/assistant/insights", null);
 
         assertEquals(resp.statusCode(), 500);
         assertProblemJson(resp);
         assertFalse(resp.body().contains("java."), "không được lộ tên lớp Java: " + resp.body());
-        assertFalse(resp.body().contains("ClassCast"), resp.body());
+        assertFalse(resp.body().contains("IllegalState"), resp.body());
+        assertFalse(resp.body().contains(BreakableClock.SECRET), resp.body());
 
         String requestId = JSON.readTree(resp.body()).path("requestId").asText();
         ILoggingEvent logged = logs.list.stream()
@@ -67,12 +76,12 @@ public class ApiErrorResponseTest {
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("lỗi 500 phải được ghi log kèm stack trace"));
         assertEquals(logged.getMDCPropertyMap().get("requestId"), requestId);
-        assertEquals(logged.getThrowableProxy().getClassName(), ClassCastException.class.getName());
+        assertEquals(logged.getThrowableProxy().getClassName(), IllegalStateException.class.getName());
     }
 
     @Test(description = "ARCH-04: JSON hỏng là lỗi của client (400), không phải 500")
     public void malformedJsonIsBadRequest() throws Exception {
-        HttpResponse<String> resp = post("/api/events", "{\"title\": ");
+        HttpResponse<String> resp = post("/api/v1/events", "{\"title\": ");
 
         assertEquals(resp.statusCode(), 400);
         assertProblemJson(resp);
@@ -81,12 +90,12 @@ public class ApiErrorResponseTest {
 
     @Test(description = "ARCH-04: lỗi nghiệp vụ giữ mã HTTP, thông báo tiếng Việt và trường lỗi")
     public void knownErrorsKeepStatusAndDetail() throws Exception {
-        HttpResponse<String> notFound = get("/api/events/khong-ton-tai", null);
+        HttpResponse<String> notFound = get("/api/v1/events/khong-ton-tai", null);
         assertEquals(notFound.statusCode(), 404);
         assertProblemJson(notFound);
-        assertEquals(JSON.readTree(notFound.body()).path("instance").asText(), "/api/events/khong-ton-tai");
+        assertEquals(JSON.readTree(notFound.body()).path("instance").asText(), "/api/v1/events/khong-ton-tai");
 
-        HttpResponse<String> invalid = post("/api/events", "{\"title\": \"\"}");
+        HttpResponse<String> invalid = post("/api/v1/events", "{\"title\": \"\"}");
         assertEquals(invalid.statusCode(), 400);
         assertProblemJson(invalid);
         assertFalse(JSON.readTree(invalid.body()).path("field").asText().isBlank());
@@ -94,10 +103,10 @@ public class ApiErrorResponseTest {
 
     @Test(description = "ARCH-04: X-Request-Id hợp lệ từ client được giữ, giá trị lạ được thay")
     public void requestIdHeader() throws Exception {
-        HttpResponse<String> kept = get("/api/health", "abc-123_XYZ");
+        HttpResponse<String> kept = get("/api/v1/health", "abc-123_XYZ");
         assertEquals(kept.headers().firstValue("X-Request-Id").orElse(null), "abc-123_XYZ");
 
-        HttpResponse<String> replaced = get("/api/health", "bad id with spaces");
+        HttpResponse<String> replaced = get("/api/v1/health", "bad id with spaces");
         String id = replaced.headers().firstValue("X-Request-Id").orElse(null);
         assertNotNull(id);
         assertNotEquals(id, "bad id with spaces");
@@ -130,5 +139,29 @@ public class ApiErrorResponseTest {
             req.header("X-Request-Id", requestId);
         }
         return http.send(req.GET().build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    /** Đồng hồ thật, bật {@code broken} thì ném lỗi để giả một sự cố ngoài dự kiến phía server. */
+    private static final class BreakableClock extends Clock {
+        static final String SECRET = "chi-tiet-noi-bo-khong-duoc-lo";
+        volatile boolean broken;
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            if (broken) {
+                throw new IllegalStateException(SECRET);
+            }
+            return Instant.now();
+        }
     }
 }

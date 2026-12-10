@@ -61,21 +61,18 @@ public class SecurityHeadersTest {
                 .startsWith("max-age="));
     }
 
-    @Test(description = "SEC-03: 5 lần sai mật khẩu thì lần sau trả 429 kèm Retry-After, cả API cũ lẫn v1")
+    @Test(description = "SEC-03: 5 lần sai mật khẩu thì lần sau trả 429 kèm Retry-After, API v1")
     public void loginIsRateLimited() throws Exception {
         String register = "{\"fullName\":\"Trần Bình\",\"email\":\"binh.rl@example.com\",\"password\":\"MatKhau123!\"}";
         assertEquals(post("/api/v1/auth/register", register).statusCode(), 201);
 
         String wrong = "{\"email\":\"binh.rl@example.com\",\"password\":\"sai-mat-khau\"}";
-        for (int i = 0; i < 3; i++) {
-            assertEquals(post("/api/auth/login", wrong).statusCode(), 401);
-        }
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 5; i++) {
             assertEquals(post("/api/v1/auth/login", wrong).statusCode(), 401);
         }
 
         String right = "{\"email\":\"binh.rl@example.com\",\"password\":\"MatKhau123!\"}";
-        for (String path : new String[] {"/api/v1/auth/login", "/api/auth/login"}) {
+        for (String path : new String[] {"/api/v1/auth/login"}) {
             HttpResponse<String> locked = post(path, right);
             assertEquals(locked.statusCode(), 429, path);
             assertTrue(locked.headers().firstValue("Content-Type").orElse("").startsWith("application/problem+json"));

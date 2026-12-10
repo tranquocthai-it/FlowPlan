@@ -3,7 +3,6 @@ package com.flowplan.auth.web;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flowplan.FlowPlanServer;
 import com.flowplan.config.AppConfig;
@@ -81,24 +80,14 @@ public class UserTimeZoneTest {
         assertEquals(weekStart(session), "2026-12-07");
     }
 
-    @Test(description = "ARCH-08: múi giờ không tồn tại bị từ chối với lỗi trường timeZone, cả API cũ lẫn v1")
+    @Test(description = "ARCH-08: múi giờ không tồn tại bị từ chối với lỗi trường timeZone")
     public void invalidZoneRejected() throws Exception {
-        for (String path : new String[] {"/api/v1/auth/register", "/api/auth/register"}) {
+        for (String path : new String[] {"/api/v1/auth/register"}) {
             HttpResponse<String> resp =
                     send("POST", path, account("mars" + path.length() + "@example.com", "Mars/Base"), null);
             assertEquals(resp.statusCode(), 400, path + ": " + resp.body());
             assertEquals(json.readTree(resp.body()).path("field").asText(), "timeZone", path);
         }
-    }
-
-    @Test(description = "ARCH-08: API cũ cũng lưu múi giờ khi đăng ký (frontend hiện gọi API cũ)")
-    public void legacyRegisterStoresZone() throws Exception {
-        HttpResponse<String> created =
-                send("POST", "/api/auth/register", account("legacy@example.com", "Europe/Paris"), null);
-        assertEquals(created.statusCode(), 201, created.body());
-        JsonNode me = json.readTree(
-                send("GET", "/api/v1/auth/me", null, cookie(created)).body());
-        assertEquals(me.path("user").path("timeZone").asText(), "Europe/Paris");
     }
 
     private String weekStart(String session) throws Exception {

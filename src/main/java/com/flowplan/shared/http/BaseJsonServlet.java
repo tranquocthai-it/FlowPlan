@@ -20,18 +20,6 @@ public abstract class BaseJsonServlet extends HttpServlet {
 
     private static final Logger LOG = LoggerFactory.getLogger(BaseJsonServlet.class);
 
-    protected <T> T readBody(HttpServletRequest req, Class<T> clazz) throws IOException {
-        req.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        return JsonMapper.get().readValue(req.getInputStream(), clazz);
-    }
-
-    protected void writeJson(HttpServletResponse resp, int status, Object payload) throws IOException {
-        resp.setStatus(status);
-        resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        resp.setContentType("application/json; charset=UTF-8");
-        JsonMapper.get().writeValue(resp.getOutputStream(), payload);
-    }
-
     /** Trả lỗi dạng {@code application/problem+json} (RFC 9457) kèm mã tra cứu của request (ARCH-04). */
     protected void writeError(
             HttpServletRequest req, HttpServletResponse resp, int status, String field, String message)
@@ -86,18 +74,6 @@ public abstract class BaseJsonServlet extends HttpServlet {
                     null,
                     "Đã có lỗi phía máy chủ. Khi báo lỗi, vui lòng gửi kèm mã tra cứu " + requestId + ".");
         }
-    }
-
-    protected String[] pathSegments(HttpServletRequest req) {
-        String pathInfo = req.getPathInfo();
-        if (pathInfo == null || pathInfo.isBlank() || "/".equals(pathInfo)) {
-            return new String[0];
-        }
-        String trimmed = pathInfo.startsWith("/") ? pathInfo.substring(1) : pathInfo;
-        if (trimmed.endsWith("/")) {
-            trimmed = trimmed.substring(0, trimmed.length() - 1);
-        }
-        return trimmed.isEmpty() ? new String[0] : trimmed.split("/");
     }
 
     @FunctionalInterface

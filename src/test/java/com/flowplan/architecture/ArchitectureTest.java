@@ -157,4 +157,15 @@ public class ArchitectureTest {
                 .check(mainClasses);
         NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING.check(mainClasses);
     }
+
+    @Test(description = "ARCH-12: chỉ còn servlet chung trong shared.http; tính năng khai báo route cho /api/v1")
+    public void featuresDoNotDeclareServlets() {
+        ArchRule rule = noClasses()
+                .that()
+                .resideOutsideOfPackage("com.flowplan.shared.http..")
+                .should()
+                .beAssignableTo(jakarta.servlet.http.HttpServlet.class)
+                .because("API cũ đã bị xóa (ARCH-12); endpoint mới là route trong *Routes của tính năng");
+        rule.check(mainClasses);
+    }
 }

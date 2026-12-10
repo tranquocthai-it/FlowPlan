@@ -472,7 +472,7 @@ export function renderSidebar() {
         });
     });
 
-    // Thêm mới / Đổi màu / Xóa Bộ lịch (nối trực tiếp tới CalendarServlet)
+    // Thêm mới / Đổi màu / Xóa Bộ lịch (qua /api/v1/calendars)
     els.sidebar.querySelector('[data-testid="btn-add-calendar"]')?.addEventListener('click', (e) => {
         e.stopPropagation();
         state.isAddCalendarOpen = !state.isAddCalendarOpen;
