@@ -5,6 +5,7 @@ import com.flowplan.schedule.application.CalendarEngineService;
 import com.flowplan.schedule.domain.CalendarItem;
 import com.flowplan.schedule.domain.ExpandedOccurrence;
 import com.flowplan.schedule.domain.UserCalendar;
+import com.flowplan.shared.error.ValidationException;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -16,6 +17,9 @@ import java.util.regex.Pattern;
 
 /** Phân tích câu Gõ nhanh tiếng Việt thành lịch hoặc việc cần làm (TC-SCHEDULE-03, TC-SCHEDULE-04; ARCH-07). */
 public class VietnameseScheduleParser {
+
+    /** Độ dài tối đa của một câu Gõ nhanh; giới hạn cả thời gian chạy regex trên dữ liệu người dùng. */
+    public static final int MAX_INPUT_CHARS = 300;
 
     private static final Pattern TASK_HINT_PATTERN =
             Pattern.compile("(?iu)(?:^|\\s)(việc cần làm|task|nộp bài|nộp báo cáo|mua sắm|nhắc nhở)(?:\\s|$)");
@@ -108,6 +112,9 @@ public class VietnameseScheduleParser {
             List<CalendarItem> existingItems,
             List<UserCalendar> calendars) {
         String normalizedRaw = rawInput == null ? "" : Normalizer.normalize(rawInput.trim(), Normalizer.Form.NFC);
+        if (normalizedRaw.length() > MAX_INPUT_CHARS) {
+            throw new ValidationException("text", "Câu gõ nhanh tối đa " + MAX_INPUT_CHARS + " ký tự.");
+        }
         String text = normalizedRaw;
         String fallbackDate = (defaultDateStr == null || defaultDateStr.isBlank()) ? baseDateStr : defaultDateStr;
         String startDate = fallbackDate;
@@ -276,11 +283,11 @@ public class VietnameseScheduleParser {
         // Gợi ý buổi nếu chưa nhập giờ cụ thể
         if (!hasExplicitStart && !allDay) {
             String lowerText = text.toLowerCase(Locale.ROOT);
-            if (lowerText.matches(".*(?:^|\\s)sáng(?:\\s|$).*")) {
+            if (hasWord(lowerText, "sáng")) {
                 startMins = 8 * 60 + 30;
-            } else if (lowerText.matches(".*(?:^|\\s)chiều(?:\\s|$).*")) {
+            } else if (hasWord(lowerText, "chiều")) {
                 startMins = 14 * 60;
-            } else if (lowerText.matches(".*(?:^|\\s)tối(?:\\s|$).*")) {
+            } else if (hasWord(lowerText, "tối")) {
                 startMins = 19 * 60 + 30;
             }
         }
@@ -289,9 +296,7 @@ public class VietnameseScheduleParser {
             endMins = Math.min(23 * 60 + 55, startMins + Math.max(15, durationMins));
         }
 
-        String cleanTitle = text.replaceAll("\\s+", " ")
-                .replaceAll("^[-–,:\\s]+|[-–,:\\s]+$", "")
-                .trim();
+        String cleanTitle = stripEdgePunctuation(collapseWhitespace(text));
 
         ParsedSchedule result = new ParsedSchedule();
         result.setTitle(cleanTitle.isEmpty() ? normalizedRaw : cleanTitle);
@@ -323,6 +328,52 @@ public class VietnameseScheduleParser {
         }
 
         return result;
+    }
+
+    /** {@code word} đứng riêng (cách bằng khoảng trắng hoặc ở đầu / cuối câu); không dùng regex. */
+    private static boolean hasWord(String text, String word) {
+        for (String token : collapseWhitespace(text).split(" ")) {
+            if (token.equals(word)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Gộp mọi chuỗi khoảng trắng thành một dấu cách, bỏ khoảng trắng hai đầu; chạy tuyến tính. */
+    private static String collapseWhitespace(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        boolean pendingSpace = false;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (Character.isWhitespace(c)) {
+                pendingSpace = out.length() > 0;
+            } else {
+                if (pendingSpace) {
+                    out.append(' ');
+                    pendingSpace = false;
+                }
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    /** Bỏ gạch nối, dấu phẩy, hai chấm và khoảng trắng thừa ở hai đầu tiêu đề. */
+    private static String stripEdgePunctuation(String text) {
+        int start = 0;
+        int end = text.length();
+        while (start < end && isEdgeChar(text.charAt(start))) {
+            start++;
+        }
+        while (end > start && isEdgeChar(text.charAt(end - 1))) {
+            end--;
+        }
+        return text.substring(start, end);
+    }
+
+    private static boolean isEdgeChar(char c) {
+        return c == '-' || c == '–' || c == ',' || c == ':' || Character.isWhitespace(c);
     }
 
     private boolean hasTimeMarker(String matched) {
