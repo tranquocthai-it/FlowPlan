@@ -16,6 +16,8 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.spec.KeySpec;
 import java.time.Clock;
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.Base64;
 import java.util.Locale;
 import java.util.Optional;
@@ -98,6 +100,12 @@ public class AuthService {
     }
 
     public UserAccount register(String fullName, String email, String password) {
+        return register(fullName, email, password, null);
+    }
+
+    /** Đăng ký kèm múi giờ IANA của trình duyệt (ARCH-08); trống là theo máy chủ, sai thì báo lỗi trường timeZone. */
+    public UserAccount register(String fullName, String email, String password, String timeZone) {
+        String zone = normalizeTimeZone(timeZone);
         String cleanName = fullName == null ? "" : fullName.trim();
         if (cleanName.length() < 2) {
             throw new ValidationException("fullName", "Vui lòng nhập họ và tên (ít nhất 2 ký tự).");
@@ -129,7 +137,32 @@ public class AuthService {
                     hashPassword(password),
                     AVATAR_COLORS[colorIdx],
                     clock.instant().toString());
+            account.setTimeZone(zone);
             return userRepository.save(account);
+        }
+    }
+
+    /**
+     * Chuẩn hóa múi giờ người dùng chọn: trống trả {@code null} (theo máy chủ), tên IANA hợp lệ trả tên chuẩn, sai thì ném
+     * {@link ValidationException} trường {@code timeZone}.
+     */
+    public static String normalizeTimeZone(String timeZone) {
+        if (timeZone == null || timeZone.isBlank()) {
+            return null;
+        }
+        try {
+            return ZoneId.of(timeZone.trim()).getId();
+        } catch (DateTimeException ex) {
+            throw new ValidationException("timeZone", "Múi giờ không hợp lệ, ví dụ đúng: Asia/Ho_Chi_Minh.");
+        }
+    }
+
+    /** Múi giờ đã lưu của người dùng, {@code null} nếu chưa chọn hoặc dữ liệu cũ không đọc được. */
+    public static ZoneId zoneOf(UserAccount user) {
+        try {
+            return user.getTimeZone() == null ? null : ZoneId.of(user.getTimeZone());
+        } catch (DateTimeException ex) {
+            return null;
         }
     }
 

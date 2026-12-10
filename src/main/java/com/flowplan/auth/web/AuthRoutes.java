@@ -50,8 +50,10 @@ public final class AuthRoutes {
 
     private void registerAccount(RouteContext ctx) throws Exception {
         RegisterRequest body = ctx.body(RegisterRequest.class, RegisterRequest.EMPTY);
-        String baseDate = isBlank(body.baseDate()) ? userTime.today().toString() : body.baseDate();
-        UserAccount created = auth.register(body.fullName(), body.email(), body.password());
+        UserAccount created = auth.register(body.fullName(), body.email(), body.password(), body.timeZone());
+        String baseDate = isBlank(body.baseDate())
+                ? userTime.today(AuthService.zoneOf(created)).toString()
+                : body.baseDate();
         workspaces.forUser(created.getId()).seedFreshUserWorkspace(baseDate);
         auth.issueSessionCookie(ctx.request(), ctx.response(), created, rememberMe(body.rememberMe()));
         ctx.created(session(created));
@@ -99,6 +101,9 @@ public final class AuthRoutes {
                 caption = caption.substring(0, MAX_CAPTION_CHARS);
             }
             updated.setPhotoCaption(caption.isEmpty() ? null : caption);
+        }
+        if (body.timeZone() != null) {
+            updated.setTimeZone(AuthService.normalizeTimeZone(body.timeZone()));
         }
         ctx.ok(UserDto.from(auth.saveProfile(updated)));
     }

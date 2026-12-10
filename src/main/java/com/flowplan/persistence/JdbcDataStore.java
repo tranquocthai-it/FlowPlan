@@ -90,10 +90,12 @@ public class JdbcDataStore implements Closeable {
                         created_at VARCHAR(64) NOT NULL,
                         personal_photo TEXT,
                         photo_caption VARCHAR(160),
-                        token_version INT DEFAULT 0 NOT NULL
+                        token_version INT DEFAULT 0 NOT NULL,
+                        time_zone VARCHAR(64)
                     )
                     """);
-            addTokenVersionColumnIfMissing(conn, st);
+            addUserColumnIfMissing(conn, st, "token_version", "INT DEFAULT 0 NOT NULL");
+            addUserColumnIfMissing(conn, st, "time_zone", "VARCHAR(64)");
             st.executeUpdate("""
                     CREATE TABLE IF NOT EXISTS fp_calendars (
                         user_id VARCHAR(64) NOT NULL,
@@ -119,21 +121,23 @@ public class JdbcDataStore implements Closeable {
     }
 
     /**
-     * Bảng {@code fp_users} tạo trước SEC-07 chưa có cột {@code token_version}: thêm vào với giá trị 0. Kiểm tra qua
-     * metadata vì MySQL không hỗ trợ {@code ADD COLUMN IF NOT EXISTS}. Sẽ chuyển sang migration Flyway ở ARCH-09.
+     * Bảng {@code fp_users} tạo trước SEC-07 / ARCH-08 chưa có cột {@code token_version}, {@code time_zone}: thêm vào.
+     * Kiểm tra qua metadata vì MySQL không hỗ trợ {@code ADD COLUMN IF NOT EXISTS}. Sẽ chuyển sang migration Flyway ở
+     * ARCH-09.
      */
-    private static void addTokenVersionColumnIfMissing(Connection conn, Statement st) throws SQLException {
+    private static void addUserColumnIfMissing(Connection conn, Statement st, String column, String definition)
+            throws SQLException {
         for (String table : new String[] {"fp_users", "FP_USERS"}) {
             try (ResultSet columns = conn.getMetaData().getColumns(null, null, table, null)) {
                 boolean tableFound = false;
                 while (columns.next()) {
                     tableFound = true;
-                    if ("token_version".equalsIgnoreCase(columns.getString("COLUMN_NAME"))) {
+                    if (column.equalsIgnoreCase(columns.getString("COLUMN_NAME"))) {
                         return;
                     }
                 }
                 if (tableFound) {
-                    st.executeUpdate("ALTER TABLE fp_users ADD COLUMN token_version INT DEFAULT 0 NOT NULL");
+                    st.executeUpdate("ALTER TABLE fp_users ADD COLUMN " + column + " " + definition);
                     return;
                 }
             }
@@ -199,7 +203,7 @@ public class JdbcDataStore implements Closeable {
                 return Optional.empty();
             }
             String sql =
-                    "SELECT id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption, token_version FROM fp_users WHERE id = ?";
+                    "SELECT id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption, token_version, time_zone FROM fp_users WHERE id = ?";
             try (Connection conn = dataSource.getConnection();
                     PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, id);
@@ -220,7 +224,7 @@ public class JdbcDataStore implements Closeable {
                 return Optional.empty();
             }
             String sql =
-                    "SELECT id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption, token_version FROM fp_users WHERE LOWER(email) = ?";
+                    "SELECT id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption, token_version, time_zone FROM fp_users WHERE LOWER(email) = ?";
             try (Connection conn = dataSource.getConnection();
                     PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, normalizedEmail.trim().toLowerCase(Locale.ROOT));
@@ -239,12 +243,12 @@ public class JdbcDataStore implements Closeable {
         public UserAccount save(UserAccount user) {
             String updateSql = """
                     UPDATE fp_users
-                    SET email = ?, full_name = ?, password_hash = ?, avatar_color = ?, created_at = ?, personal_photo = ?, photo_caption = ?, token_version = ?
+                    SET email = ?, full_name = ?, password_hash = ?, avatar_color = ?, created_at = ?, personal_photo = ?, photo_caption = ?, token_version = ?, time_zone = ?
                     WHERE id = ?
                     """;
             String insertSql = """
-                    INSERT INTO fp_users (id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption, token_version)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO fp_users (id, email, full_name, password_hash, avatar_color, created_at, personal_photo, photo_caption, token_version, time_zone)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """;
             try (Connection conn = dataSource.getConnection()) {
                 try (PreparedStatement up = conn.prepareStatement(updateSql)) {
@@ -256,7 +260,8 @@ public class JdbcDataStore implements Closeable {
                     up.setString(6, user.getPersonalPhoto());
                     up.setString(7, user.getPhotoCaption());
                     up.setInt(8, user.getTokenVersion());
-                    up.setString(9, user.getId());
+                    up.setString(9, user.getTimeZone());
+                    up.setString(10, user.getId());
                     if (up.executeUpdate() > 0) {
                         return user.copy();
                     }
@@ -271,6 +276,7 @@ public class JdbcDataStore implements Closeable {
                     ins.setString(7, user.getPersonalPhoto());
                     ins.setString(8, user.getPhotoCaption());
                     ins.setInt(9, user.getTokenVersion());
+                    ins.setString(10, user.getTimeZone());
                     ins.executeUpdate();
                 }
                 return user.copy();
@@ -290,6 +296,7 @@ public class JdbcDataStore implements Closeable {
             acc.setPersonalPhoto(rs.getString("personal_photo"));
             acc.setPhotoCaption(rs.getString("photo_caption"));
             acc.setTokenVersion(rs.getInt("token_version"));
+            acc.setTimeZone(rs.getString("time_zone"));
             return acc;
         }
     }

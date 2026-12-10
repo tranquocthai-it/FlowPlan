@@ -15,6 +15,8 @@ public class UserAccount {
     private String photoCaption;
     /** Tăng khi "đăng xuất mọi nơi"; token mang số khác bị từ chối (SEC-07). */
     private int tokenVersion;
+    /** Múi giờ IANA của người dùng, vd "Asia/Ho_Chi_Minh"; null là theo máy chủ (ARCH-08). */
+    private String timeZone;
 
     public UserAccount() {}
 
@@ -33,6 +35,7 @@ public class UserAccount {
         cloned.setPersonalPhoto(personalPhoto);
         cloned.setPhotoCaption(photoCaption);
         cloned.setTokenVersion(tokenVersion);
+        cloned.setTimeZone(timeZone);
         return cloned;
     }
 
@@ -45,6 +48,7 @@ public class UserAccount {
         map.put("createdAt", createdAt);
         map.put("personalPhoto", personalPhoto);
         map.put("photoCaption", photoCaption);
+        map.put("timeZone", timeZone);
         return map;
     }
 
@@ -118,5 +122,13 @@ public class UserAccount {
 
     public void setTokenVersion(int tokenVersion) {
         this.tokenVersion = tokenVersion;
+    }
+
+    public String getTimeZone() {
+        return timeZone;
+    }
+
+    public void setTimeZone(String timeZone) {
+        this.timeZone = timeZone;
     }
 }

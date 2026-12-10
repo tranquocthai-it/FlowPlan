@@ -73,11 +73,11 @@ public class AuthServlet extends BaseJsonServlet {
                 String password = str(payload.get("password"));
                 boolean rememberMe = boolOrTrue(payload.get("rememberMe"));
                 String baseDate = str(payload.get("baseDate"));
+                UserAccount created = auth.register(fullName, email, password, str(payload.get("timeZone")));
                 if (baseDate.isEmpty()) {
-                    baseDate = userTime.today().toString();
+                    baseDate = userTime.today(AuthService.zoneOf(created)).toString();
                 }
 
-                UserAccount created = auth.register(fullName, email, password);
                 workspaces.forUser(created.getId()).seedFreshUserWorkspace(baseDate);
                 auth.issueSessionCookie(req, resp, created, rememberMe);
 

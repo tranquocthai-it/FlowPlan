@@ -1,5 +1,5 @@
-import { api } from './api.js?v=20261210-1';
-import { getUserInitials, renderAuthScreen } from './auth.js?v=20261210-1';
+import { api } from './api.js?v=20261210-2';
+import { getUserInitials, renderAuthScreen } from './auth.js?v=20261210-2';
 import {
     WEEKDAY_SHORT,
     addDays,
@@ -20,7 +20,7 @@ import {
     renderEventModal,
     renderInsightsDrawer,
     renderMagicModal,
-} from './modals.js?v=20261210-1';
+} from './modals.js?v=20261210-2';
 import {
     animateDropdownMenu,
     animateGhostExit,

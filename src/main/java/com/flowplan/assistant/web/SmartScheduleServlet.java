@@ -8,6 +8,7 @@ import com.flowplan.schedule.application.ScheduleService;
 import com.flowplan.schedule.domain.CalendarItem;
 import com.flowplan.schedule.web.WorkspaceResolver;
 import com.flowplan.shared.http.BaseJsonServlet;
+import com.flowplan.shared.http.CurrentUser;
 import com.flowplan.shared.time.UserTime;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -45,7 +46,7 @@ public class SmartScheduleServlet extends BaseJsonServlet {
             }
             String date = req.getParameter("date");
             if (date == null || date.isBlank()) {
-                date = userTime.today().toString();
+                date = CurrentUser.today(req, userTime).toString();
             }
 
             if ("insights".equals(segments[0])) {
@@ -88,8 +89,8 @@ public class SmartScheduleServlet extends BaseJsonServlet {
                 @SuppressWarnings("unchecked")
                 Map<String, String> payload = readBody(req, Map.class);
                 String text = payload.getOrDefault("text", "");
-                String baseDate =
-                        payload.getOrDefault("baseDate", userTime.today().toString());
+                String baseDate = payload.getOrDefault(
+                        "baseDate", CurrentUser.today(req, userTime).toString());
                 String defaultDate = payload.getOrDefault("defaultDate", baseDate);
                 ParsedSchedule parsed = smartScheduler.parseVietnameseScheduleText(
                         text, baseDate, defaultDate, svc.listItems(null), svc.listCalendars());

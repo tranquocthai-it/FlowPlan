@@ -41,4 +41,9 @@ public final class UserTime {
     public LocalDate today() {
         return LocalDate.now(clock.withZone(zone));
     }
+
+    /** "Hôm nay" theo múi giờ của một người dùng; {@code null} thì dùng múi giờ mặc định của máy chủ (ARCH-08). */
+    public LocalDate today(ZoneId userZone) {
+        return LocalDate.now(clock.withZone(userZone == null ? zone : userZone));
+    }
 }

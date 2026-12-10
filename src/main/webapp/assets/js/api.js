@@ -1,3 +1,12 @@
+/** Múi giờ IANA của trình duyệt (vd "Asia/Ho_Chi_Minh"), gửi khi đăng ký để server tính "hôm nay" đúng (ARCH-08). */
+function browserTimeZone() {
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+    } catch {
+        return null;
+    }
+}
+
 export class ApiError extends Error {
     constructor(status, message, field = null, requestId = null) {
         super(message);
@@ -47,7 +56,7 @@ export const api = {
     registerAccount(fullName, email, password, rememberMe = true, baseDate = null) {
         return request('api/auth/register', {
             method: 'POST',
-            body: JSON.stringify({ fullName, email, password, rememberMe, baseDate }),
+            body: JSON.stringify({ fullName, email, password, rememberMe, baseDate, timeZone: browserTimeZone() }),
         });
     },
 
