@@ -13,8 +13,8 @@ import java.util.Locale;
 /**
  * Header bảo mật cho mọi phản hồi (ARCH-10).
  *
- * <p>CSP chỉ cho phép tài nguyên của chính trang, cộng các nguồn ngoài frontend đang dùng: GSAP (jsDelivr), font
- * Google, âm thanh Phòng Tập Trung (mixkit). {@code style-src 'unsafe-inline'} còn cần vì JS gán style trực tiếp
+ * <p>CSP chỉ cho phép tài nguyên của chính trang, cộng các nguồn ngoài frontend đang dùng: font Google, âm thanh
+ * Phòng Tập Trung (mixkit). Script chỉ từ chính trang: GSAP được Vite đóng gói cùng ứng dụng (ARCH-11). {@code style-src 'unsafe-inline'} còn cần vì JS gán style trực tiếp
  * (TECH-03); bỏ được sau ARCH-11. HSTS chỉ gửi khi request đến qua HTTPS (trực tiếp hoặc proxy báo
  * {@code X-Forwarded-Proto}).
  */
@@ -23,7 +23,7 @@ public class SecurityHeadersFilter implements Filter {
     static final String CONTENT_SECURITY_POLICY = String.join(
             "; ",
             "default-src 'self'",
-            "script-src 'self' https://cdn.jsdelivr.net",
+            "script-src 'self'",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com",
             "img-src 'self' data: blob:",

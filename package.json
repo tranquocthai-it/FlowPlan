@@ -1,22 +1,29 @@
 {
   "name": "flowplan-frontend",
   "private": true,
-  "description": "Công cụ kiểm tra chất lượng cho frontend của FlowPlan (không đóng gói, không chạy lúc runtime).",
+  "description": "Giao diện FlowPlan: Vite build từ src/main/frontend ra target/webapp (ARCH-11, ADR 0006).",
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
-    "lint": "eslint src/main/webapp/assets/js",
-    "lint:fix": "eslint --fix src/main/webapp/assets/js",
-    "format": "prettier --write \"src/main/webapp/assets/**/*.{js,css}\"",
-    "format:check": "prettier --check \"src/main/webapp/assets/**/*.{js,css}\""
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src/main/frontend",
+    "lint:fix": "eslint --fix src/main/frontend",
+    "format": "prettier --write \"src/main/frontend/src/**/*.{js,css}\" vite.config.js",
+    "format:check": "prettier --check \"src/main/frontend/src/**/*.{js,css}\" vite.config.js"
+  },
+  "dependencies": {
+    "gsap": "3.15.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "eslint": "10.0.1",
     "globals": "17.15.0",
-    "prettier": "3.10.2"
+    "prettier": "3.10.2",
+    "vite": "8.4.2"
   }
 }

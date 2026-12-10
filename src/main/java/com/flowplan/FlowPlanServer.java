@@ -16,10 +16,12 @@ import com.flowplan.shared.http.HealthServlet;
 import com.flowplan.shared.http.filter.ApiEncodingAndCorsFilter;
 import com.flowplan.shared.http.filter.RequestIdFilter;
 import com.flowplan.shared.http.filter.SecurityHeadersFilter;
+import com.flowplan.shared.http.filter.StaticCacheFilter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.util.List;
 import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.servlets.DefaultServlet;
@@ -95,6 +97,18 @@ public class FlowPlanServer {
         ctx.addMimeMapping("woff2", "font/woff2");
         ctx.addMimeMapping("woff", "font/woff");
 
+        // Cache cho file tĩnh: file có mã băm cache một năm, còn lại (index.html) luôn hỏi lại server (ARCH-11)
+        FilterDef cacheDef = new FilterDef();
+        cacheDef.setFilterName("StaticCacheFilter");
+        cacheDef.setFilter(new StaticCacheFilter());
+        cacheDef.setFilterClass(StaticCacheFilter.class.getName());
+        ctx.addFilterDef(cacheDef);
+
+        FilterMap cacheMap = new FilterMap();
+        cacheMap.setFilterName("StaticCacheFilter");
+        cacheMap.addURLPattern("/*");
+        ctx.addFilterMap(cacheMap);
+
         // Header bảo mật (CSP, nosniff, chặn iframe, HSTS khi HTTPS) cho mọi phản hồi (ARCH-10)
         FilterDef securityDef = new FilterDef();
         securityDef.setFilterName("SecurityHeadersFilter");
@@ -143,7 +157,7 @@ public class FlowPlanServer {
         authMap.addURLPattern("/api/*");
         ctx.addFilterMap(authMap);
 
-        // Đăng ký DefaultServlet phục vụ giao diện Web tĩnh trong src/main/webapp
+        // Đăng ký DefaultServlet phục vụ giao diện đã build (target/webapp, ARCH-11)
         Tomcat.addServlet(ctx, "default", new DefaultServlet()).setLoadOnStartup(1);
         ctx.addServletMappingDecoded("/", "default");
 
@@ -229,20 +243,18 @@ public class FlowPlanServer {
         }
     }
 
-    private Path resolveWebappDir() {
-        Path direct = Path.of("src", "main", "webapp");
-        if (Files.isDirectory(direct)) {
-            return direct;
+    /**
+     * Thư mục giao diện đã build (ARCH-11): {@code target/webapp} khi chạy từ mã nguồn (Maven gọi Vite ở
+     * {@code generate-resources}), {@code webapp} hoặc {@code /app/webapp} khi chạy bản đóng gói / Docker.
+     */
+    static Path resolveWebappDir() {
+        for (Path candidate : List.of(Path.of("target", "webapp"), Path.of("webapp"), Path.of("/app/webapp"))) {
+            if (Files.isRegularFile(candidate.resolve("index.html"))) {
+                return candidate;
+            }
         }
-        Path packaged = Path.of("webapp");
-        if (Files.isDirectory(packaged)) {
-            return packaged;
-        }
-        Path dockerWebapp = Path.of("/app/webapp");
-        if (Files.isDirectory(dockerWebapp)) {
-            return dockerWebapp;
-        }
-        return Path.of(System.getProperty("user.dir"), "src", "main", "webapp");
+        throw new IllegalStateException("Chưa có giao diện đã build (target/webapp/index.html). Chạy"
+                + " `./mvnw generate-resources` (hoặc `npm ci && npm run build`) rồi khởi động lại.");
     }
 
     public static void main(String[] args) throws Exception {

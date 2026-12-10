@@ -1,5 +1,5 @@
-import { api } from './api.js?v=20261210-3';
-import { getUserInitials, renderAuthScreen } from './auth.js?v=20261210-3';
+import { api } from './api.js';
+import { getUserInitials, renderAuthScreen } from './auth.js';
 import {
     WEEKDAY_SHORT,
     addDays,
@@ -12,15 +12,10 @@ import {
     getStartOfWeek,
     parseDateStr,
     parseTimeToMinutes,
-} from './calendar-engine.js?v=20261207-1';
-import { FocusRoomController } from './focus-room.js?v=20261207-1';
-import { icon } from './icons.js?v=20261207-25';
-import {
-    renderDetailPopover,
-    renderEventModal,
-    renderInsightsDrawer,
-    renderMagicModal,
-} from './modals.js?v=20261210-3';
+} from './calendar-engine.js';
+import { FocusRoomController } from './focus-room.js';
+import { icon } from './icons.js';
+import { renderDetailPopover, renderEventModal, renderInsightsDrawer, renderMagicModal } from './modals.js';
 import {
     animateDropdownMenu,
     animateGhostExit,
@@ -34,16 +29,16 @@ import {
     capturePillState,
     mountSlidingPill,
     tweenFromTo,
-} from './motion.js?v=20261207-22';
-import { loadPreferences, savePreferences } from './preferences.js?v=20261207-1';
-import { animateTimeGridDensity, renderTimeGridView, updateLiveNowLineInDom } from './time-grid.js?v=20261207-24';
+} from './motion.js';
+import { loadPreferences, savePreferences } from './preferences.js';
+import { animateTimeGridDensity, renderTimeGridView, updateLiveNowLineInDom } from './time-grid.js';
 import {
     renderMonthView,
     renderScheduleAgendaView,
     renderSearchResultsView,
     renderTasksBoardView,
     renderYearView,
-} from './views.js?v=20261207-8';
+} from './views.js';
 
 const prefs = loadPreferences();
 const initialClock = getLiveClockState();

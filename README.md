@@ -42,7 +42,7 @@ src/
 │   │   ├── service/              # Nghiệp vụ, xác thực, trợ lý lịch thông minh
 │   │   ├── servlet/              # REST API
 │   │   └── util/
-│   └── webapp/                   # Giao diện (index.html, assets/css, assets/js)
+│   └── frontend/                 # Giao diện: index.html + src/ (JS module, styles/), Vite build ra target/webapp
 └── test/java/com/flowplan/       # GridTest, ScheduleTest, StudioTest
 ```
 
@@ -56,7 +56,12 @@ src/
 
 Mở trình duyệt tại <http://localhost:8080>.
 
-Hoặc mở dự án bằng IntelliJ IDEA và chạy lớp `com.flowplan.FlowPlanServer`.
+Lần build đầu Maven tự tải Node vào `target/node` rồi build giao diện bằng Vite ra `target/webapp` (ARCH-11), không
+cần cài Node. Chạy lớp `com.flowplan.FlowPlanServer` từ IntelliJ IDEA cũng được, sau khi đã chạy một lần
+`./mvnw generate-resources` (hoặc `npm ci && npm run build`) để có `target/webapp`.
+
+Sửa giao diện có tải lại tức thì: chạy backend như trên, rồi `npm run dev` và mở <http://localhost:5173>
+(dev server chuyển `/api`, `/docs` sang cổng 8080).
 
 ### Chạy bằng Docker
 

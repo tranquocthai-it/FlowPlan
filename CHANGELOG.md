@@ -22,6 +22,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Thay đổi
+- Giao diện build bằng Vite (Maven tự tải Node và build ở `generate-resources`): mã nguồn ở `src/main/frontend`, bản build ở `target/webapp`; tên file có mã băm thay cho `?v=` sửa tay, file có mã băm cache một năm; GSAP đóng gói cùng ứng dụng thay vì tải từ CDN, CSP chỉ cho script của chính trang. Bỏ `web.xml` không dùng (ARCH-11 phần 2, TECH-01).
 - Giao diện chuyển sang gọi API `/api/v1`; v1 thêm bỏ / khôi phục một buổi lặp (`/events/{id}/exclusions`) và tạo lại sự kiện vừa xóa giữ đúng mã cũ (ARCH-11 phần 1, #50).
 - Sự kiện trong PostgreSQL / MySQL lưu ở bảng `fp_events` có cột thật (ngày `DATE`, giờ `TIME`, `version`) và bảng `fp_event_occurrence_overrides` (ngày đã xong, ngày tách chuỗi); migration V3 chuyển dữ liệu từ cột `payload` cũ. Dời một buổi của chuỗi lặp và xóa bộ lịch chạy trong một transaction (ARCH-09 phần 2, #48).
 - Schema database do Flyway quản lý (`db/migration`), có test tích hợp trên PostgreSQL thật bằng Testcontainers (ARCH-09 phần 1, #48).

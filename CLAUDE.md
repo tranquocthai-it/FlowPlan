@@ -38,6 +38,8 @@ File này được nạp tự động ở đầu mỗi phiên làm việc. Đọ
 ./mvnw spotless:apply                 # tự định dạng code Java trước khi commit
 ./mvnw test -Dtest=ScheduleTest       # chạy một file test
 npm ci                                # cài ESLint + Prettier (lần đầu)
+npm run dev                           # dev server Vite :5173 (chạy kèm backend :8080), tải lại tức thì
+npm run build                         # build giao diện ra target/webapp (Maven tự làm ở generate-resources)
 npm run lint                          # ESLint cho JS frontend
 npm run format                        # Prettier định dạng JS/CSS trước khi commit
 ```
