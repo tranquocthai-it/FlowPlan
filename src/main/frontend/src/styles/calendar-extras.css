@@ -1,0 +1,231 @@
+/* ==========================================================================
+   VẠCH CAM THỜI GIAN THỰC + QUẢN LÝ BỘ LỊCH + TRƯỜNG SỰ KIỆN ĐẦY ĐỦ + .ICS
+   ========================================================================== */
+
+.now-time-badge {
+    position: absolute;
+    left: 8px;
+    top: -9px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #f97316;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 18px;
+    box-shadow: 0 2px 8px -1px rgba(249, 115, 22, 0.55);
+    pointer-events: none;
+}
+
+.allday-row {
+    display: grid;
+    padding-right: var(--grid-sbw, 0px);
+    border-bottom: 1px solid var(--border-grid);
+    background: var(--bg-panel);
+    min-height: 30px;
+}
+
+.allday-cell {
+    border-left: 1px solid var(--border-grid);
+    padding: 3px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.allday-chip {
+    width: 100%;
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-add-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-soft);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.cal-add-btn:hover {
+    background: var(--sky-soft);
+    border-color: var(--sky-400);
+    color: var(--sky-600);
+}
+
+.cal-item-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cal-item-wrap {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.cal-manage-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    opacity: 0;
+    transition:
+        opacity 0.15s ease,
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.cal-item-wrap:hover .cal-manage-btn,
+.cal-manage-btn.active {
+    opacity: 1;
+}
+
+.cal-manage-btn:hover,
+.cal-manage-btn.active {
+    background: var(--bg-subtle);
+    color: var(--sky-600);
+}
+
+.cal-inline-card {
+    margin: 2px 0 6px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cal-delete-btn {
+    width: 100%;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(225, 29, 72, 0.1);
+    color: var(--rose-500);
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.cal-delete-btn:hover {
+    background: rgba(225, 29, 72, 0.18);
+}
+
+.color-swatch-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.color-swatch-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.color-swatch-btn.auto {
+    width: auto;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-soft);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.color-swatch-btn.active {
+    transform: scale(1.12);
+    box-shadow:
+        0 0 0 2px var(--bg-panel),
+        0 0 0 4px var(--sky-500);
+}
+
+.color-swatch-btn.auto.active {
+    transform: none;
+    background: var(--sky-soft);
+    border-color: var(--sky-400);
+    color: var(--sky-soft-text);
+    box-shadow: none;
+}
+
+.allday-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.allday-toggle-label input {
+    accent-color: var(--sky-500);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+
+.popover-video-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    align-self: flex-start;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--sky-soft);
+    color: var(--sky-soft-text);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    transition:
+        filter 0.15s ease,
+        transform 0.15s ease;
+}
+
+.popover-video-link:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+}
+
+.guest-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-soft);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}

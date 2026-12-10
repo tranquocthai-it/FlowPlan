@@ -1,0 +1,578 @@
+/* ==========================================================================
+   HỆ THỐNG ĐÁP ỨNG ĐA THIẾT BỊ (DESKTOP • LAPTOP • TABLET • MOBILE)
+   ========================================================================== */
+
+.wd-short,
+.early-title-short,
+.sidebar-close-mobile,
+.mobile-fab {
+    display: none;
+}
+
+.drawer-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(9, 14, 22, 0.5);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.24s ease,
+        visibility 0.24s ease;
+}
+
+.drawer-scrim.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* 1. Laptop nhỏ & Tablet ngang (<= 1200px) */
+@media (max-width: 1200px) {
+    .year-view {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .daily-studio-panel {
+        width: 260px;
+    }
+}
+
+/* 2. Tablet & Điện thoại (<= 1024px): Sidebar & Time DNA chuyển sang Drawer trượt nổi + Nút FAB */
+@media (max-width: 1024px) {
+    .app-shell {
+        padding: 8px;
+    }
+
+    .sidebar-close-mobile {
+        display: inline-flex;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 8px;
+        bottom: 8px;
+        left: 8px;
+        width: min(286px, calc(100vw - 24px)) !important;
+        margin-right: 0 !important;
+        height: auto;
+        z-index: 56;
+        opacity: 1;
+        visibility: visible;
+        box-shadow: var(--shadow-float);
+        transform: translateX(0);
+    }
+
+    html.ui-ready .sidebar {
+        transition:
+            transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.22s ease,
+            visibility 0s linear 0s;
+    }
+
+    .sidebar.collapsed {
+        width: min(286px, calc(100vw - 24px)) !important;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(calc(-100% - 16px));
+    }
+
+    html.ui-ready .sidebar.collapsed {
+        transition:
+            transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.18s ease,
+            visibility 0s linear 0.26s;
+    }
+
+    .sidebar-inner {
+        width: 100%;
+        min-width: 0;
+        transform: none !important;
+    }
+
+    .insights-drawer {
+        position: fixed;
+        top: 8px;
+        bottom: 8px;
+        right: 8px;
+        width: min(340px, calc(100vw - 24px)) !important;
+        margin-left: 0 !important;
+        height: auto;
+        z-index: 56;
+        opacity: 1;
+        visibility: visible;
+        box-shadow: var(--shadow-float);
+        transform: translateX(0);
+    }
+
+    html.ui-ready .insights-drawer {
+        transition:
+            transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.22s ease,
+            visibility 0s linear 0s;
+    }
+
+    .insights-drawer.is-closed {
+        width: min(340px, calc(100vw - 24px)) !important;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(calc(100% + 16px));
+    }
+
+    html.ui-ready .insights-drawer.is-closed {
+        transition:
+            transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.18s ease,
+            visibility 0s linear 0.26s;
+    }
+
+    .insights-drawer-inner {
+        width: 100%;
+        min-width: 0;
+        transform: none !important;
+    }
+
+    .mobile-fab {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        width: 52px;
+        height: 52px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--sky-400), var(--sky-600));
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 42;
+        box-shadow: 0 12px 26px -6px rgba(2, 132, 199, 0.62);
+        transition:
+            transform 0.16s ease,
+            filter 0.16s ease;
+    }
+
+    .mobile-fab:hover {
+        filter: brightness(1.06);
+        transform: translateY(-2px);
+    }
+
+    .mobile-fab:active {
+        transform: scale(0.94);
+    }
+}
+
+/* 3. Tablet dọc & Màn hình trung bình (<= 920px): Header 2 tầng + Cột ngày xếp dọc + Phòng 3D 1 cột */
+@media (max-width: 920px) {
+    .header {
+        height: auto;
+        min-height: 54px;
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        row-gap: 8px;
+        column-gap: 8px;
+    }
+
+    .header-left,
+    .header-right {
+        display: contents;
+    }
+
+    #btn-toggle-sidebar {
+        order: 1;
+    }
+
+    .nav-cluster {
+        order: 2;
+    }
+
+    .period-title {
+        order: 3;
+        flex: 1 1 auto;
+        font-size: 14px;
+    }
+
+    .header-actions {
+        order: 4;
+        margin-left: auto;
+    }
+
+    .view-switcher {
+        order: 5;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .view-switcher button {
+        text-align: center;
+        padding: 6px 4px;
+    }
+
+    .wd-full {
+        display: none;
+    }
+
+    .wd-short {
+        display: inline;
+    }
+
+    .day-header-btn {
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 2px;
+    }
+
+    .timegrid-wrap {
+        flex-direction: column;
+    }
+
+    .daily-studio-panel {
+        width: 100%;
+        max-height: 190px;
+        border-left: none;
+        border-top: 1px solid var(--border-soft);
+        padding: 12px;
+        flex-direction: row;
+        gap: 10px;
+    }
+
+    .daily-studio-panel .daily-card {
+        flex: 1;
+        min-width: 0;
+        overflow-y: auto;
+    }
+
+    .year-view {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .focus-body {
+        align-items: flex-start;
+        padding: 16px;
+    }
+
+    .focus-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .solar-canvas-wrap {
+        width: min(340px, calc(100vw - 48px));
+        height: min(340px, calc(100vw - 48px));
+    }
+
+    .focus-header {
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+/* 4. Điện thoại di động (<= 640px): Toàn màn hình mượt, Bottom-Sheet Modal & Lưới siêu gọn */
+@media (max-width: 640px) {
+    :root {
+        --gutter-w: 44px;
+        --radius-panel: 0px;
+    }
+
+    .app-shell {
+        padding: 0;
+    }
+
+    .main-panel {
+        border: none;
+        border-radius: 0;
+    }
+
+    .sidebar {
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(292px, 86vw) !important;
+        border-radius: 0 22px 22px 0;
+    }
+
+    .sidebar-inner {
+        border-radius: 0 22px 22px 0;
+    }
+
+    .insights-drawer {
+        top: 0;
+        bottom: 0;
+        right: 0;
+        width: min(340px, 92vw) !important;
+        border-radius: 22px 0 0 22px;
+    }
+
+    .insights-drawer-inner {
+        border-radius: 22px 0 0 22px;
+    }
+
+    .header {
+        padding: 8px 10px;
+        row-gap: 7px;
+        column-gap: 6px;
+    }
+
+    #btn-toggle-sidebar {
+        order: 1;
+    }
+
+    .period-title {
+        order: 2;
+        flex: 1 1 120px;
+        min-width: 112px;
+        font-size: 13px;
+        margin-left: 2px;
+    }
+
+    .header-actions {
+        order: 3;
+        margin-left: auto;
+        gap: 3px;
+    }
+
+    .icon-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+    }
+
+    .user-avatar-btn {
+        height: 28px;
+        padding: 2px;
+    }
+
+    .user-avatar-circle {
+        width: 22px;
+        height: 22px;
+        font-size: 9.5px;
+    }
+
+    .nav-cluster {
+        order: 4;
+    }
+
+    .nav-cluster button {
+        height: 28px;
+        padding: 0 6px;
+        font-size: 10.5px;
+    }
+
+    .view-switcher {
+        order: 5;
+        display: flex;
+        flex: 1 1 190px;
+        width: auto;
+        padding: 2px 3px;
+    }
+
+    .view-switcher button {
+        flex: 1 1 auto;
+        padding: 5px 5px;
+        font-size: 10px;
+    }
+
+    .timegrid-gutter-cell {
+        padding-right: 5px;
+        font-size: 9px;
+    }
+
+    .time-axis-label {
+        right: 5px;
+        font-size: 9.5px;
+    }
+
+    .day-wd {
+        font-size: 10px;
+    }
+
+    .day-num {
+        min-width: 22px;
+        height: 22px;
+        padding: 0 4px;
+        font-size: 11px;
+    }
+
+    .early-title-full,
+    .density-label {
+        display: none;
+    }
+
+    .early-title-short {
+        display: inline;
+    }
+
+    .night-bar-content {
+        padding: 4px calc(6px + var(--grid-sbw, 0px)) 4px 6px;
+        gap: 6px;
+    }
+
+    .btn-early-hours {
+        height: 26px;
+        padding: 2px 3px 2px 6px;
+        gap: 5px;
+        font-size: 10.5px;
+    }
+
+    .early-action-chip {
+        padding: 0 6px;
+        font-size: 10px;
+    }
+
+    .density-control {
+        height: 26px;
+        padding: 2px;
+    }
+
+    .density-group button {
+        padding: 0 7px;
+        font-size: 10px;
+    }
+
+    .event-card {
+        left: 1.5px !important;
+        width: calc(100% - 3px) !important;
+        border-radius: 8px;
+    }
+
+    .event-card-head {
+        padding: 3px 5px;
+    }
+
+    .event-card-title {
+        font-size: 10px;
+    }
+
+    .event-card-body {
+        padding: 3px 5px 4px;
+        font-size: 9.5px;
+    }
+
+    [data-testid='gcal-timegrid-week'] .event-head-icons,
+    [data-testid='gcal-timegrid-week'] .event-sub-tag,
+    [data-testid='gcal-timegrid-week'] .event-card-time span:last-child {
+        display: none !important;
+    }
+
+    .daily-studio-panel {
+        flex-direction: column;
+        max-height: 175px;
+    }
+
+    .month-view {
+        overflow-y: auto;
+    }
+
+    .month-dow-row div {
+        padding: 7px 2px;
+        font-size: 10px;
+    }
+
+    .month-grid {
+        min-height: 460px;
+    }
+
+    .month-cell {
+        padding: 4px 3px;
+    }
+
+    .month-chip {
+        font-size: 9.5px;
+        padding: 1px 4px;
+    }
+
+    .year-view {
+        grid-template-columns: 1fr;
+        padding: 12px;
+    }
+
+    .agenda-view,
+    .tasks-board,
+    .search-results {
+        padding: 12px !important;
+    }
+
+    /* Native Mobile Bottom-Sheet cho toàn bộ Modal & Popover */
+    .backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .modal-card,
+    .popover-card,
+    .magic-card {
+        max-width: 100% !important;
+        width: 100%;
+        max-height: 92dvh;
+        border-radius: 22px 22px 0 0 !important;
+        border-bottom: none;
+    }
+
+    .modal-form {
+        padding: 8px 16px 16px;
+    }
+
+    .modal-footer {
+        padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea,
+    .auth-input-wrap input,
+    .search-bar-wrap input {
+        font-size: 16px;
+    }
+
+    .user-dropdown-menu {
+        position: fixed;
+        top: 50px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+    }
+
+    .solar-canvas-wrap {
+        width: min(290px, calc(100vw - 40px));
+        height: min(290px, calc(100vw - 40px));
+    }
+
+    .mobile-fab {
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        width: 50px;
+        height: 50px;
+    }
+
+    .auth-screen {
+        padding: 10px;
+        align-items: center;
+    }
+
+    .auth-card {
+        min-height: auto;
+        border-radius: 20px;
+    }
+
+    .auth-showcase {
+        padding: 16px 18px;
+        gap: 10px;
+    }
+
+    .auth-illus-stage,
+    .auth-showcase-footer {
+        display: none;
+    }
+
+    .auth-form-pane {
+        padding: 18px;
+        gap: 12px;
+    }
+}

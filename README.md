@@ -42,7 +42,7 @@ src/
 │   │   ├── service/              # Nghiệp vụ, xác thực, trợ lý lịch thông minh
 │   │   ├── servlet/              # REST API
 │   │   └── util/
-│   └── frontend/                 # Giao diện: index.html + src/ (JS module, styles/), Vite build ra target/webapp
+│   └── frontend/                 # Giao diện: index.html + src/ (app/, features/, shared/, styles/), Vite build ra target/webapp
 └── test/java/com/flowplan/       # GridTest, ScheduleTest, StudioTest
 ```
 

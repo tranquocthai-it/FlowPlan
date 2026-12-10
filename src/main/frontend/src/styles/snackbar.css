@@ -1,0 +1,140 @@
+/* ---------- TOAST THÔNG BÁO NỔI HIỆN ĐẠI (SNACKBAR + HOÀN TÁC) ---------- */
+.snackbar-anchor {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 22px;
+    z-index: 260;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.snackbar {
+    position: relative;
+    pointer-events: auto;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 8px 10px 10px 10px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid #cfe1f2;
+    color: var(--text-primary);
+    box-shadow:
+        0 16px 38px -8px rgba(14, 116, 180, 0.24),
+        0 4px 12px -2px rgba(15, 23, 42, 0.08);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+}
+
+.snackbar-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: rgba(14, 165, 233, 0.14);
+    color: var(--sky-600);
+}
+
+.snackbar[data-variant='success'] .snackbar-badge {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--emerald-600);
+}
+
+.snackbar[data-variant='magic'] .snackbar-badge {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    color: #fff;
+}
+
+.snackbar[data-variant='trash'] .snackbar-badge {
+    background: rgba(225, 29, 72, 0.14);
+    color: var(--rose-500);
+}
+
+.snackbar-message {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text-primary);
+    padding-right: 2px;
+}
+
+.snackbar-time-chip {
+    display: inline-block;
+    padding: 1px 7px;
+    margin-left: 2px;
+    border-radius: 7px;
+    background: var(--sky-soft);
+    color: var(--sky-soft-text);
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.snackbar-undo-btn {
+    padding: 5px 12px;
+    border-radius: 10px;
+    background: var(--sky-500);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px -2px rgba(14, 165, 233, 0.45);
+    transition:
+        background-color 0.15s ease,
+        transform 0.15s ease;
+}
+
+.snackbar-undo-btn:hover {
+    background: #0284c7;
+}
+
+.snackbar-close-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.snackbar-close-btn:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+}
+
+.snackbar-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, var(--sky-400), var(--sky-500));
+    transform-origin: left center;
+    animation: snackbarCountdown 3.8s linear forwards;
+}
+
+.snackbar[data-variant='success'] .snackbar-progress {
+    background: linear-gradient(90deg, #34d399, #059669);
+}
+
+.snackbar[data-variant='trash'] .snackbar-progress {
+    background: linear-gradient(90deg, #fb7185, #e11d48);
+}
+
+@keyframes snackbarCountdown {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}

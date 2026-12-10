@@ -1,7 +1,7 @@
-import { api } from './api.js';
-import { esc, getLiveClockState } from './calendar-engine.js';
-import { icon } from './icons.js';
-import { prefersReducedMotion } from './motion.js';
+import { api } from '../../shared/api/client.js';
+import { esc, getLiveClockState } from '../../shared/calendar-engine.js';
+import { icon } from '../../shared/ui/icons.js';
+import { prefersReducedMotion } from '../../shared/ui/motion.js';
 
 export function getUserInitials(fullName = '') {
     const parts = String(fullName).trim().split(/\s+/).filter(Boolean);

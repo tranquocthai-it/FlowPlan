@@ -1,0 +1,60 @@
+/* ==========================================================================
+   TINH CHỈNH TƯƠNG PHẢN CHẾ ĐỘ TỐI (DARK MODE HIGH-CONTRAST POLISH)
+   ========================================================================== */
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+    color: #8ba0bc;
+    opacity: 1;
+}
+
+html.dark .mini-cal-day.other-month {
+    color: #7e94b0;
+    opacity: 0.62;
+}
+
+html.dark .mini-cal-dow.weekend {
+    color: var(--rose-500);
+}
+
+html.dark .modal-card,
+html.dark .popover-card,
+html.dark .magic-card {
+    background: #182334;
+    border-color: #344963;
+}
+
+html.dark .dna-card,
+html.dark .free-slot-card,
+html.dark .daily-card,
+html.dark .year-month-card,
+html.dark .agenda-row,
+html.dark .task-row,
+html.dark .search-row {
+    background: var(--bg-card);
+    border-color: var(--border-card);
+}
+
+html.dark .agenda-row:hover,
+html.dark .search-row:hover {
+    background: #223147;
+    border-color: var(--sky-400);
+}
+
+html.dark .conflict-card {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(251, 113, 133, 0.42);
+    color: #fecdd3;
+}
+
+html.dark .snackbar {
+    background: rgba(25, 38, 56, 0.97);
+    border-color: rgba(125, 211, 252, 0.34);
+    box-shadow:
+        0 20px 44px -8px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(56, 189, 248, 0.12);
+}
+
+html.dark .snackbar-close-btn:hover {
+    background: rgba(148, 163, 184, 0.16);
+}
