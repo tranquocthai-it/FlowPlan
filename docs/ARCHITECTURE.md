@@ -85,6 +85,11 @@ ARCH-06 sẽ siết thêm khi chuyển sang chia gói theo tính năng.
 - Thời gian: `AuthService` nhận `Clock`; `UserTime` được đặt múi giờ và `Clock` lúc khởi động.
 - "Hôm nay" phía server lấy qua `util/UserTime` theo `APP_TIMEZONE` (mặc định `Asia/Ho_Chi_Minh`), không dùng `LocalDate.now()`; client gửi ngày của nó thì ưu tiên ngày đó.
 - `AUTH_REQUIRED=false` cho phép dùng không cần đăng nhập (dữ liệu chung của user `default`).
+- Đăng nhập sai 5 lần trong 15 phút (cùng email + địa chỉ) thì khóa 15 phút, trả 429 + `Retry-After` (`service/LoginThrottle`, SEC-03).
+- `filter/SecurityHeadersFilter` (mọi phản hồi): CSP chỉ cho phép trang + GSAP (jsDelivr), Google Fonts, âm thanh mixkit;
+  `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`; HSTS khi HTTPS. `style-src` còn
+  `'unsafe-inline'` vì JS gán style trực tiếp. Thêm nguồn ngoài mới phải sửa CSP, không thì `ContentSecurityPolicyUiTest` đỏ.
+- Thứ tự filter: `SecurityHeadersFilter` (`/*`) → `RequestIdFilter` → CORS (`/api/*`).
 
 ## 5. Frontend (`src/main/webapp/assets/js`)
 

@@ -37,6 +37,9 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 | `web/RouterTest` | Unit | Router khớp đường dẫn, tham số, ưu tiên route khai báo trước, 404 / 405 (ARCH-05) |
 | `web/v1/OpenApiContractTest` | Hợp đồng API (HTTP thật) | 23 thao tác `/api/v1`: route, trường DTO và phản hồi thật (cả trường lồng nhau) khớp `openapi.yaml` (ARCH-05) |
 | `web/DocsServletTest` | HTTP thật | `/docs` trả Swagger UI và spec, từ chối đường dẫn ngoài danh sách (ARCH-05) |
+| `service/LoginThrottleTest` | Unit | Khóa sau 5 lần sai, hết khóa sau 15 phút, đúng mật khẩu xóa bộ đếm, khác địa chỉ không bị khóa (SEC-03) |
+| `filter/SecurityHeadersTest` | HTTP thật | CSP và header bảo mật trên trang / API / docs; HSTS chỉ khi HTTPS; đăng nhập bị khóa trả 429 (ARCH-10, SEC-03) |
+| `regression/ContentSecurityPolicyUiTest` | Giao diện | Trang chính, Gõ nhanh, Insights và `/docs` không bị CSP chặn (ARCH-10) |
 | `servlet/ApiErrorResponseTest` | API (HTTP thật) | Lỗi 500 không lộ chi tiết, log có `requestId`; JSON hỏng trả 400; 404 / 400 dạng problem+json; header `X-Request-Id` (ARCH-04, SEC-08) |
 | `config/CompositionRootTest` | Unit | Hai context độc lập, không gian người dùng mới và "hôm nay" dùng `Clock` truyền vào (ARCH-02) |
 | `config/AppConfigTest` | Unit | Đọc biến môi trường, giá trị mặc định, báo đủ lỗi; production thiếu database / `AUTH_SECRET` thì không khởi động; không lộ bí mật (ARCH-01, SEC-01, SEC-09) |

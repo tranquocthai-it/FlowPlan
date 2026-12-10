@@ -6,6 +6,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Thêm
+- Header bảo mật cho mọi phản hồi: Content-Security-Policy, chặn nhúng iframe, `nosniff`, HSTS khi chạy HTTPS (ARCH-10, #49).
 - Giấy phép MIT.
 - Bộ tài liệu dự án: `CLAUDE.md`, `CONTRIBUTING.md`, `docs/TASKS.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, ADR, mẫu PR / Issue.
 - `docs/ROADMAP.md`: danh sách lỗi, nâng cấp và tính năng.
@@ -23,6 +24,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Cấu hình đọc một lần vào `AppConfig`, báo đủ lỗi rồi dừng khi sai (ARCH-01, #40).
 
 ### Sửa lỗi
+- Đăng nhập sai 5 lần liên tiếp thì bị khóa 15 phút (HTTP 429), chống dò mật khẩu (SEC-03, #25).
 - Lỗi 500 không còn gửi thông báo nội bộ của Java cho trình duyệt; người dùng nhận câu chung kèm mã tra cứu, chi tiết ghi trong log (SEC-08, #30). Gửi JSON hỏng trả 400 thay vì 500.
 - Gõ nhanh gợi ý bộ lịch theo nội dung câu thay vì luôn chọn "Lịch cá nhân" (BUG-02, #21) và không còn tự thêm mô tả "Tạo nhanh từ câu lệnh…" (BUG-03, #22).
 - Khi `APP_ENV=production`, server từ chối khởi động nếu thiếu database hoặc `AUTH_SECRET` (≥ 32 ký tự), tránh mất dữ liệu trên hosting miễn phí và khóa ký yếu (SEC-01 #19, SEC-09 #62).
