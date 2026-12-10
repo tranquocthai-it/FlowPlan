@@ -2,11 +2,12 @@ package com.flowplan.repository;
 
 import com.flowplan.model.CalendarItem;
 import com.flowplan.model.UserCalendar;
-import com.flowplan.service.CalendarEngineService;
 import com.flowplan.util.AtomicJsonFile;
 import com.flowplan.util.UserTime;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -212,7 +213,7 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
     }
 
     public static List<CalendarItem> createDefaultItems(String todayStr) {
-        String mon = CalendarEngineService.getStartOfWeek(todayStr);
+        String mon = startOfWeek(todayStr);
         List<CalendarItem> list = new ArrayList<>();
 
         CalendarItem evt1 = new CalendarItem();
@@ -242,7 +243,7 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
         evt2.setCalendarId("cal-personal");
         evt2.setColorOverride("#10B981");
         evt2.setStartDate(todayStr);
-        evt2.setEndDate(CalendarEngineService.addDays(todayStr, 3));
+        evt2.setEndDate(addDays(todayStr, 3));
         evt2.setStartTime("17:30");
         evt2.setEndTime("18:30");
         evt2.setRecurrence("none");
@@ -275,8 +276,8 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
         evt4.setKind("task");
         evt4.setTitle("Nộp báo cáo kiểm thử ASM 1");
         evt4.setCalendarId("cal-tasks");
-        evt4.setStartDate(CalendarEngineService.addDays(todayStr, 1));
-        evt4.setEndDate(CalendarEngineService.addDays(todayStr, 1));
+        evt4.setStartDate(addDays(todayStr, 1));
+        evt4.setEndDate(addDays(todayStr, 1));
         evt4.setStartTime("11:00");
         evt4.setEndTime("12:00");
         evt4.setRecurrence("none");
@@ -312,8 +313,8 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
         evt6.setTitle("Hẹn cà phê & đọc sách cuối tuần");
         evt6.setCalendarId("cal-personal");
         evt6.setColorOverride("#F97316");
-        evt6.setStartDate(CalendarEngineService.addDays(mon, 5));
-        evt6.setEndDate(CalendarEngineService.addDays(mon, 5));
+        evt6.setStartDate(addDays(mon, 5));
+        evt6.setEndDate(addDays(mon, 5));
         evt6.setStartTime("09:30");
         evt6.setEndTime("11:30");
         evt6.setRecurrence("none");
@@ -399,5 +400,16 @@ public class JsonFileScheduleRepository implements ScheduleRepository {
         list.add(holiday);
 
         return list;
+    }
+
+    // Dữ liệu mẫu chỉ cần cộng ngày; tự tính ở đây để repository không phụ thuộc tầng service (ARCH-03).
+    private static String addDays(String isoDate, int days) {
+        return LocalDate.parse(isoDate.trim()).plusDays(days).toString();
+    }
+
+    private static String startOfWeek(String isoDate) {
+        LocalDate date = LocalDate.parse(isoDate.trim());
+        return date.minusDays(date.getDayOfWeek().getValue() - DayOfWeek.MONDAY.getValue())
+                .toString();
     }
 }

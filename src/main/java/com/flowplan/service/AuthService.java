@@ -125,6 +125,11 @@ public class AuthService {
         }
     }
 
+    /** Lưu ảnh và chú thích hồ sơ đã được servlet kiểm tra; servlet không chạm repository trực tiếp (ARCH-03). */
+    public UserAccount saveProfile(UserAccount updated) {
+        return userRepository.save(updated);
+    }
+
     public UserAccount login(String email, String password) {
         String normalizedEmail = normalizeEmail(email);
         if (normalizedEmail.isEmpty() || password == null || password.isEmpty()) {

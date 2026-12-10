@@ -1,7 +1,6 @@
 package com.flowplan.servlet;
 
 import com.flowplan.model.UserAccount;
-import com.flowplan.repository.UserRepository;
 import com.flowplan.service.AuthService;
 import com.flowplan.service.UserWorkspaces;
 import com.flowplan.util.UserTime;
@@ -15,21 +14,14 @@ import java.util.Optional;
 public class AuthServlet extends BaseJsonServlet {
 
     private final AuthService auth;
-    private final UserRepository userRepository;
     private final UserWorkspaces workspaces;
     private final UserTime userTime;
     private final boolean authRequired;
     private final String storageMode;
 
     public AuthServlet(
-            AuthService auth,
-            UserRepository userRepository,
-            UserWorkspaces workspaces,
-            UserTime userTime,
-            boolean authRequired,
-            String storageMode) {
+            AuthService auth, UserWorkspaces workspaces, UserTime userTime, boolean authRequired, String storageMode) {
         this.auth = auth;
-        this.userRepository = userRepository;
         this.workspaces = workspaces;
         this.userTime = userTime;
         this.authRequired = authRequired;
@@ -160,7 +152,7 @@ public class AuthServlet extends BaseJsonServlet {
                     }
                     updated.setPhotoCaption(caption.isEmpty() ? null : caption);
                 }
-                UserAccount saved = userRepository.save(updated);
+                UserAccount saved = auth.saveProfile(updated);
                 writeJson(resp, HttpServletResponse.SC_OK, Map.of("user", saved.toPublicView()));
                 return;
             }

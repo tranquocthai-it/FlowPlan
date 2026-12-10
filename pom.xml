@@ -24,6 +24,7 @@
         <jackson.version>2.23.0</jackson.version>
         <testng.version>7.12.0</testng.version>
         <playwright.version>1.65.2</playwright.version>
+        <archunit.version>1.5.1</archunit.version>
         <!-- Lớp chạy mặc định cho mvn exec:java; ghi đè bằng -Dexec.mainClass=... -->
         <exec.mainClass>com.flowplan.FlowPlanServer</exec.mainClass>
         <exec.classpathScope>compile</exec.classpathScope>
@@ -88,6 +89,14 @@
             <groupId>com.microsoft.playwright</groupId>
             <artifactId>playwright</artifactId>
             <version>${playwright.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ArchUnit: kiểm tra luật phân tầng trong CI (ARCH-03) -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit</artifactId>
+            <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
