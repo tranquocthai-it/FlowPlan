@@ -5,7 +5,7 @@
 ## 1. Tổng quan
 
 Ứng dụng web một trang (SPA) phục vụ bởi một tiến trình Java duy nhất: Tomcat nhúng vừa phát
-file tĩnh (giao diện) vừa phục vụ REST API `/api/*`. Không dùng framework (Spring); xem ADR 0001.
+file tĩnh (giao diện) vừa phục vụ REST API `/api/v1`. Không dùng framework (Spring); xem ADR 0001.
 
 ```
 Trình duyệt (HTML/CSS/JS ES modules do Vite đóng gói, GSAP)
@@ -15,7 +15,8 @@ Embedded Tomcat 11 (FlowPlanServer)
  ├─ StaticCacheFilter       → /* (file có mã băm cache 1 năm, index.html no-cache)
  ├─ DefaultServlet          → target/webapp (giao diện đã build)
  ├─ ApiEncodingAndCorsFilter → /api/*  (UTF-8, header)
- └─ Servlet REST            → /api/auth, /api/events, /api/calendars, /api/schedule, /api/health
+ ├─ ApiV1Servlet            → /api/v1/* (route của auth, schedule, assistant)
+ └─ ApiNotFoundServlet      → /api/* còn lại: 404 problem+json (API cũ đã xóa, ARCH-12)
         │
         ▼
 Service (nghiệp vụ)  →  Repository (lưu trữ)  →  File JSON trong data/  hoặc  PostgreSQL / MySQL
@@ -29,11 +30,11 @@ Code chia theo **tính năng**, mỗi tính năng tự có các tầng của nó
 |---|---|
 | `FlowPlanServer` | Khởi động Tomcat nhúng, đăng ký servlet / filter, lấy phụ thuộc từ `AppContext` rồi truyền qua constructor |
 | `config/` | `AppConfig` (điểm duy nhất đọc biến môi trường, ARCH-01), `AppContext` (composition root, ARCH-02), `ApiV1` (ghép route của các tính năng thành `/api/v1`) |
-| `auth/` | Tài khoản và phiên: `domain` (`UserAccount`, `UserRepository`), `application` (`AuthService`, `LoginThrottle`), `infrastructure` (`JsonUserRepository`), `web` (`AuthServlet`, `AuthRoutes`, DTO) |
-| `schedule/` | Lịch và sự kiện: `domain` (`CalendarItem`, `UserCalendar`, `ExpandedOccurrence`, `ScheduleRepository`), `application` (`ScheduleService`, `ScheduleValidator`, `CalendarEngineService`, `UserWorkspaces`), `infrastructure` (`JsonFileScheduleRepository`), `web` (`EventServlet`, `CalendarServlet`, `WorkspaceResolver`, route, DTO) |
-| `assistant/` | Trợ lý lịch (Gõ nhanh tiếng Việt, Time DNA, khung giờ trống): `domain` (`ParsedSchedule`, `WeeklyTimeDna`, `FreeSlot`, `TimeConflict`), `application` (`VietnameseScheduleParser` cho Gõ nhanh, `TimeDnaAnalyzer` cho thống kê tuần và xung đột, `FreeSlotFinder` cho khe rảnh; `SmartSchedulerService` là cửa vào mỏng cho tầng web, ARCH-07), `web` (`SmartScheduleServlet`, `AssistantRoutes`, DTO) |
+| `auth/` | Tài khoản và phiên: `domain` (`UserAccount`, `UserRepository`), `application` (`AuthService`, `LoginThrottle`), `infrastructure` (`JsonUserRepository`), `web` (`AuthRoutes`, `AuthenticationFilter`, DTO) |
+| `schedule/` | Lịch và sự kiện: `domain` (`CalendarItem`, `UserCalendar`, `ExpandedOccurrence`, `ScheduleRepository`), `application` (`ScheduleService`, `ScheduleValidator`, `CalendarEngineService`, `UserWorkspaces`), `infrastructure` (`JsonFileScheduleRepository`), `web` (`EventRoutes`, `CalendarRoutes`, `WorkspaceResolver`, DTO) |
+| `assistant/` | Trợ lý lịch (Gõ nhanh tiếng Việt, Time DNA, khung giờ trống): `domain` (`ParsedSchedule`, `WeeklyTimeDna`, `FreeSlot`, `TimeConflict`), `application` (`VietnameseScheduleParser` cho Gõ nhanh, `TimeDnaAnalyzer` cho thống kê tuần và xung đột, `FreeSlotFinder` cho khe rảnh; `SmartSchedulerService` là cửa vào mỏng cho tầng web, ARCH-07), `web` (`AssistantRoutes`, DTO) |
 | `persistence/` | `JdbcDataStore`: lưu chung cho mọi tính năng khi có `DATABASE_URL` |
-| `shared/` | Dùng chung, không biết tính năng nào: `error` (exception nghiệp vụ), `http` (`BaseJsonServlet`, `ProblemDetail`, `Router`, `ApiV1Servlet`, `DocsServlet`, `HealthServlet`), `http/filter` (3 filter), `json` (`JsonMapper`), `time` (`UserTime`), `storage` (`AtomicJsonFile`) |
+| `shared/` | Dùng chung, không biết tính năng nào: `error` (exception nghiệp vụ), `http` (`BaseJsonServlet`, `ProblemDetail`, `Router`, `ApiV1Servlet`, `ApiNotFoundServlet`, `DocsServlet`), `http/filter` (3 filter), `json` (`JsonMapper`), `time` (`UserTime`), `storage` (`AtomicJsonFile`) |
 
 Trong mỗi tính năng:
 
@@ -55,7 +56,8 @@ phụ thuộc tính năng khác.
 - `shared` không phụ thuộc tính năng, `persistence` hay `config`.
 - Lõi `schedule` không phụ thuộc `auth`, `assistant`.
 - Không có phụ thuộc vòng giữa các tính năng, cũng như giữa mọi gói con.
-- Mã chính không gọi `AppContext.getInstance()`.
+- Mã chính không gọi `AppContext.getInstance()` (chỉ còn cho `StudioTest` của bộ test môn học, không sửa được).
+- Servlet chỉ nằm trong `shared/http`; tính năng khai báo route trong `*Routes` (ARCH-12).
 - Chỉ `AppConfig` đọc biến môi trường (`FlowPlanServer.main` chuyển `System.getenv()` vào).
 - Không gọi `LocalDate.now()`, `LocalDateTime.now()`, `LocalTime.now()`; dùng `UserTime` hoặc `Clock` truyền vào.
 - Ghi log qua SLF4J; không dùng `System.out` / `System.err` (trừ lỗi cấu hình lúc khởi động trong `FlowPlanServer.main`) hay `java.util.logging`.
@@ -71,8 +73,8 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
   ghép lại và thêm health; DTO `record` (`EventDto`, `SessionDto`, `WeeklyInsightsDto`, …); model nội bộ không đi thẳng ra API.
 - `src/main/resources/openapi.yaml` là hợp đồng, xem bằng Swagger UI tại `/docs` (webjar, không cần CDN). Thêm / sửa route hoặc DTO phải sửa spec cùng PR; `OpenApiContractTest` đỏ nếu
   route, tên trường hay phản hồi thật lệch spec.
-- Frontend chỉ gọi `/api/v1` (ARCH-11 phần 1, test `ApiV1FrontendRegressionTest` giữ điều này). API cũ `/api/*` còn
-  lại cho tới ARCH-12 rồi xóa.
+- Frontend chỉ gọi `/api/v1` (ARCH-11 phần 1, test `ApiV1FrontendRegressionTest` giữ điều này). API cũ ngoài `/api/v1`
+  đã xóa ở ARCH-12; gọi vào đó nhận 404 problem+json (`LegacyApiRemovedTest`).
 - 25 thao tác: health, tài khoản / phiên, sự kiện, bộ lịch, trợ lý lịch. `resolve-conflict` của API cũ không có bản v1;
   client dùng `POST /events/{id}/move`. Bỏ / khôi phục một buổi lặp: `POST /events/{id}/exclusions`,
   `DELETE /events/{id}/exclusions/{date}`. Hoàn tác xóa: `POST /events` kèm `id` cũ (mã đang tồn tại thì 409).
@@ -127,7 +129,7 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 - `auth/web/AuthenticationFilter` (`/api/*`, ARCH-10) đọc token **một lần**, đặt người dùng vào request: mã người dùng
   qua `shared/http/CurrentUser` (tính năng khác đọc ở đây, không cần biết gói `auth`), tài khoản đầy đủ qua
   `AuthenticationFilter.currentAccount`. Khi `AUTH_REQUIRED=true`, request không có phiên hợp lệ dừng ở 401 problem+json
-  trước servlet, trừ health, `auth/me`, `register`, `login`, `logout` (cũ và v1). ArchUnit chặn mọi lớp khác gọi
+  trước servlet, trừ health, `auth/me`, `register`, `login`, `logout` của v1. ArchUnit chặn mọi lớp khác gọi
   `AuthService.authenticateRequest`.
 - Đăng xuất mọi nơi (SEC-07): mỗi người dùng có `tokenVersion`, token mang số đó; `POST /api/v1/auth/logout-all` tăng số
   này nên mọi token đã cấp (mọi thiết bị) bị từ chối từ request kế tiếp. Token trước SEC-07 (4 phần) tính là 0.
@@ -177,7 +179,7 @@ Mọi chuỗi người dùng nhập phải qua `esc()` trước khi đưa vào `
 ## 6. Triển khai
 
 - `Dockerfile` hai bước (Maven build → JRE 21 alpine), cổng `PORT` (mặc định 8080).
-- `render.yaml`: Render, health check `/api/health`, `AUTH_SECRET` tự sinh, `DATABASE_URL` đặt tay.
+- `render.yaml`: Render, health check `/api/v1/health`, `AUTH_SECRET` tự sinh, `DATABASE_URL` đặt tay.
 
 ## 7. Nợ kỹ thuật đã biết
 

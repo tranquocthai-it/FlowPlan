@@ -86,16 +86,18 @@ docker run -p 8080:8080 -v flowplan-data:/app/data flowplan
 
 ## REST API
 
+Mọi endpoint nằm dưới `/api/v1`; hợp đồng đầy đủ ở `src/main/resources/openapi.yaml`, xem bằng Swagger UI tại `/docs`.
+Đường dẫn `/api/*` khác (API cũ, đã xóa) trả 404.
+
 | Endpoint | Mô tả |
 |---|---|
-| `GET /api/health` | Kiểm tra trạng thái server |
-| `/api/auth/register`, `/login`, `/logout`, `/me`, `/profile` | Xác thực & hồ sơ người dùng |
-| `/api/events` | CRUD sự kiện; `duplicate`, `toggle-complete`, `move`, `reset` |
-| `/api/calendars` | Danh sách bộ lịch; `toggle`, `color` |
-| `/api/schedule/parse` | Phân tích câu tiếng Việt thành sự kiện |
-| `/api/schedule/insights` | Weekly Time DNA |
-| `/api/schedule/free-slots` | Tìm khung giờ trống |
-| `/api/schedule/resolve-conflict` | Tìm khung giờ không trùng lịch |
+| `GET /api/v1/health` | Kiểm tra trạng thái server |
+| `/api/v1/auth/register`, `/login`, `/logout`, `/logout-all`, `/me`, `/profile` | Xác thực, phiên và hồ sơ |
+| `/api/v1/events` | CRUD sự kiện; `/{id}/move`, `/duplicate`, `/toggle-complete`, `/exclusions`, `/reset` |
+| `/api/v1/calendars` | Bộ lịch; `/{id}/color`, `/{id}/toggle-visibility` |
+| `POST /api/v1/assistant/parse` | Phân tích câu tiếng Việt thành sự kiện |
+| `GET /api/v1/assistant/insights` | Weekly Time DNA |
+| `GET /api/v1/assistant/free-slots` | Tìm khung giờ trống |
 
 ## Tài liệu dự án
 
@@ -121,4 +123,4 @@ Bộ test gồm unit test và E2E (Playwright) cho lưới lịch, quản lý s�
 
 ## Triển khai
 
-Dự án có sẵn `render.yaml` để deploy lên [Render](https://render.com) bằng Docker (health check tại `/api/health`). File này đặt `APP_ENV=production`, nên phải đặt `DATABASE_URL` (vd PostgreSQL miễn phí của Neon hoặc Supabase) thì server mới khởi động; ổ đĩa của Render gói miễn phí bị xóa mỗi lần deploy.
+Dự án có sẵn `render.yaml` để deploy lên [Render](https://render.com) bằng Docker (health check tại `/api/v1/health`). File này đặt `APP_ENV=production`, nên phải đặt `DATABASE_URL` (vd PostgreSQL miễn phí của Neon hoặc Supabase) thì server mới khởi động; ổ đĩa của Render gói miễn phí bị xóa mỗi lần deploy.

@@ -21,6 +21,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Maven Wrapper, `.gitattributes`, `.editorconfig`; CI GitHub Actions, CodeQL, Dependabot.
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
+### Đã xóa
+- API cũ ngoài `/api/v1` (`/api/auth`, `/api/events`, `/api/calendars`, `/api/schedule`, `/api/health`): giao diện đã chuyển hết sang `/api/v1`; gọi đường cũ nhận 404 problem+json. Health check của `render.yaml` chuyển sang `/api/v1/health` (ARCH-12, #51).
+
 ### Thay đổi
 - Mã giao diện chia module theo tính năng (`app/`, `features/`, `shared/`) với store nhỏ thay biến trạng thái toàn cục; ESLint chặn import sai tầng; CSS tách theo khối giao diện; unit test JS bằng Vitest chạy trong Maven (ARCH-11 phần 3, #50).
 - Giao diện build bằng Vite (Maven tự tải Node và build ở `generate-resources`): mã nguồn ở `src/main/frontend`, bản build ở `target/webapp`; tên file có mã băm thay cho `?v=` sửa tay, file có mã băm cache một năm; GSAP đóng gói cùng ứng dụng thay vì tải từ CDN, CSP chỉ cho script của chính trang. Bỏ `web.xml` không dùng (ARCH-11 phần 2, TECH-01).
