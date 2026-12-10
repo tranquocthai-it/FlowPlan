@@ -18,3 +18,10 @@ Chế độ file JSON ghi không nguyên tử và chỉ an toàn trong một ti�
 
 ## Hệ quả
 Truy vấn theo khoảng ngày nhanh và đúng, đổi schema có kiểm soát; cần Docker khi chạy test tích hợp.
+
+## Ghi chú triển khai (2026-12-10, ARCH-09)
+- Tên bảng giữ tiền tố `fp_`: `fp_events`, `fp_event_occurrence_overrides` (`override_type` = `completed` | `excluded`).
+- Migration chuyển dữ liệu là `V3__RelationalEvents` (Java, đọc JSON bằng `JsonNode`), vì V2 đã dùng cho cột mới của
+  `fp_users`. Bảng `fp_items` giữ nguyên một bản phát hành thay cho việc giữ cột `payload`.
+- `guests`, `reminders` lưu dạng mảng JSON trong cột chữ: chưa có truy vấn nào lọc theo chúng.
+- Vẫn chạy được trên MySQL (SQL chung); production dùng PostgreSQL như quyết định ở trên.

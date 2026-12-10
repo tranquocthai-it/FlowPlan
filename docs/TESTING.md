@@ -25,11 +25,11 @@ mvn test -Dtest=GridTest               # một file
 mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 ```
 
-Test PostgreSQL (`JdbcDataStoreIntegrationTest`, ARCH-09) chạy bằng Testcontainers khi máy có Docker (CI luôn có).
+Test PostgreSQL (`JdbcDataStoreIntegrationTest`, `RelationalEventsIntegrationTest`, ARCH-09) chạy bằng Testcontainers khi máy có Docker (CI luôn có).
 Không có Docker thì test này được bỏ qua, hoặc chỉ định một PostgreSQL sẵn có:
 
 ```bash
-mvn test -Dtest=JdbcDataStoreIntegrationTest -Dflowplan.test.postgres=jdbc:postgresql://localhost:5432/ \
+mvn test -Dtest='*IntegrationTest' -Dflowplan.test.postgres=jdbc:postgresql://localhost:5432/ \
     -Dflowplan.test.postgres.user=postgres -Dflowplan.test.postgres.password=...
 ```
 
@@ -41,6 +41,9 @@ mvn test -Dtest=JdbcDataStoreIntegrationTest -Dflowplan.test.postgres=jdbc:postg
 |---|---|---|
 | `auth/web/UserTimeZoneTest` | HTTP thật (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng: đăng ký kèm múi giờ, mặc định máy chủ, đổi trong hồ sơ, múi giờ sai trả 400 (API cũ và v1) (ARCH-08) |
 | `persistence/JdbcDataStoreIntegrationTest` | Tích hợp (PostgreSQL 16 thật) | Flyway tạo schema cho database trống; database cũ được đánh mốc V1 rồi nâng cấp, giữ dữ liệu; database đã có cột mới vẫn nâng cấp được; khởi động lần hai không chạy lại; lưu / đọc tài khoản, sự kiện (ARCH-09) |
+| `persistence/RelationalEventsIntegrationTest` | Tích hợp (PostgreSQL 16 thật) | V3 chuyển sự kiện cũ từ `payload` sang cột thật không mất trường nào, có index `(user_id, start_date)`; lưu bằng version cũ bị từ chối; `saveItems` lỗi một bản thì hoàn tác cả lô; xóa sự kiện / bộ lịch xóa luôn ngày ngoại lệ (ARCH-09) |
+| `schedule/infrastructure/JsonFileOptimisticLockTest` | Unit | Chế độ file JSON: version bắt đầu 0 và tăng mỗi lần lưu, version cũ bị từ chối, không gửi version thì ghi đè (ARCH-09) |
+| `schedule/web/EventVersionApiTest` | HTTP thật | `PUT /api/v1/events/{id}` kèm version cũ trả 409 problem+json, dữ liệu không bị ghi đè (ARCH-09) |
 | `schedule/application/CalendarEngineServiceTest` | Unit (chốt hành vi) | Bung lịch: một ngày, bộ lịch ẩn, nhiều ngày bắt đầu trước khoảng, ngày bị tách, lặp tuần / ngày làm việc / tháng ngày 31 / năm, hạn lặp, ngày đã xong (ARCH-08) |
 | `schedule/domain/RecurrenceTest` | Unit | Đọc mã lặp (trống, lạ), ngày khớp quy tắc (ARCH-08) |
 | `schedule/domain/TimeRangeTest` | Unit | Khung giờ bận đọc khoan dung như trước, chồng lấn, không tràn qua nửa đêm (ARCH-08) |
