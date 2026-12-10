@@ -25,7 +25,7 @@
 | BUG-03 | 🟠 P1 | S | Mô tả tự sinh làm rối thẻ sự kiện | ✅ | #22 |
 | BUG-04 | 🟠 P1 | S | Dropdown chọn lịch che chip lặp lại | ✅ | #23 |
 | UI-01 | 🟠 P1 | M | Lịch tuần trên điện thoại quá chật | ⬜ | #24 |
-| SEC-03 | 🟠 P1 | M | Chưa giới hạn số lần đăng nhập sai | ⬜ | #25 |
+| SEC-03 | 🟠 P1 | M | Chưa giới hạn số lần đăng nhập sai | ✅ | #25 |
 | TECH-01 | 🟠 P1 | M | Cache-busting `?v=` sửa tay, dễ quên | ⬜ | #26 |
 | TEST-01 | 🟠 P1 | M | Thiếu unit test cho bộ phân tích tiếng Việt | ✅ | #27 |
 | TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ✅ | — |
@@ -51,7 +51,7 @@
 | ARCH-07 | 🟡 P2 | M | Tách `SmartSchedulerService` (parser / insights / slots) | ⬜ | #46 |
 | ARCH-08 | 🟡 P2 | L | Mô hình miền có kiểu (`LocalDate`, `TimeRange`, `zoneId`) | ⬜ | #47 |
 | ARCH-09 | 🟡 P2 | L | Flyway + schema quan hệ + migrate dữ liệu | ⬜ | #48 |
-| ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | ⬜ | #49 |
+| ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | 🔄 phần 1/2 | #49 |
 | ARCH-11 | 🟡 P2 | XL | Frontend: Vite + module + store, gọi `/api/v1` | ⬜ | #50 |
 | ARCH-12 | 🟡 P2 | S | Xóa API cũ và `AppContext`, cập nhật tài liệu kiến trúc | ⬜ | #51 |
 | FEAT-01 | 🟠 P1 | L | PWA: cài lên điện thoại, offline, thông báo đẩy | ⬜ | #52 |
@@ -142,7 +142,7 @@
 ### SEC-03 🟠 Chưa giới hạn số lần đăng nhập sai
 - **Vị trí**: [AuthServlet.java:80](../src/main/java/com/flowplan/servlet/AuthServlet.java:80)
 - **Cách sửa**: đếm lần sai theo email + IP; khóa tạm 5–15 phút sau 5 lần sai; trả HTTP 429.
-- **Ghi chú**:
+- **Ghi chú**: ✅ 2026-12-10 cùng ARCH-10: `service/LoginThrottle` khóa cặp email + địa chỉ 15 phút sau 5 lần sai trong 15 phút; API cũ và v1 trả 429 + `Retry-After`. Trạng thái trong bộ nhớ (một instance); sau proxy dùng chung một địa chỉ thì thành giới hạn theo email.
 
 ### SEC-04 🟡 CORS mở cho mọi nguồn
 - **Đánh giá lại (2026-12-09)**: không gửi `Access-Control-Allow-Credentials` nên trang lạ không đọc được dữ liệu kèm cookie; hạ từ P1 xuống P2.

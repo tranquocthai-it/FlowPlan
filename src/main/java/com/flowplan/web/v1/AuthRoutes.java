@@ -58,7 +58,8 @@ public final class AuthRoutes {
 
     private void login(RouteContext ctx) throws Exception {
         LoginRequest body = ctx.body(LoginRequest.class, LoginRequest.EMPTY);
-        UserAccount user = auth.login(body.email(), body.password());
+        UserAccount user =
+                auth.login(body.email(), body.password(), ctx.request().getRemoteAddr());
         workspaces.forUser(user.getId());
         auth.issueSessionCookie(ctx.request(), ctx.response(), user, rememberMe(body.rememberMe()));
         ctx.ok(session(user));

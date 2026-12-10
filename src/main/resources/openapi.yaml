@@ -89,6 +89,7 @@ paths:
               schema: { $ref: '#/components/schemas/SessionDto' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /auth/logout:
     post:
@@ -447,6 +448,14 @@ components:
           schema: { $ref: '#/components/schemas/ProblemDetail' }
     Unauthorized:
       description: Chưa đăng nhập hoặc phiên đã hết hạn
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetail' }
+    TooManyRequests:
+      description: Sai mật khẩu quá nhiều lần; header `Retry-After` là số giây cần chờ
+      headers:
+        Retry-After:
+          schema: { type: integer }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/ProblemDetail' }

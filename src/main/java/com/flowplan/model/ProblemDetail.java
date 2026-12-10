@@ -26,6 +26,7 @@ public record ProblemDetail(
             case 404 -> "Không tìm thấy";
             case 405 -> "Phương thức không được hỗ trợ";
             case 409 -> "Xung đột dữ liệu";
+            case 429 -> "Quá nhiều yêu cầu";
             default -> status >= 500 ? "Lỗi máy chủ" : "Lỗi yêu cầu";
         };
     }
