@@ -25,6 +25,14 @@ mvn test -Dtest=GridTest               # một file
 mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 ```
 
+Test PostgreSQL (`JdbcDataStoreIntegrationTest`, ARCH-09) chạy bằng Testcontainers khi máy có Docker (CI luôn có).
+Không có Docker thì test này được bỏ qua, hoặc chỉ định một PostgreSQL sẵn có:
+
+```bash
+mvn test -Dtest=JdbcDataStoreIntegrationTest -Dflowplan.test.postgres=jdbc:postgresql://localhost:5432/ \
+    -Dflowplan.test.postgres.user=postgres -Dflowplan.test.postgres.password=...
+```
+
 ## 3. Test bổ sung cho dự án
 
 Đã có:
@@ -32,6 +40,7 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 | File | Loại | Nội dung |
 |---|---|---|
 | `auth/web/UserTimeZoneTest` | HTTP thật (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng: đăng ký kèm múi giờ, mặc định máy chủ, đổi trong hồ sơ, múi giờ sai trả 400 (API cũ và v1) (ARCH-08) |
+| `persistence/JdbcDataStoreIntegrationTest` | Tích hợp (PostgreSQL 16 thật) | Flyway tạo schema cho database trống; database cũ được đánh mốc V1 rồi nâng cấp, giữ dữ liệu; database đã có cột mới vẫn nâng cấp được; khởi động lần hai không chạy lại; lưu / đọc tài khoản, sự kiện (ARCH-09) |
 | `schedule/application/CalendarEngineServiceTest` | Unit (chốt hành vi) | Bung lịch: một ngày, bộ lịch ẩn, nhiều ngày bắt đầu trước khoảng, ngày bị tách, lặp tuần / ngày làm việc / tháng ngày 31 / năm, hạn lặp, ngày đã xong (ARCH-08) |
 | `schedule/domain/RecurrenceTest` | Unit | Đọc mã lặp (trống, lạ), ngày khớp quy tắc (ARCH-08) |
 | `schedule/domain/TimeRangeTest` | Unit | Khung giờ bận đọc khoan dung như trước, chồng lấn, không tràn qua nửa đêm (ARCH-08) |

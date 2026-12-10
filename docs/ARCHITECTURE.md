@@ -90,6 +90,10 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 - Mỗi người dùng có kho lịch riêng: file `data/schedules/<userId>.json` hoặc các dòng có `user_id` trong DB.
 - Chọn lưu trữ: có `DATABASE_URL` / `JDBC_DATABASE_URL` → JDBC (HikariCP); không có → file JSON trong `FLOWPLAN_DATA_DIR` (mặc định `./data`).
 - Test khởi động server ở chế độ bộ nhớ trong (`server.start(0)`), không đụng `data/`.
+- Schema database do Flyway quản lý (ARCH-09, ADR 0005): SQL trong `src/main/resources/db/migration`, migration Java
+  trong `persistence/migration`; chạy lúc `JdbcDataStore` khởi động. Database tạo trước Flyway được đánh mốc V1.
+  Đổi schema = thêm file `V<n>__mo_ta.sql` mới, không sửa file đã phát hành. Phần 2 (bảng sự kiện có cột thật thay cho
+  `payload`, khóa lạc quan) làm sau.
 - Mô hình lịch có kiểu (ARCH-08): `schedule/domain/Recurrence` (quy tắc lặp, `matches(start, day)`) và `TimeRange`
   (khung giờ bận, `overlaps`). `CalendarItem` vẫn lưu và trả JSON dạng chuỗi (`startDate`, `startTime`, `recurrence`)
   để không đổi file dữ liệu, cột `payload` và API; logic đọc qua `startDay()`, `endDay()`, `recurrenceRule()`,
@@ -116,7 +120,7 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
   `AuthService.authenticateRequest`.
 - Đăng xuất mọi nơi (SEC-07): mỗi người dùng có `tokenVersion`, token mang số đó; `POST /api/v1/auth/logout-all` tăng số
   này nên mọi token đã cấp (mọi thiết bị) bị từ chối từ request kế tiếp. Token trước SEC-07 (4 phần) tính là 0.
-  Database: cột `fp_users.token_version`, tự thêm vào bảng cũ lúc khởi động (sẽ chuyển sang Flyway ở ARCH-09).
+  Database: cột `fp_users.token_version` (Flyway V2).
 - `shared/http/filter/SecurityHeadersFilter` (mọi phản hồi): CSP chỉ cho phép trang + GSAP (jsDelivr), Google Fonts, âm thanh mixkit;
   `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`; HSTS khi HTTPS. `style-src` còn
   `'unsafe-inline'` vì JS gán style trực tiếp. Thêm nguồn ngoài mới phải sửa CSP, không thì `ContentSecurityPolicyUiTest` đỏ.

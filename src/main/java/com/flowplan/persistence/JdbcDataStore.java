@@ -18,11 +18,12 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.FlywayException;
 
 public class JdbcDataStore implements Closeable {
 
@@ -77,70 +78,22 @@ public class JdbcDataStore implements Closeable {
         dataSource.close();
     }
 
-    private void initSchema() {
-        try (Connection conn = dataSource.getConnection();
-                Statement st = conn.createStatement()) {
-            st.executeUpdate("""
-                    CREATE TABLE IF NOT EXISTS fp_users (
-                        id VARCHAR(64) PRIMARY KEY,
-                        email VARCHAR(190) UNIQUE NOT NULL,
-                        full_name VARCHAR(160) NOT NULL,
-                        password_hash VARCHAR(512) NOT NULL,
-                        avatar_color VARCHAR(32) NOT NULL,
-                        created_at VARCHAR(64) NOT NULL,
-                        personal_photo TEXT,
-                        photo_caption VARCHAR(160),
-                        token_version INT DEFAULT 0 NOT NULL,
-                        time_zone VARCHAR(64)
-                    )
-                    """);
-            addUserColumnIfMissing(conn, st, "token_version", "INT DEFAULT 0 NOT NULL");
-            addUserColumnIfMissing(conn, st, "time_zone", "VARCHAR(64)");
-            st.executeUpdate("""
-                    CREATE TABLE IF NOT EXISTS fp_calendars (
-                        user_id VARCHAR(64) NOT NULL,
-                        id VARCHAR(64) NOT NULL,
-                        sort_order INT NOT NULL,
-                        payload TEXT NOT NULL,
-                        PRIMARY KEY (user_id, id)
-                    )
-                    """);
-            st.executeUpdate("""
-                    CREATE TABLE IF NOT EXISTS fp_items (
-                        user_id VARCHAR(64) NOT NULL,
-                        id VARCHAR(64) NOT NULL,
-                        calendar_id VARCHAR(64) NOT NULL,
-                        start_date VARCHAR(16) NOT NULL,
-                        payload TEXT NOT NULL,
-                        PRIMARY KEY (user_id, id)
-                    )
-                    """);
-        } catch (SQLException ex) {
-            throw new IllegalStateException("Không thể khởi tạo bảng dữ liệu Cloud Database: " + ex.getMessage(), ex);
-        }
-    }
-
     /**
-     * Bảng {@code fp_users} tạo trước SEC-07 / ARCH-08 chưa có cột {@code token_version}, {@code time_zone}: thêm vào.
-     * Kiểm tra qua metadata vì MySQL không hỗ trợ {@code ADD COLUMN IF NOT EXISTS}. Sẽ chuyển sang migration Flyway ở
-     * ARCH-09.
+     * Tạo / nâng cấp schema bằng Flyway (ARCH-09, ADR 0005): SQL trong {@code db/migration}, migration Java trong
+     * {@code com.flowplan.persistence.migration}. Database tạo trước Flyway (đã có bảng, chưa có lịch sử) được đánh mốc
+     * phiên bản 1 rồi chạy các bản sau.
      */
-    private static void addUserColumnIfMissing(Connection conn, Statement st, String column, String definition)
-            throws SQLException {
-        for (String table : new String[] {"fp_users", "FP_USERS"}) {
-            try (ResultSet columns = conn.getMetaData().getColumns(null, null, table, null)) {
-                boolean tableFound = false;
-                while (columns.next()) {
-                    tableFound = true;
-                    if (column.equalsIgnoreCase(columns.getString("COLUMN_NAME"))) {
-                        return;
-                    }
-                }
-                if (tableFound) {
-                    st.executeUpdate("ALTER TABLE fp_users ADD COLUMN " + column + " " + definition);
-                    return;
-                }
-            }
+    private void initSchema() {
+        try {
+            Flyway.configure()
+                    .dataSource(dataSource)
+                    .locations("classpath:db/migration", "classpath:com/flowplan/persistence/migration")
+                    .baselineOnMigrate(true)
+                    .baselineVersion("1")
+                    .load()
+                    .migrate();
+        } catch (FlywayException ex) {
+            throw new IllegalStateException("Không thể nâng cấp schema database: " + ex.getMessage(), ex);
         }
     }
 
