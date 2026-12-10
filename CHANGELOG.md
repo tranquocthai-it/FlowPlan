@@ -24,6 +24,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Gõ nhanh: "thứ X", "ngày mai"… tính từ hôm nay thay vì ngày đang xem trên lịch (BUG-01, #18).
 
 ### Thay đổi
+- Cấu hình: `AppConfig` đọc mọi biến môi trường một lần, báo đủ lỗi rồi dừng (thay `StartupChecks`); `APP_TIMEZONE` hoặc `PORT` sai giờ làm server dừng thay vì lặng lẽ dùng mặc định; khóa ký không còn suy ra từ `DATABASE_URL` (ARCH-01, #40).
 - "Ghi nhớ đăng nhập" giữ phiên 30 ngày thay vì 90 ngày.
 - Nâng cấp thư viện: Tomcat 11, Servlet API 6.1, Jackson 2.23, HikariCP 7, Playwright 1.65, TestNG 7.12, Spotless 3, Maven 3.10.2; GitHub Actions lên bản mới (checkout 7, setup-java 6, codeql-action 4…).
 - Sửa `mvn compile exec:java` không chạy được do thiếu Servlet API (scope `provided`) trên classpath.

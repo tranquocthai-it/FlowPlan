@@ -33,7 +33,7 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 |---|---|---|
 | `service/SmartSchedulerServiceTest` | Unit (không trình duyệt) | Bộ phân tích Gõ nhanh: ngày, giờ, lặp, địa điểm, task, Unicode NFD; hồi quy BUG-01 (TEST-01) |
 | `service/AuthServiceSessionTest` | Unit (đồng hồ giả) | Gia hạn phiên giữ lựa chọn "Ghi nhớ", không vượt hạn tối đa (SEC-06) |
-| `config/StartupChecksTest` | Unit | Production thiếu database / `AUTH_SECRET` thì không khởi động (SEC-01, SEC-09) |
+| `config/AppConfigTest` | Unit | Đọc biến môi trường, giá trị mặc định, báo đủ lỗi; production thiếu database / `AUTH_SECRET` thì không khởi động; không lộ bí mật (ARCH-01, SEC-01, SEC-09) |
 | `util/UserTimeTest` | Unit (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng, không theo UTC của máy chủ (BUG-05) |
 | `util/AtomicJsonFileTest` | Unit | Ghi nguyên tử, `.bak`, lỗi giữa chừng không làm hỏng file cũ (SEC-02) |
 | `repository/JsonFileStorageRegressionTest` | Unit (file tạm) | Hồi quy SEC-02: file JSON hỏng được giữ lại, khôi phục từ `.bak` |

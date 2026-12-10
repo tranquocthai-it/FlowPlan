@@ -25,7 +25,8 @@ Service (nghiệp vụ)  →  Repository (lưu trữ)  →  File JSON trong data
 | Gói | Trách nhiệm | Quy tắc |
 |---|---|---|
 | `FlowPlanServer` | Khởi động Tomcat, đăng ký servlet và filter | Không chứa nghiệp vụ |
-| `config/AppContext` | Tạo và nối các service / repository (DI thủ công), chọn kiểu lưu trữ theo biến môi trường | Điểm duy nhất đọc cấu hình |
+| `config/AppConfig` | Đọc mọi biến môi trường một lần lúc khởi động, kiểm tra và báo đủ lỗi (`InvalidConfigException`) | Điểm duy nhất đọc biến môi trường (ARCH-01) |
+| `config/AppContext` | Tạo và nối các service / repository (DI thủ công) từ `AppConfig` và một `Clock` | Còn dùng `getInstance()` (bỏ ở ARCH-02) |
 | `filter/` | Xử lý chung cho `/api/*` | |
 | `servlet/` | Nhận HTTP, đọc / ghi JSON, gọi service, đổi exception thành mã HTTP (`BaseJsonServlet`) | Không truy cập repository trực tiếp |
 | `service/` | Nghiệp vụ: lịch (`ScheduleService`), kiểm tra dữ liệu (`ScheduleValidator`), lặp lại và khung giờ (`CalendarEngineService`), Gõ nhanh tiếng Việt + Time DNA (`SmartSchedulerService`), xác thực (`AuthService`) | Không phụ thuộc servlet |
@@ -45,8 +46,9 @@ Luồng phụ thuộc chỉ đi một chiều: `servlet → service → reposito
 
 - Mật khẩu băm PBKDF2-HMAC-SHA256 (65.536 vòng, salt 16 byte).
 - Token phiên `base64(userId).exp.HMAC` trong cookie `FLOWPLAN_SESSION` (`HttpOnly`, `SameSite=Lax`, `Secure` khi HTTPS).
-- Khóa ký lấy từ `AUTH_SECRET`; không có thì sinh vào `data/.auth-secret`.
-- `config/StartupChecks`: khi `APP_ENV=production`, thiếu database hoặc `AUTH_SECRET` (≥ 32 ký tự) thì `FlowPlanServer.main` dừng với thông báo rõ.
+- Khóa ký lấy từ `AUTH_SECRET`; không có thì sinh vào `data/.auth-secret` (không còn suy ra từ `DATABASE_URL`).
+- `FlowPlanServer.main` gọi `AppConfig.fromEnv`; giá trị sai (cổng, múi giờ) hoặc `APP_ENV=production` thiếu database / `AUTH_SECRET` (≥ 32 ký tự) thì dừng ngay, in đủ mọi lỗi. `AppConfig.toString()` không in khóa, mật khẩu, chuỗi kết nối.
+- Thời gian: `AuthService` nhận `Clock`; `UserTime` được đặt múi giờ và `Clock` lúc khởi động.
 - "Hôm nay" phía server lấy qua `util/UserTime` theo `APP_TIMEZONE` (mặc định `Asia/Ho_Chi_Minh`), không dùng `LocalDate.now()`; client gửi ngày của nó thì ưu tiên ngày đó.
 - `AUTH_REQUIRED=false` cho phép dùng không cần đăng nhập (dữ liệu chung của user `default`).
 

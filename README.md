@@ -35,7 +35,7 @@ src/
 ├── main/
 │   ├── java/com/flowplan/
 │   │   ├── FlowPlanServer.java   # Điểm khởi chạy (Embedded Tomcat)
-│   │   ├── config/               # AppContext — khởi tạo service & kho lưu trữ
+│   │   ├── config/               # AppConfig (biến môi trường) + AppContext (khởi tạo service & kho lưu trữ)
 │   │   ├── filter/               # UTF-8 & CORS cho /api/*
 │   │   ├── model/                # Đối tượng dữ liệu
 │   │   ├── repository/           # Lưu trữ JSON / JDBC
