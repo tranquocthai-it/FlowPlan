@@ -21,7 +21,7 @@ public class EventServlet extends BaseJsonServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length == 0) {
@@ -33,13 +33,13 @@ public class EventServlet extends BaseJsonServlet {
                 writeJson(resp, HttpServletResponse.SC_OK, svc.getItemOrThrow(segments[0]));
                 return;
             }
-            writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
+            writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
         });
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
 
@@ -95,17 +95,17 @@ public class EventServlet extends BaseJsonServlet {
                 }
             }
 
-            writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
+            writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API không tồn tại.");
         });
     }
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
-                writeError(resp, HttpServletResponse.SC_BAD_REQUEST, null, "Thiếu mã sự kiện cần cập nhật.");
+                writeError(req, resp, HttpServletResponse.SC_BAD_REQUEST, null, "Thiếu mã sự kiện cần cập nhật.");
                 return;
             }
             CalendarItem body = readBody(req, CalendarItem.class);
@@ -116,11 +116,11 @@ public class EventServlet extends BaseJsonServlet {
 
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
-                writeError(resp, HttpServletResponse.SC_BAD_REQUEST, null, "Thiếu mã sự kiện cần xóa.");
+                writeError(req, resp, HttpServletResponse.SC_BAD_REQUEST, null, "Thiếu mã sự kiện cần xóa.");
                 return;
             }
             svc.deleteItem(segments[0]);

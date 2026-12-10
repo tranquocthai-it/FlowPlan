@@ -4,6 +4,7 @@ import com.flowplan.config.AppConfig;
 import com.flowplan.config.AppContext;
 import com.flowplan.config.InvalidConfigException;
 import com.flowplan.filter.ApiEncodingAndCorsFilter;
+import com.flowplan.filter.RequestIdFilter;
 import com.flowplan.servlet.AuthServlet;
 import com.flowplan.servlet.CalendarServlet;
 import com.flowplan.servlet.EventServlet;
@@ -11,17 +12,18 @@ import com.flowplan.servlet.HealthServlet;
 import com.flowplan.servlet.SmartScheduleServlet;
 import com.flowplan.servlet.WorkspaceResolver;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.util.logging.LogManager;
 import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.servlets.DefaultServlet;
 import org.apache.catalina.startup.Tomcat;
 import org.apache.tomcat.util.descriptor.web.FilterDef;
 import org.apache.tomcat.util.descriptor.web.FilterMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.bridge.SLF4JBridgeHandler;
 
 /**
  * Điểm khởi chạy chính (Embedded Apache Tomcat 10 — Jakarta Servlet 6.0).
@@ -34,13 +36,12 @@ public class FlowPlanServer {
     private AppContext context;
     private int boundPort;
 
+    private static final Logger LOG = LoggerFactory.getLogger(FlowPlanServer.class);
+
     static {
-        try (InputStream is = FlowPlanServer.class.getResourceAsStream("/logging.properties")) {
-            if (is != null) {
-                LogManager.getLogManager().readConfiguration(is);
-            }
-        } catch (IOException ignored) {
-        }
+        // Tomcat ghi log bằng java.util.logging: chuyển hết sang SLF4J / Logback (ARCH-04).
+        SLF4JBridgeHandler.removeHandlersForRootLogger();
+        SLF4JBridgeHandler.install();
     }
 
     /** Chạy với dữ liệu trong bộ nhớ (test). {@code port} 0 = cổng ngẫu nhiên. */
@@ -88,6 +89,18 @@ public class FlowPlanServer {
         ctx.addMimeMapping("ico", "image/x-icon");
         ctx.addMimeMapping("woff2", "font/woff2");
         ctx.addMimeMapping("woff", "font/woff");
+
+        // Mã tra cứu cho mỗi request /api/* (đăng ký trước để mọi filter sau đều có requestId trong log)
+        FilterDef requestIdDef = new FilterDef();
+        requestIdDef.setFilterName("RequestIdFilter");
+        requestIdDef.setFilter(new RequestIdFilter());
+        requestIdDef.setFilterClass(RequestIdFilter.class.getName());
+        ctx.addFilterDef(requestIdDef);
+
+        FilterMap requestIdMap = new FilterMap();
+        requestIdMap.setFilterName("RequestIdFilter");
+        requestIdMap.addURLPattern("/api/*");
+        ctx.addFilterMap(requestIdMap);
 
         // Đăng ký Filter UTF-8 & CORS cho /api/*
         FilterDef corsDef = new FilterDef();
@@ -189,6 +202,7 @@ public class FlowPlanServer {
         try {
             config = AppConfig.fromEnv(System.getenv(), Path.of(System.getProperty("user.dir")));
         } catch (InvalidConfigException ex) {
+            // In thẳng ra stderr: cấu hình sai (vd LOG_FORMAT lạ) có thể làm Logback không có nơi ghi log.
             System.err.println("FlowPlan không khởi động. " + ex.getMessage());
             System.exit(1);
             return;
@@ -197,13 +211,8 @@ public class FlowPlanServer {
         FlowPlanServer server = new FlowPlanServer();
         int runningPort = server.start(config);
 
-        System.out.println("=========================================================");
-        System.out.println("  FlowPlan Studio (Java Servlet + Embedded Tomcat 11)");
-        System.out.println("  Giao diện Web : http://localhost:" + runningPort);
-        System.out.println("  Health Check  : http://localhost:" + runningPort + "/api/health");
-        System.out.println("  Kho lưu trữ   : " + server.getContext().getStorageMode());
-        System.out.println("  Cấu hình      : " + config);
-        System.out.println("=========================================================");
+        LOG.info("FlowPlan Studio đã chạy tại http://localhost:{} (health: /api/health)", runningPort);
+        LOG.info("Kho lưu trữ: {}. Cấu hình: {}", server.getContext().getStorageMode(), config);
 
         Runtime.getRuntime().addShutdownHook(new Thread(server::stop));
         server.await();

@@ -50,13 +50,15 @@ public class AppConfigTest {
         assertEquals(c.zone(), ZoneId.of("Europe/Paris"));
     }
 
-    @Test(description = "Giá trị sai (cổng, múi giờ) báo lỗi ngay, liệt kê đủ mọi lỗi")
+    @Test(description = "Giá trị sai (cổng, múi giờ, định dạng log) báo lỗi ngay, liệt kê đủ mọi lỗi")
     public void invalidValuesFailFastWithAllProblems() {
         InvalidConfigException ex = expectThrows(
-                InvalidConfigException.class, () -> load(Map.of("PORT", "abc", "APP_TIMEZONE", "Not/AZone")));
-        assertEquals(ex.problems().size(), 2, ex.getMessage());
+                InvalidConfigException.class,
+                () -> load(Map.of("PORT", "abc", "APP_TIMEZONE", "Not/AZone", "LOG_FORMAT", "xml")));
+        assertEquals(ex.problems().size(), 3, ex.getMessage());
         assertTrue(ex.getMessage().contains("PORT"));
         assertTrue(ex.getMessage().contains("APP_TIMEZONE"));
+        assertTrue(ex.getMessage().contains("LOG_FORMAT"));
     }
 
     @Test(description = "SEC-01 + SEC-09: production thiếu database và AUTH_SECRET thì báo cả hai lỗi")

@@ -20,7 +20,7 @@ public class CalendarServlet extends BaseJsonServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             ScheduleService svc = workspaces.resolve(req);
             writeJson(resp, HttpServletResponse.SC_OK, svc.listCalendars());
         });
@@ -28,7 +28,7 @@ public class CalendarServlet extends BaseJsonServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length == 0) {
@@ -43,13 +43,13 @@ public class CalendarServlet extends BaseJsonServlet {
                 writeJson(resp, HttpServletResponse.SC_OK, updated);
                 return;
             }
-            writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API bộ lịch không tồn tại.");
+            writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API bộ lịch không tồn tại.");
         });
     }
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length == 2 && "color".equals(segments[1])) {
@@ -59,17 +59,17 @@ public class CalendarServlet extends BaseJsonServlet {
                 writeJson(resp, HttpServletResponse.SC_OK, updated);
                 return;
             }
-            writeError(resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API bộ lịch không tồn tại.");
+            writeError(req, resp, HttpServletResponse.SC_NOT_FOUND, null, "Đường dẫn API bộ lịch không tồn tại.");
         });
     }
 
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        handleSafely(resp, () -> {
+        handleSafely(req, resp, () -> {
             ScheduleService svc = workspaces.resolve(req);
             String[] segments = pathSegments(req);
             if (segments.length != 1) {
-                writeError(resp, HttpServletResponse.SC_BAD_REQUEST, null, "Thiếu mã bộ lịch cần xóa.");
+                writeError(req, resp, HttpServletResponse.SC_BAD_REQUEST, null, "Thiếu mã bộ lịch cần xóa.");
                 return;
             }
             svc.deleteCalendar(segments[0]);
