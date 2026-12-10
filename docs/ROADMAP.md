@@ -52,7 +52,7 @@
 | ARCH-08 | 🟡 P2 | L | Mô hình miền có kiểu (`LocalDate`, `TimeRange`, `zoneId`) | ✅ | #47 |
 | ARCH-09 | 🟡 P2 | L | Flyway + schema quan hệ + migrate dữ liệu | ✅ | #48 |
 | ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | ✅ | #49 |
-| ARCH-11 | 🟡 P2 | XL | Frontend: Vite + module + store, gọi `/api/v1` | 🔄 phần 2/3 | #50 |
+| ARCH-11 | 🟡 P2 | XL | Frontend: Vite + module + store, gọi `/api/v1` | ✅ | #50 |
 | ARCH-12 | 🟡 P2 | S | Xóa API cũ và `AppContext`, cập nhật tài liệu kiến trúc | ⬜ | #51 |
 | FEAT-01 | 🟠 P1 | L | PWA: cài lên điện thoại, offline, thông báo đẩy | ⬜ | #52 |
 | FEAT-02 | 🟠 P1 | L | Ghép Focus Room với Task + thống kê giờ tập trung | ⬜ | #53 |

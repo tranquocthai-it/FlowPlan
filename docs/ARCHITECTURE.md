@@ -148,19 +148,29 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 - Server tìm giao diện ở `target/webapp` (chạy từ mã nguồn), `webapp` hoặc `/app/webapp` (Docker); không có thì báo
   lỗi kèm lệnh cần chạy.
 - `npm run dev`: dev server Vite cổng 5173, chuyển `/api`, `/docs` sang backend 8080.
-- Chia module theo tính năng + store (ADR 0006) làm ở ARCH-11 phần 3.
+- Module theo tính năng + store nhỏ (ADR 0006, ARCH-11 phần 3). `src/main.js` là điểm vào, gọi `bootstrap()`.
+- Ranh giới import do ESLint (`no-restricted-imports`) kiểm: `shared/` không import `features/` hay `app/`;
+  `features/<x>/` không import `app/` hay tính năng khác. Phần điều phối nằm ở `app/`.
+- Trạng thái nằm trong `store` (`shared/store.js`, tạo ở `app/context.js`): `store.set(patch)` chỉ báo cho người
+  đăng ký khi giá trị đổi; `state` là bản đọc. Thêm / sửa / xóa sự kiện qua hàm thuần `upsertItem`, `removeItem`.
+- Tính năng không gọi thẳng nhau để vẽ lại: dùng `view` (`app/view.js`), `app.js` đăng ký các hàm vẽ khi khởi động.
+- Unit test JS (Vitest + jsdom) đặt cạnh file: `*.test.js`; `npm test`, Maven chạy ở pha `test`.
 
-| File | Trách nhiệm |
+| Thư mục / file | Trách nhiệm |
 |---|---|
-| `app.js` | Trạng thái toàn cục, khởi động, điều phối render |
-| `api.js` | Gọi REST API `/api/v1`; lỗi đọc từ `detail` của problem+json, giữ `requestId`; 401 / 409 phát sự kiện `flowplan:unauthorized` / `flowplan:conflict` để app xử lý |
-| `auth.js` | Màn hình đăng nhập / đăng ký |
-| `time-grid.js` | Lưới tuần / ngày, kéo thả |
-| `views.js` | Chế độ Tháng, Năm, Lịch biểu |
-| `modals.js` | Modal sự kiện, Gõ nhanh, Insights |
-| `calendar-engine.js` | Hàm thuần: ngày, lặp lại, `.ics`, `esc()` chống XSS |
-| `focus-room.js` | Phòng Tập Trung |
-| `motion.js`, `icons.js`, `preferences.js` | Hiệu ứng, biểu tượng, cài đặt |
+| `app/app.js` | Khởi động, tải dữ liệu, đăng nhập, phím tắt, nhắc lịch, điều phối vẽ |
+| `app/context.js` | `store`, `state`, `prefs`, tham chiếu phần tử DOM dùng chung |
+| `app/view.js` | Bus vẽ lại (`view.all`, `view.header`, ...) giữa các tính năng |
+| `app/navigation.js`, `app/header.js`, `app/sidebar.js` | Chuyển chế độ / kỳ, header + múi giờ, thanh bên |
+| `features/auth/` | Màn hình đăng nhập / đăng ký |
+| `features/calendar/` | Lưới tuần / ngày + kéo thả (`time-grid`), Tháng / Năm / Lịch biểu (`views`), popover, modal sự kiện, `items` (hàm thuần) |
+| `features/assistant/` | Gõ nhanh, ngăn Trợ lý quỹ thời gian |
+| `features/focus/` | Phòng Tập Trung |
+| `shared/api/client.js` | Gọi `/api/v1`; lỗi đọc từ `detail` của problem+json, giữ `requestId`; 401 / 409 phát sự kiện `flowplan:unauthorized` / `flowplan:conflict` |
+| `shared/calendar-engine.js` | Hàm thuần: ngày, lặp lại, `.ics`, `esc()` chống XSS |
+| `shared/store.js`, `shared/preferences.js` | Store, cài đặt lưu ở trình duyệt |
+| `shared/ui/` | Biểu tượng, hiệu ứng, custom select, snackbar |
+| `styles/style.css` | Điểm vào CSS, `@import` các file theo khối (`calendar.css`, `auth.css`, ...) theo đúng thứ tự cascade; `responsive.css` đứng sau các khối nó ghi đè |
 
 Mọi chuỗi người dùng nhập phải qua `esc()` trước khi đưa vào `innerHTML`.
 
@@ -171,4 +181,4 @@ Mọi chuỗi người dùng nhập phải qua `esc()` trước khi đưa vào `
 
 ## 7. Nợ kỹ thuật đã biết
 
-Xem `docs/ROADMAP.md` (mục SEC, TECH). Chính: file frontend lớn (`app.js`, `modals.js`), CSS một file lớn.
+Xem `docs/ROADMAP.md` (mục SEC, TECH). Frontend đã chia module (ARCH-11); CSS chia theo khối giao diện nhưng vẫn dùng chung biến toàn cục.

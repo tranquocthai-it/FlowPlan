@@ -23,6 +23,7 @@ mvn test -Dheadless=true               # chạy ẩn, nhanh (CI) — 15 test mô
 mvn test -Dheadless=true -DslowMo=300  # tùy chỉnh độ trễ
 mvn test -Dtest=GridTest               # một file
 mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
+npm test                               # chỉ unit test JS (Vitest + jsdom); mvn test cũng chạy, -DskipTests bỏ qua
 ```
 
 Test PostgreSQL (`JdbcDataStoreIntegrationTest`, `RelationalEventsIntegrationTest`, ARCH-09) chạy bằng Testcontainers khi máy có Docker (CI luôn có).
@@ -72,6 +73,10 @@ mvn test -Dtest='*IntegrationTest' -Dflowplan.test.postgres=jdbc:postgresql://lo
 | `schedule/infrastructure/JsonFileStorageRegressionTest` | Unit (file tạm) | Hồi quy SEC-02: file JSON hỏng được giữ lại, khôi phục từ `.bak` |
 | `regression/ApiV1FrontendRegressionTest` | Giao diện | Tải trang, xóa một buổi lặp + Hoàn tác, Gõ nhanh, Time DNA, khe rảnh chỉ gọi `/api/v1`; sửa sự kiện đã bị đổi ở nơi khác thì hộp thoại báo xung đột, không ghi đè (ARCH-11) |
 | `regression/AccountMenuRegressionTest` | Giao diện (server bắt buộc đăng nhập, 2 trình duyệt) | "Đăng xuất mọi nơi" đưa máy này về màn đăng nhập và thu hồi phiên ở máy khác; đổi múi giờ trong menu lưu vào hồ sơ (ARCH-11, SEC-07) |
+| `shared/store.test.js` (JS) | Unit (Vitest) | Store: một đối tượng `state`, `set` gộp thay đổi và chỉ báo khóa vừa đổi, `update`, hủy đăng ký (ARCH-11) |
+| `features/calendar/items.test.js` (JS) | Unit (Vitest) | `upsertItem` thay đúng bản cùng mã (giữ thứ tự, không sửa mảng cũ) hoặc thêm lên đầu; `removeItem` (ARCH-11) |
+| `shared/api/client.test.js` (JS) | Unit (Vitest + jsdom) | Gọi `/api/v1`, gửi `version` khi sửa; 409 ném lỗi với câu của server + phát `flowplan:conflict`; 401 ngoài nhóm auth phát `flowplan:unauthorized`; 204 trả `null` (ARCH-11) |
+| `shared/calendar-engine.test.js` (JS) | Unit (Vitest) | Chốt hành vi trước khi chuyển chỗ: `esc()` chống chèn HTML, đầu tuần Thứ Hai và cộng ngày qua tháng, bung lặp tuần bỏ ngày đã tách (ARCH-11) |
 | `regression/QuickAddRegressionTest` | Giao diện (Playwright, kế thừa `BaseUiTest`) | Hồi quy Gõ nhanh: BUG-01 mốc ngày, BUG-02 gợi ý bộ lịch, BUG-03 không mô tả tự sinh, BUG-04 dropdown không đè chip |
 
 Dự kiến (giai đoạn 3):
@@ -80,7 +85,7 @@ Dự kiến (giai đoạn 3):
 |---|---|---|
 | Unit Java | TestNG | cùng package với lớp được test, vd `src/test/java/com/flowplan/schedule/application/` |
 | Hồi quy giao diện | Playwright, kế thừa `BaseUiTest` | `src/test/java/com/flowplan/regression/` |
-| Unit JS | Vitest | `src/test/js/` |
+| Unit JS | Vitest + jsdom | cạnh file nguồn trong `src/main/frontend/src`, tên `*.test.js` (có từ ARCH-11) |
 | Tích hợp API | `HttpClient` / REST Assured, server in-memory | `src/test/java/com/flowplan/api/` |
 | Tích hợp DB | Testcontainers + PostgreSQL | `src/test/java/com/flowplan/<tính năng>/infrastructure/` |
 | Khả năng truy cập | axe-core qua Playwright | `src/test/java/com/flowplan/a11y/` |
