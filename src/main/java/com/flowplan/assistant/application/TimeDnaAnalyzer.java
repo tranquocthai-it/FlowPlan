@@ -5,6 +5,7 @@ import com.flowplan.assistant.domain.WeeklyTimeDna;
 import com.flowplan.schedule.application.CalendarEngineService;
 import com.flowplan.schedule.domain.CalendarItem;
 import com.flowplan.schedule.domain.ExpandedOccurrence;
+import com.flowplan.schedule.domain.TimeRange;
 import com.flowplan.schedule.domain.UserCalendar;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -46,9 +47,9 @@ public class TimeDnaAnalyzer {
         int totalMinutes = 0;
 
         for (ExpandedOccurrence occ : occs) {
-            int s = CalendarEngineService.parseTimeToMinutes(occ.getItem().getStartTime(), 9 * 60);
-            int rawE = CalendarEngineService.parseTimeToMinutes(occ.getItem().getEndTime(), s + 60);
-            int e = Math.max(s + 15, rawE);
+            TimeRange busy = occ.getItem().busyTime();
+            int s = busy.startMinutes();
+            int e = busy.endMinutes();
             int dur = e - s;
 
             String cur =

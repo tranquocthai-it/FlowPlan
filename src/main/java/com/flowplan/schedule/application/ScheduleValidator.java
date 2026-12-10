@@ -1,9 +1,11 @@
 package com.flowplan.schedule.application;
 
 import com.flowplan.schedule.domain.CalendarItem;
+import com.flowplan.schedule.domain.Recurrence;
 import com.flowplan.schedule.domain.UserCalendar;
 import com.flowplan.shared.error.ValidationException;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -17,8 +19,6 @@ public class ScheduleValidator {
     private static final Pattern TIME_PATTERN = Pattern.compile("^([01]\\d|2[0-3]):[0-5]\\d$");
     private static final Pattern HEX_COLOR_PATTERN = Pattern.compile("^#[0-9a-fA-F]{6}$");
     private static final Set<String> VALID_KINDS = Set.of("event", "task");
-    private static final Set<String> VALID_RECURRENCES =
-            Set.of("none", "daily", "weekly", "weekdays", "monthly", "yearly");
 
     public void validateItem(CalendarItem item) {
         if (item == null) {
@@ -53,13 +53,12 @@ public class ScheduleValidator {
         validateTimeFormat(item.getStartTime(), "startTime", "Giờ bắt đầu không hợp lệ (định dạng HH:mm).");
         validateTimeFormat(item.getEndTime(), "endTime", "Giờ kết thúc không hợp lệ (định dạng HH:mm).");
 
-        int startMins = CalendarEngineService.parseTimeToMinutes(item.getStartTime(), -1);
-        int endMins = CalendarEngineService.parseTimeToMinutes(item.getEndTime(), -1);
-        if (endMins <= startMins) {
+        if (!LocalTime.parse(item.getEndTime().trim())
+                .isAfter(LocalTime.parse(item.getStartTime().trim()))) {
             throw new ValidationException("endTime", "Giờ kết thúc phải lớn hơn giờ bắt đầu.");
         }
 
-        if (!VALID_RECURRENCES.contains(item.getRecurrence())) {
+        if (Recurrence.parse(item.getRecurrence()).isEmpty()) {
             throw new ValidationException("recurrence", "Quy tắc lặp lại không hợp lệ.");
         }
 
