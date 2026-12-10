@@ -24,7 +24,9 @@ public final class EventRoutes {
                 .delete("/events/{id}", this::delete)
                 .post("/events/{id}/move", this::move)
                 .post("/events/{id}/duplicate", this::duplicate)
-                .post("/events/{id}/toggle-complete", this::toggleComplete);
+                .post("/events/{id}/toggle-complete", this::toggleComplete)
+                .post("/events/{id}/exclusions", this::exclude)
+                .delete("/events/{id}/exclusions/{date}", this::restoreOccurrence);
     }
 
     private ScheduleService schedule(RouteContext ctx) {
@@ -78,6 +80,15 @@ public final class EventRoutes {
     private void toggleComplete(RouteContext ctx) throws Exception {
         ToggleCompleteRequest body = ctx.body(ToggleCompleteRequest.class, ToggleCompleteRequest.EMPTY);
         ctx.ok(EventDto.from(schedule(ctx).toggleTaskComplete(ctx.pathParam("id"), body.occurrenceDate())));
+    }
+
+    private void exclude(RouteContext ctx) throws Exception {
+        ExclusionRequest body = ctx.body(ExclusionRequest.class, ExclusionRequest.EMPTY);
+        ctx.ok(EventDto.from(schedule(ctx).excludeOccurrence(ctx.pathParam("id"), body.date())));
+    }
+
+    private void restoreOccurrence(RouteContext ctx) throws Exception {
+        ctx.ok(EventDto.from(schedule(ctx).restoreOccurrence(ctx.pathParam("id"), ctx.pathParam("date"))));
     }
 
     private void resetDemo(RouteContext ctx) throws Exception {

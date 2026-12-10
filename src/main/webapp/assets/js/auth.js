@@ -1,4 +1,4 @@
-import { api } from './api.js?v=20261210-2';
+import { api } from './api.js?v=20261210-3';
 import { esc, getLiveClockState } from './calendar-engine.js?v=20261207-1';
 import { icon } from './icons.js?v=20261207-25';
 import { prefersReducedMotion } from './motion.js?v=20261207-22';

@@ -5,10 +5,13 @@ import java.util.List;
 
 /**
  * Dữ liệu client gửi khi tạo ({@code POST}) hoặc thay ({@code PUT}) một sự kiện. Trường bỏ trống lấy giá trị mặc
- * định; trạng thái hoàn thành và ngày ngoại lệ do server quản lý nên không có ở đây. {@code version} (ARCH-09) là
+ * định. {@code id}, {@code completed}, {@code completedDates}, {@code excludedDates} chỉ dùng khi tạo (Hoàn tác xóa
+ * tạo lại đúng sự kiện cũ, ARCH-11; mã đang tồn tại thì 409);
+ * khi thay, server giữ giá trị đang lưu, đổi qua toggle-complete và exclusions. {@code version} (ARCH-09) là
  * version của bản client đã đọc: khi thay, server từ chối (409) nếu bản đang lưu đã khác; bỏ trống thì ghi đè.
  */
 public record EventRequest(
+        String id,
         String kind,
         String title,
         String calendarId,
@@ -27,15 +30,19 @@ public record EventRequest(
         String availability,
         String visibility,
         String description,
+        Boolean completed,
+        List<String> completedDates,
+        List<String> excludedDates,
         Integer version) {
 
     static final EventRequest EMPTY = new EventRequest(
             null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-            null);
+            null, null, null, null, null);
 
     /** Sự kiện mới với giá trị mặc định của model, ghi đè bằng các trường client gửi. */
     CalendarItem toNewItem() {
         CalendarItem item = new CalendarItem();
+        item.setId(id);
         if (kind != null) item.setKind(kind);
         item.setTitle(title);
         if (calendarId != null) item.setCalendarId(calendarId);
@@ -54,12 +61,16 @@ public record EventRequest(
         if (availability != null) item.setAvailability(availability);
         if (visibility != null) item.setVisibility(visibility);
         if (description != null) item.setDescription(description);
+        if (completed != null) item.setCompleted(completed);
+        if (completedDates != null) item.setCompletedDates(completedDates);
+        if (excludedDates != null) item.setExcludedDates(excludedDates);
         return item;
     }
 
     /** Thay toàn bộ nội dung sự kiện, giữ trạng thái hoàn thành và ngày ngoại lệ của bản đang lưu. */
     CalendarItem toReplacementOf(CalendarItem existing) {
         CalendarItem item = toNewItem();
+        item.setId(existing.getId());
         item.setCompleted(existing.isCompleted());
         item.setCompletedDates(existing.getCompletedDates());
         item.setExcludedDates(existing.getExcludedDates());
