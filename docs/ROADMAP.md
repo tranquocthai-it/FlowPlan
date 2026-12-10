@@ -48,7 +48,7 @@
 | ARCH-04 | 🟠 P1 | M | SLF4J + Logback, `requestId`, lỗi `problem+json` | ✅ | #43 |
 | ARCH-05 | 🟠 P1 | L | Router khai báo + DTO + `/api/v1` + OpenAPI | ✅ | #44 |
 | ARCH-06 | 🟡 P2 | L | Chia gói theo tính năng | ✅ | #45 |
-| ARCH-07 | 🟡 P2 | M | Tách `SmartSchedulerService` (parser / insights / slots) | ⬜ | #46 |
+| ARCH-07 | 🟡 P2 | M | Tách `SmartSchedulerService` (parser / insights / slots) | ✅ | #46 |
 | ARCH-08 | 🟡 P2 | L | Mô hình miền có kiểu (`LocalDate`, `TimeRange`, `zoneId`) | ⬜ | #47 |
 | ARCH-09 | 🟡 P2 | L | Flyway + schema quan hệ + migrate dữ liệu | ⬜ | #48 |
 | ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | ✅ | #49 |
@@ -216,7 +216,7 @@ Mỗi mã ARCH là một PR; làm theo thứ tự ARCH-01 → ARCH-12 (ARCH-10 l
 ## 5. Kiểm thử (TEST)
 
 ### TEST-01 🟠 Unit test cho bộ phân tích tiếng Việt
-- **Vị trí**: [SmartSchedulerService.java](../src/main/java/com/flowplan/assistant/application/SmartSchedulerService.java) (~570 dòng, ít test riêng)
+- **Vị trí**: [SmartSchedulerService.java](../src/main/java/com/flowplan/assistant/application/SmartSchedulerService.java) (trước ARCH-07 khoảng 570 dòng; nay tách thành `VietnameseScheduleParser`, `TimeDnaAnalyzer`, `FreeSlotFinder`)
 - **Cần test**: `thứ 2..7`, `chủ nhật`, `ngày mai`, `ngày kia`, `tuần sau`, `14h-15h30`, `14 giờ 30 phút`, `từ 9 đến 11`, `trong 45 phút`, `tại ...`, `lặp hàng tuần`, `mỗi ngày`, `T2-T6`, nhận diện task, chữ có dấu NFC/NFD.
 - **Ghi chú**: ✅ xong 2026-12-09 — `src/test/java/com/flowplan/assistant/application/SmartSchedulerServiceTest.java` (32 ca).
 

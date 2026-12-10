@@ -533,7 +533,7 @@ components:
       type: object
       required: [text]
       properties:
-        text: { type: string, example: 'họp nhóm 3h chiều mai ở thư viện' }
+        text: { type: string, maxLength: 300, example: 'họp nhóm 3h chiều mai ở thư viện' }
         baseDate: { type: [string, 'null'], format: date, description: Hôm nay của client }
         defaultDate: { type: [string, 'null'], format: date, description: Ngày đang xem, dùng khi câu không nói ngày }
     ParsedScheduleDto:
