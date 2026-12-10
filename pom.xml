@@ -111,6 +111,14 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Đọc docs/openapi.yaml trong test hợp đồng API v1 (ARCH-05) -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.dataformat</groupId>
+            <artifactId>jackson-dataformat-yaml</artifactId>
+            <version>${jackson.version}</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- ArchUnit: kiểm tra luật phân tầng trong CI (ARCH-03) -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>

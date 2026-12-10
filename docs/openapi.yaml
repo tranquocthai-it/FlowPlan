@@ -1,0 +1,407 @@
+openapi: 3.1.0
+info:
+  title: FlowPlan API
+  version: 1.0.0
+  summary: API v1 của FlowPlan (lịch, việc cần làm, bộ lịch)
+  description: |
+    Nguồn sự thật cho hợp đồng `/api/v1` (ADR 0004). Test `OpenApiContractTest` kiểm tra danh sách route,
+    tên trường của DTO và phản hồi thật đều khớp file này.
+
+    - Xác thực bằng cookie phiên `flowplan_session` (lấy qua `/api/auth/login`). Khi `AUTH_REQUIRED=false`,
+      request không đăng nhập dùng không gian lịch mặc định.
+    - Mọi lỗi trả `application/problem+json` (RFC 9457) kèm `requestId`, trùng header `X-Request-Id`.
+    - Ngày dạng `YYYY-MM-DD`, giờ dạng `HH:mm`.
+  license:
+    name: MIT
+servers:
+  - url: /api/v1
+
+tags:
+  - name: events
+    description: Sự kiện và việc cần làm
+  - name: calendars
+    description: Bộ lịch của tôi
+
+paths:
+  /events:
+    get:
+      tags: [events]
+      operationId: listEvents
+      summary: Danh sách sự kiện, có thể lọc theo từ khóa
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: { type: string }
+          description: Tìm trong tiêu đề, địa điểm, mô tả
+      responses:
+        '200':
+          description: Danh sách sự kiện
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/EventDto' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [events]
+      operationId: createEvent
+      summary: Tạo sự kiện hoặc việc cần làm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventRequest' }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventDto' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /events/reset:
+    post:
+      tags: [events]
+      operationId: resetDemoData
+      summary: Nạp lại dữ liệu mẫu
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResetDemoRequest' }
+      responses:
+        '204': { description: Đã nạp lại }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /events/{id}:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    get:
+      tags: [events]
+      operationId: getEvent
+      summary: Một sự kiện
+      responses:
+        '200':
+          description: Sự kiện
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventDto' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [events]
+      operationId: replaceEvent
+      summary: Thay toàn bộ nội dung sự kiện (giữ trạng thái hoàn thành và ngày ngoại lệ)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventRequest' }
+      responses:
+        '200':
+          description: Sự kiện sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventDto' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [events]
+      operationId: deleteEvent
+      summary: Xóa sự kiện
+      responses:
+        '204': { description: Đã xóa }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /events/{id}/move:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    post:
+      tags: [events]
+      operationId: moveEvent
+      summary: Dời hoặc đổi giờ (kéo thả trên lưới)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MoveEventRequest' }
+      responses:
+        '200':
+          description: Sự kiện sau khi dời (với sự kiện lặp, là bản tách riêng của lần được kéo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventDto' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /events/{id}/duplicate:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    post:
+      tags: [events]
+      operationId: duplicateEvent
+      summary: Nhân bản sự kiện
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DuplicateEventRequest' }
+      responses:
+        '201':
+          description: Bản sao
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventDto' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /events/{id}/toggle-complete:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    post:
+      tags: [events]
+      operationId: toggleEventComplete
+      summary: Đánh dấu / bỏ đánh dấu hoàn thành
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ToggleCompleteRequest' }
+      responses:
+        '200':
+          description: Sự kiện sau khi đổi trạng thái
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventDto' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /calendars:
+    get:
+      tags: [calendars]
+      operationId: listCalendars
+      summary: Danh sách bộ lịch
+      responses:
+        '200':
+          description: Danh sách bộ lịch
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CalendarDto' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [calendars]
+      operationId: createCalendar
+      summary: Tạo bộ lịch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCalendarRequest' }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalendarDto' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /calendars/{id}:
+    parameters:
+      - $ref: '#/components/parameters/CalendarId'
+    delete:
+      tags: [calendars]
+      operationId: deleteCalendar
+      summary: Xóa bộ lịch (không xóa được bộ lịch mặc định)
+      responses:
+        '204': { description: Đã xóa }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /calendars/{id}/color:
+    parameters:
+      - $ref: '#/components/parameters/CalendarId'
+    put:
+      tags: [calendars]
+      operationId: changeCalendarColor
+      summary: Đổi màu bộ lịch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CalendarColorRequest' }
+      responses:
+        '200':
+          description: Bộ lịch sau khi đổi màu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalendarDto' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /calendars/{id}/toggle-visibility:
+    parameters:
+      - $ref: '#/components/parameters/CalendarId'
+    post:
+      tags: [calendars]
+      operationId: toggleCalendarVisibility
+      summary: Ẩn / hiện bộ lịch
+      responses:
+        '200':
+          description: Bộ lịch sau khi đổi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalendarDto' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  parameters:
+    EventId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+      example: evt-1a2b3c4d
+    CalendarId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+      example: cal-personal
+
+  responses:
+    BadRequest:
+      description: Dữ liệu không hợp lệ (`field` cho biết trường lỗi nếu có)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetail' }
+    Unauthorized:
+      description: Chưa đăng nhập hoặc phiên đã hết hạn
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetail' }
+    NotFound:
+      description: Không tìm thấy
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetail' }
+
+  schemas:
+    EventDto:
+      type: object
+      required: [id, kind, title, calendarId, allDay, startDate, endDate, startTime, endTime, recurrence,
+                 guests, reminders, availability, visibility, completed, completedDates, excludedDates]
+      properties:
+        id: { type: string, example: evt-1a2b3c4d }
+        kind: { type: string, enum: [event, task] }
+        title: { type: string }
+        calendarId: { type: string, example: cal-personal }
+        colorOverride: { type: [string, 'null'], pattern: '^#[0-9a-fA-F]{6}$' }
+        allDay: { type: boolean }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date, description: Ngày kết thúc (tính cả ngày này) }
+        startTime: { type: string, example: '09:00' }
+        endTime: { type: string, example: '10:00' }
+        recurrence: { type: string, enum: [none, daily, weekly, weekdays, monthly, yearly] }
+        recurrenceUntil: { type: [string, 'null'], format: date }
+        location: { type: [string, 'null'] }
+        videoLink: { type: [string, 'null'] }
+        guests: { type: array, items: { type: string } }
+        reminders: { type: array, items: { type: integer }, description: Số phút nhắc trước }
+        availability: { type: string, enum: [busy, free] }
+        visibility: { type: string, enum: [default, public, private] }
+        description: { type: [string, 'null'] }
+        completed: { type: boolean }
+        completedDates:
+          type: array
+          items: { type: string, format: date }
+          description: Ngày đã hoàn thành (việc lặp lại)
+        excludedDates:
+          type: array
+          items: { type: string, format: date }
+          description: Ngày bị tách khỏi chuỗi lặp
+    EventRequest:
+      type: object
+      required: [title, startDate]
+      properties:
+        kind: { type: string, enum: [event, task], default: event }
+        title: { type: string, minLength: 1 }
+        calendarId: { type: string, default: cal-personal }
+        colorOverride: { type: [string, 'null'], pattern: '^#[0-9a-fA-F]{6}$' }
+        allDay: { type: boolean, default: false }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date, description: Bỏ trống thì bằng startDate }
+        startTime: { type: string, default: '09:00' }
+        endTime: { type: string, default: '10:00' }
+        recurrence: { type: string, enum: [none, daily, weekly, weekdays, monthly, yearly], default: none }
+        recurrenceUntil: { type: [string, 'null'], format: date }
+        location: { type: string }
+        videoLink: { type: string }
+        guests: { type: array, items: { type: string } }
+        reminders: { type: array, items: { type: integer } }
+        availability: { type: string, enum: [busy, free], default: busy }
+        visibility: { type: string, enum: [default, public, private], default: default }
+        description: { type: string }
+    MoveEventRequest:
+      type: object
+      required: [startDate, startTime, endTime]
+      properties:
+        originDate: { type: [string, 'null'], format: date, description: Ngày của lần lặp được kéo }
+        startDate: { type: string, format: date }
+        startTime: { type: string }
+        endTime: { type: string }
+    DuplicateEventRequest:
+      type: object
+      properties:
+        occurrenceStartDate: { type: [string, 'null'], format: date }
+        occurrenceEndDate: { type: [string, 'null'], format: date }
+    ToggleCompleteRequest:
+      type: object
+      properties:
+        occurrenceDate: { type: [string, 'null'], format: date }
+    ResetDemoRequest:
+      type: object
+      properties:
+        baseDate: { type: [string, 'null'], format: date }
+    CalendarDto:
+      type: object
+      required: [id, name, color, visible, defaultCalendar]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+        visible: { type: boolean }
+        defaultCalendar: { type: boolean }
+    CreateCalendarRequest:
+      type: object
+      required: [name, color]
+      properties:
+        name: { type: string, minLength: 1 }
+        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+    CalendarColorRequest:
+      type: object
+      required: [color]
+      properties:
+        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+    ProblemDetail:
+      type: object
+      description: RFC 9457
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string, example: about:blank }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string, description: Câu tiếng Việt cho người dùng }
+        instance: { type: string }
+        requestId: { type: string }
+        field: { type: string, description: Trường dữ liệu bị lỗi (nếu có) }

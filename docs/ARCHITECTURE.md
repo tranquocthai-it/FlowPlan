@@ -47,6 +47,17 @@ Luồng phụ thuộc chỉ đi một chiều: `servlet → service → reposito
 
 ARCH-06 sẽ siết thêm khi chuyển sang chia gói theo tính năng.
 
+### API v1 (ARCH-05, đang làm)
+
+- `web/Router` khai báo `method + đường dẫn → handler`; `web/ApiV1Servlet` phục vụ toàn bộ `/api/v1/*`
+  (404 khi không có đường dẫn, 405 kèm `Allow` khi sai phương thức).
+- `web/v1`: route theo nhóm (`EventRoutes`, `CalendarRoutes`) và DTO `record` (`EventDto`, `EventRequest`, …);
+  model nội bộ không đi thẳng ra API.
+- `docs/openapi.yaml` là hợp đồng. Thêm / sửa route hoặc DTO phải sửa spec cùng PR; `OpenApiContractTest` đỏ nếu
+  route, tên trường hay phản hồi thật lệch spec.
+- API cũ `/api/*` giữ nguyên tới khi frontend chuyển sang v1 (ARCH-11), rồi xóa ở ARCH-12.
+- Đã có: sự kiện, bộ lịch. Còn lại: xác thực, trợ lý lịch (Gõ nhanh, Time DNA, khung giờ trống), health, Swagger UI.
+
 ### Log và lỗi API (ARCH-04)
 
 - Log qua SLF4J + Logback (`src/main/resources/logback.xml`); log của Tomcat (java.util.logging) đi qua `jul-to-slf4j`.
