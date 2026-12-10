@@ -1,18 +1,14 @@
 package com.flowplan;
 
-import com.flowplan.assistant.web.SmartScheduleServlet;
-import com.flowplan.auth.web.AuthServlet;
 import com.flowplan.auth.web.AuthenticationFilter;
 import com.flowplan.config.ApiV1;
 import com.flowplan.config.AppConfig;
 import com.flowplan.config.AppContext;
 import com.flowplan.config.InvalidConfigException;
-import com.flowplan.schedule.web.CalendarServlet;
-import com.flowplan.schedule.web.EventServlet;
 import com.flowplan.schedule.web.WorkspaceResolver;
+import com.flowplan.shared.http.ApiNotFoundServlet;
 import com.flowplan.shared.http.ApiV1Servlet;
 import com.flowplan.shared.http.DocsServlet;
-import com.flowplan.shared.http.HealthServlet;
 import com.flowplan.shared.http.filter.ApiEncodingAndCorsFilter;
 import com.flowplan.shared.http.filter.RequestIdFilter;
 import com.flowplan.shared.http.filter.SecurityHeadersFilter;
@@ -163,16 +159,7 @@ public class FlowPlanServer {
 
         // Đăng ký các Jakarta Servlet REST API; phụ thuộc truyền qua constructor (ARCH-02)
         WorkspaceResolver workspaces = new WorkspaceResolver(context.getWorkspaces(), context.isAuthRequired());
-        AuthServlet authServlet = new AuthServlet(
-                context.getAuthService(),
-                context.getWorkspaces(),
-                context.getUserTime(),
-                context.isAuthRequired(),
-                context.getStorageMode());
-        Tomcat.addServlet(ctx, "AuthServlet", authServlet).setLoadOnStartup(1);
-        ctx.addServletMappingDecoded("/api/auth/*", "AuthServlet");
-
-        // API v1 (ARCH-05): router khai báo, DTO; chạy song song API cũ tới khi frontend chuyển hết.
+        // API v1 (ARCH-05): router khai báo, DTO. API cũ ngoài /api/v1 đã xóa (ARCH-12).
         Tomcat.addServlet(
                         ctx,
                         "ApiV1Servlet",
@@ -192,25 +179,9 @@ public class FlowPlanServer {
         ctx.addServletMappingDecoded("/docs", "DocsServlet");
         ctx.addServletMappingDecoded("/docs/*", "DocsServlet");
 
-        Tomcat.addServlet(ctx, "HealthServlet", new HealthServlet(context.getStorageMode(), context.isAuthRequired()))
-                .setLoadOnStartup(1);
-        ctx.addServletMappingDecoded("/api/health", "HealthServlet");
-
-        Tomcat.addServlet(ctx, "EventServlet", new EventServlet(workspaces)).setLoadOnStartup(1);
-        ctx.addServletMappingDecoded("/api/events", "EventServlet");
-        ctx.addServletMappingDecoded("/api/events/*", "EventServlet");
-
-        Tomcat.addServlet(ctx, "CalendarServlet", new CalendarServlet(workspaces))
-                .setLoadOnStartup(1);
-        ctx.addServletMappingDecoded("/api/calendars", "CalendarServlet");
-        ctx.addServletMappingDecoded("/api/calendars/*", "CalendarServlet");
-
-        Tomcat.addServlet(
-                        ctx,
-                        "SmartScheduleServlet",
-                        new SmartScheduleServlet(workspaces, context.getSmartSchedulerService(), context.getUserTime()))
-                .setLoadOnStartup(1);
-        ctx.addServletMappingDecoded("/api/schedule/*", "SmartScheduleServlet");
+        // Mọi /api/* khác (kể cả API cũ đã xóa) trả 404 problem+json
+        Tomcat.addServlet(ctx, "ApiNotFoundServlet", new ApiNotFoundServlet());
+        ctx.addServletMappingDecoded("/api/*", "ApiNotFoundServlet");
 
         tomcat.start();
         boundPort = tomcat.getConnector().getLocalPort();

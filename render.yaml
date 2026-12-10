@@ -3,7 +3,7 @@ services:
     name: flowplan-studio
     runtime: docker
     plan: free
-    healthCheckPath: /api/health
+    healthCheckPath: /api/v1/health
     envVars:
       - key: APP_ENV
         value: production

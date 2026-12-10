@@ -44,7 +44,7 @@ public class AuthenticationFilterTest {
 
     @Test(description = "ARCH-10: chưa đăng nhập thì API dữ liệu trả 401 problem+json, trang công khai vẫn mở")
     public void anonymousRequestsStopAtFilter() throws Exception {
-        for (String path : new String[] {"/api/v1/events", "/api/v1/calendars", "/api/events", "/api/calendars"}) {
+        for (String path : new String[] {"/api/v1/events", "/api/v1/calendars"}) {
             HttpResponse<String> resp = send("GET", path, null, null);
             assertEquals(resp.statusCode(), 401, path);
             assertTrue(
@@ -53,12 +53,12 @@ public class AuthenticationFilterTest {
             assertEquals(body.path("status").asInt(), 401, path);
             assertTrue(body.hasNonNull("requestId"), path);
         }
-        for (String path : new String[] {"/api/v1/health", "/api/health", "/api/v1/auth/me", "/api/auth/me"}) {
+        for (String path : new String[] {"/api/v1/health", "/api/v1/auth/me"}) {
             assertEquals(send("GET", path, null, null).statusCode(), 200, path);
         }
     }
 
-    @Test(description = "SEC-07: đăng xuất mọi nơi thu hồi phiên trên mọi thiết bị, cả API cũ lẫn v1")
+    @Test(description = "SEC-07: đăng xuất mọi nơi thu hồi phiên trên mọi thiết bị")
     public void logoutEverywhereRevokesOtherDevices() throws Exception {
         String account = "{\"fullName\":\"Phạm Minh\",\"email\":\"minh.all@example.com\",\"password\":\"MatKhau123!\"}";
         assertEquals(send("POST", "/api/v1/auth/register", account, null).statusCode(), 201);
@@ -72,7 +72,7 @@ public class AuthenticationFilterTest {
         assertEquals(logoutAll.statusCode(), 204);
         assertTrue(logoutAll.headers().allValues("Set-Cookie").stream().anyMatch(c -> c.contains("Max-Age=0")));
         assertEquals(send("GET", "/api/v1/events", null, phone).statusCode(), 401);
-        assertEquals(send("GET", "/api/events", null, phone).statusCode(), 401);
+        assertEquals(send("GET", "/api/v1/calendars", null, phone).statusCode(), 401);
         assertEquals(send("GET", "/api/v1/events", null, laptop).statusCode(), 401);
         String again = sessionCookie(send("POST", "/api/v1/auth/login", credentials, null));
         assertEquals(send("GET", "/api/v1/events", null, again).statusCode(), 200);
