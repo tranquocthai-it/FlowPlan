@@ -1,45 +1,41 @@
 package com.flowplan.util;
 
 import java.time.Clock;
-import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
 /**
- * Ngày giờ theo múi giờ của người dùng (BUG-05).
+ * "Hôm nay" theo múi giờ của người dùng (BUG-05).
  *
- * <p>Container trên Render chạy UTC, nên {@code LocalDate.now()} lệch một ngày với người dùng Việt Nam từ 0h đến 7h
- * sáng. Mọi chỗ server tự lấy "hôm nay" dùng lớp này. Múi giờ đặt qua biến môi trường {@code APP_TIMEZONE}, mặc định
- * {@code Asia/Ho_Chi_Minh}. Khi client gửi ngày của nó (vd {@code baseDate}) thì ưu tiên ngày đó.
+ * <p>Container trên hosting thường chạy UTC, nên {@code LocalDate.now()} lệch một ngày với người dùng Việt Nam từ 0h
+ * đến 7h sáng. Mọi chỗ server tự lấy "hôm nay" dùng lớp này. Múi giờ và đồng hồ được đặt một lần lúc khởi động từ
+ * {@code AppConfig} (ARCH-01). Khi client gửi ngày của nó (vd {@code baseDate}) thì ưu tiên ngày đó.
+ *
+ * <p>Đây là trạng thái tĩnh tạm thời; ARCH-02 sẽ truyền {@link Clock} và múi giờ qua constructor.
  */
 public final class UserTime {
 
     public static final ZoneId DEFAULT_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
-    private static final ZoneId ZONE = zoneFrom(System.getenv("APP_TIMEZONE"));
+    private static volatile ZoneId zone = DEFAULT_ZONE;
+    private static volatile Clock clock = Clock.systemUTC();
 
     private UserTime() {}
 
+    public static void configure(ZoneId userZone, Clock serverClock) {
+        zone = userZone;
+        clock = serverClock;
+    }
+
     public static ZoneId zone() {
-        return ZONE;
+        return zone;
     }
 
     public static LocalDate today() {
-        return today(Clock.systemUTC());
+        return today(clock);
     }
 
-    public static LocalDate today(Clock clock) {
-        return LocalDate.now(clock.withZone(ZONE));
-    }
-
-    static ZoneId zoneFrom(String value) {
-        if (value == null || value.isBlank()) {
-            return DEFAULT_ZONE;
-        }
-        try {
-            return ZoneId.of(value.trim());
-        } catch (DateTimeException ex) {
-            return DEFAULT_ZONE;
-        }
+    public static LocalDate today(Clock source) {
+        return LocalDate.now(source.withZone(zone));
     }
 }

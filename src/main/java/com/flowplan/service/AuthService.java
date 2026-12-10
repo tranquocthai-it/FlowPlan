@@ -56,14 +56,14 @@ public class AuthService {
         this.clock = clock;
     }
 
-    public static byte[] resolveOrCreateSecret(Path dataDir) {
-        String envSecret = System.getenv("AUTH_SECRET");
-        if (envSecret != null && envSecret.trim().length() >= 16) {
-            return envSecret.trim().getBytes(StandardCharsets.UTF_8);
-        }
-        String dbUrl = System.getenv("DATABASE_URL");
-        if (dbUrl != null && !dbUrl.isBlank()) {
-            return ("flowplan-hmac-" + dbUrl.trim()).getBytes(StandardCharsets.UTF_8);
+    /**
+     * Khóa ký token: lấy {@code configuredSecret} (từ {@code AUTH_SECRET}) nếu có; không thì đọc / sinh
+     * {@code dataDir/.auth-secret}; không có thư mục thì sinh ngẫu nhiên cho phiên chạy này. Không còn suy ra khóa từ
+     * chuỗi kết nối database (SEC-09).
+     */
+    public static byte[] resolveOrCreateSecret(String configuredSecret, Path dataDir) {
+        if (configuredSecret != null && !configuredSecret.isBlank()) {
+            return configuredSecret.trim().getBytes(StandardCharsets.UTF_8);
         }
         if (dataDir != null) {
             Path secretFile = dataDir.resolve(".auth-secret");
