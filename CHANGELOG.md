@@ -6,6 +6,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Thêm
+- Múi giờ riêng cho mỗi tài khoản: trình duyệt gửi khi đăng ký, sửa được qua `PUT /api/v1/auth/profile`; "hôm nay" của trợ lý lịch tính theo múi giờ đó (ARCH-08, #47).
 - Đăng xuất mọi nơi: `POST /api/v1/auth/logout-all` thu hồi mọi phiên của tài khoản trên mọi thiết bị (`tokenVersion`, SEC-07, #29).
 - Header bảo mật cho mọi phản hồi: Content-Security-Policy, chặn nhúng iframe, `nosniff`, HSTS khi chạy HTTPS (ARCH-10, #49).
 - Giấy phép MIT.

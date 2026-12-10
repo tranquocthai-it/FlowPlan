@@ -31,6 +31,7 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 
 | File | Loại | Nội dung |
 |---|---|---|
+| `auth/web/UserTimeZoneTest` | HTTP thật (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng: đăng ký kèm múi giờ, mặc định máy chủ, đổi trong hồ sơ, múi giờ sai trả 400 (API cũ và v1) (ARCH-08) |
 | `schedule/application/CalendarEngineServiceTest` | Unit (chốt hành vi) | Bung lịch: một ngày, bộ lịch ẩn, nhiều ngày bắt đầu trước khoảng, ngày bị tách, lặp tuần / ngày làm việc / tháng ngày 31 / năm, hạn lặp, ngày đã xong (ARCH-08) |
 | `schedule/domain/RecurrenceTest` | Unit | Đọc mã lặp (trống, lạ), ngày khớp quy tắc (ARCH-08) |
 | `schedule/domain/TimeRangeTest` | Unit | Khung giờ bận đọc khoan dung như trước, chồng lấn, không tràn qua nửa đêm (ARCH-08) |

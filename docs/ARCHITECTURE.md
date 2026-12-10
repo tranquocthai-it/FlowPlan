@@ -103,7 +103,10 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 - Khóa ký lấy từ `AUTH_SECRET`; không có thì sinh vào `data/.auth-secret` (không còn suy ra từ `DATABASE_URL`).
 - `FlowPlanServer.main` gọi `AppConfig.fromEnv`; giá trị sai (cổng, múi giờ) hoặc `APP_ENV=production` thiếu database / `AUTH_SECRET` (≥ 32 ký tự) thì dừng ngay, in đủ mọi lỗi. `AppConfig.toString()` không in khóa, mật khẩu, chuỗi kết nối.
 - Thời gian: `AuthService` nhận `Clock`; `UserTime` được đặt múi giờ và `Clock` lúc khởi động.
-- "Hôm nay" phía server lấy qua `util/UserTime` theo `APP_TIMEZONE` (mặc định `Asia/Ho_Chi_Minh`), không dùng `LocalDate.now()`; client gửi ngày của nó thì ưu tiên ngày đó.
+- "Hôm nay" phía server lấy qua `shared/time/UserTime`, không dùng `LocalDate.now()`; client gửi ngày của nó thì ưu tiên ngày đó.
+- Múi giờ theo người dùng (ARCH-08): tài khoản có `timeZone` (IANA, nhận khi đăng ký từ trình duyệt, sửa trong hồ sơ v1);
+  trống thì theo `APP_TIMEZONE` (mặc định `Asia/Ho_Chi_Minh`). Filter xác thực đặt múi giờ vào request
+  (`CurrentUser.zone`), route dùng `CurrentUser.today(req, userTime)`. Database: cột `fp_users.time_zone`.
 - `AUTH_REQUIRED=false` cho phép dùng không cần đăng nhập (dữ liệu chung của user `default`).
 - Đăng nhập sai 5 lần trong 15 phút (cùng email + địa chỉ) thì khóa 15 phút, trả 429 + `Retry-After` (`auth/application/LoginThrottle`, SEC-03).
 - `auth/web/AuthenticationFilter` (`/api/*`, ARCH-10) đọc token **một lần**, đặt người dùng vào request: mã người dùng
