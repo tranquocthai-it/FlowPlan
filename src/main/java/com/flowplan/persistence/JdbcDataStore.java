@@ -6,6 +6,7 @@ import com.flowplan.schedule.domain.CalendarItem;
 import com.flowplan.schedule.domain.ScheduleRepository;
 import com.flowplan.schedule.domain.UserCalendar;
 import com.flowplan.schedule.infrastructure.JsonFileScheduleRepository;
+import com.flowplan.shared.error.ConflictException;
 import com.flowplan.shared.json.JsonMapper;
 import com.flowplan.shared.time.UserTime;
 import com.zaxxer.hikari.HikariConfig;
@@ -285,81 +286,33 @@ public class JdbcDataStore implements Closeable {
 
         @Override
         public List<CalendarItem> findAllItems() {
-            String sql = "SELECT payload FROM fp_items WHERE user_id = ? ORDER BY start_date ASC, id ASC";
-            List<CalendarItem> list = new ArrayList<>();
-            try (Connection conn = dataSource.getConnection();
-                    PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, userId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        list.add(JsonMapper.get().readValue(rs.getString(1), CalendarItem.class));
-                    }
-                }
-                return list;
-            } catch (Exception ex) {
-                throw new IllegalStateException("Lỗi đọc danh sách sự kiện từ DB: " + ex.getMessage(), ex);
-            }
+            return inTransaction("đọc danh sách sự kiện", conn -> JdbcEvents.findAll(conn, userId));
         }
 
         @Override
         public Optional<CalendarItem> findItemById(String id) {
-            String sql = "SELECT payload FROM fp_items WHERE user_id = ? AND id = ?";
-            try (Connection conn = dataSource.getConnection();
-                    PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, userId);
-                ps.setString(2, id);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return Optional.of(JsonMapper.get().readValue(rs.getString(1), CalendarItem.class));
-                    }
-                }
-                return Optional.empty();
-            } catch (Exception ex) {
-                throw new IllegalStateException("Lỗi đọc chi tiết sự kiện từ DB: " + ex.getMessage(), ex);
-            }
+            return inTransaction("đọc chi tiết sự kiện", conn -> JdbcEvents.findById(conn, userId, id));
         }
 
         @Override
         public CalendarItem saveItem(CalendarItem item) {
-            CalendarItem copy = item.copy();
-            try (Connection conn = dataSource.getConnection()) {
-                String json = JsonMapper.get().writeValueAsString(copy);
-                try (PreparedStatement up = conn.prepareStatement(
-                        "UPDATE fp_items SET calendar_id = ?, start_date = ?, payload = ? WHERE user_id = ? AND id = ?")) {
-                    up.setString(1, copy.getCalendarId());
-                    up.setString(2, copy.getStartDate());
-                    up.setString(3, json);
-                    up.setString(4, userId);
-                    up.setString(5, copy.getId());
-                    if (up.executeUpdate() > 0) {
-                        return copy;
-                    }
+            return inTransaction("lưu sự kiện", conn -> JdbcEvents.save(conn, userId, item));
+        }
+
+        @Override
+        public List<CalendarItem> saveItems(List<CalendarItem> items) {
+            return inTransaction("lưu nhiều sự kiện", conn -> {
+                List<CalendarItem> saved = new ArrayList<>();
+                for (CalendarItem item : items) {
+                    saved.add(JdbcEvents.save(conn, userId, item));
                 }
-                try (PreparedStatement ins = conn.prepareStatement(
-                        "INSERT INTO fp_items (user_id, id, calendar_id, start_date, payload) VALUES (?, ?, ?, ?, ?)")) {
-                    ins.setString(1, userId);
-                    ins.setString(2, copy.getId());
-                    ins.setString(3, copy.getCalendarId());
-                    ins.setString(4, copy.getStartDate());
-                    ins.setString(5, json);
-                    ins.executeUpdate();
-                }
-                return copy;
-            } catch (Exception ex) {
-                throw new IllegalStateException("Lỗi lưu sự kiện vào DB: " + ex.getMessage(), ex);
-            }
+                return saved;
+            });
         }
 
         @Override
         public boolean deleteItem(String id) {
-            try (Connection conn = dataSource.getConnection();
-                    PreparedStatement ps = conn.prepareStatement("DELETE FROM fp_items WHERE user_id = ? AND id = ?")) {
-                ps.setString(1, userId);
-                ps.setString(2, id);
-                return ps.executeUpdate() > 0;
-            } catch (SQLException ex) {
-                throw new IllegalStateException("Lỗi xóa sự kiện khỏi DB: " + ex.getMessage(), ex);
-            }
+            return inTransaction("xóa sự kiện", conn -> JdbcEvents.delete(conn, userId, id));
         }
 
         @Override
@@ -442,15 +395,27 @@ public class JdbcDataStore implements Closeable {
 
         @Override
         public void deleteItemsByCalendarId(String calendarId) {
-            try (Connection conn = dataSource.getConnection();
-                    PreparedStatement ps =
-                            conn.prepareStatement("DELETE FROM fp_items WHERE user_id = ? AND calendar_id = ?")) {
-                ps.setString(1, userId);
-                ps.setString(2, calendarId);
-                ps.executeUpdate();
-            } catch (SQLException ex) {
-                throw new IllegalStateException("Lỗi xóa sự kiện theo bộ lịch trong DB: " + ex.getMessage(), ex);
-            }
+            inTransaction("xóa sự kiện theo bộ lịch", conn -> {
+                JdbcEvents.deleteByCalendar(conn, userId, calendarId);
+                return null;
+            });
+        }
+
+        @Override
+        public boolean deleteCalendarWithItems(String calendarId) {
+            return inTransaction("xóa bộ lịch", conn -> {
+                JdbcEvents.deleteByCalendar(conn, userId, calendarId);
+                try (PreparedStatement ps =
+                        conn.prepareStatement("DELETE FROM fp_calendars WHERE user_id = ? AND id = ?")) {
+                    ps.setString(1, userId);
+                    ps.setString(2, calendarId);
+                    if (ps.executeUpdate() == 0) {
+                        conn.rollback();
+                        return false;
+                    }
+                }
+                return true;
+            });
         }
 
         @Override
@@ -477,51 +442,59 @@ public class JdbcDataStore implements Closeable {
         }
 
         private void replaceAllForUser(List<UserCalendar> cals, List<CalendarItem> seedItems) {
+            inTransaction("khởi tạo dữ liệu người dùng", conn -> {
+                JdbcEvents.deleteAll(conn, userId);
+                try (PreparedStatement delCals = conn.prepareStatement("DELETE FROM fp_calendars WHERE user_id = ?")) {
+                    delCals.setString(1, userId);
+                    delCals.executeUpdate();
+                }
+                try (PreparedStatement insCal = conn.prepareStatement(
+                        "INSERT INTO fp_calendars (user_id, id, sort_order, payload) VALUES (?, ?, ?, ?)")) {
+                    for (int i = 0; i < cals.size(); i++) {
+                        UserCalendar c = cals.get(i);
+                        insCal.setString(1, userId);
+                        insCal.setString(2, c.getId());
+                        insCal.setInt(3, i);
+                        insCal.setString(4, JsonMapper.get().writeValueAsString(c));
+                        insCal.addBatch();
+                    }
+                    insCal.executeBatch();
+                }
+                for (CalendarItem it : seedItems) {
+                    JdbcEvents.save(conn, userId, it);
+                }
+                return null;
+            });
+        }
+
+        /**
+         * Chạy {@code work} trong một transaction (ARCH-09): lỗi thì hoàn tác toàn bộ. {@link ConflictException} và
+         * lỗi dữ liệu đầu vào được ném nguyên vẹn để API trả 409 / 400; lỗi khác bọc thành
+         * {@link IllegalStateException}.
+         */
+        private <T> T inTransaction(String action, SqlWork<T> work) {
             try (Connection conn = dataSource.getConnection()) {
                 conn.setAutoCommit(false);
                 try {
-                    try (PreparedStatement delItems = conn.prepareStatement("DELETE FROM fp_items WHERE user_id = ?");
-                            PreparedStatement delCals =
-                                    conn.prepareStatement("DELETE FROM fp_calendars WHERE user_id = ?")) {
-                        delItems.setString(1, userId);
-                        delItems.executeUpdate();
-                        delCals.setString(1, userId);
-                        delCals.executeUpdate();
-                    }
-                    try (PreparedStatement insCal = conn.prepareStatement(
-                            "INSERT INTO fp_calendars (user_id, id, sort_order, payload) VALUES (?, ?, ?, ?)")) {
-                        for (int i = 0; i < cals.size(); i++) {
-                            UserCalendar c = cals.get(i);
-                            insCal.setString(1, userId);
-                            insCal.setString(2, c.getId());
-                            insCal.setInt(3, i);
-                            insCal.setString(4, JsonMapper.get().writeValueAsString(c));
-                            insCal.addBatch();
-                        }
-                        insCal.executeBatch();
-                    }
-                    try (PreparedStatement insItem = conn.prepareStatement(
-                            "INSERT INTO fp_items (user_id, id, calendar_id, start_date, payload) VALUES (?, ?, ?, ?, ?)")) {
-                        for (CalendarItem it : seedItems) {
-                            insItem.setString(1, userId);
-                            insItem.setString(2, it.getId());
-                            insItem.setString(3, it.getCalendarId());
-                            insItem.setString(4, it.getStartDate());
-                            insItem.setString(5, JsonMapper.get().writeValueAsString(it));
-                            insItem.addBatch();
-                        }
-                        insItem.executeBatch();
-                    }
+                    T result = work.run(conn);
                     conn.commit();
+                    return result;
                 } catch (Exception ex) {
                     conn.rollback();
                     throw ex;
                 } finally {
                     conn.setAutoCommit(true);
                 }
+            } catch (ConflictException | IllegalArgumentException ex) {
+                throw ex;
             } catch (Exception ex) {
-                throw new IllegalStateException("Lỗi khởi tạo dữ liệu người dùng trong DB: " + ex.getMessage(), ex);
+                throw new IllegalStateException("Lỗi " + action + " trong DB: " + ex.getMessage(), ex);
             }
         }
+    }
+
+    @FunctionalInterface
+    private interface SqlWork<T> {
+        T run(Connection conn) throws Exception;
     }
 }

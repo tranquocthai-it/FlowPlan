@@ -17,6 +17,11 @@ public interface ScheduleRepository {
 
     boolean deleteItem(String id);
 
+    /** Lưu nhiều sự kiện cùng lúc; kho hỗ trợ transaction thì lưu tất cả hoặc không lưu gì (ARCH-09). */
+    default List<CalendarItem> saveItems(List<CalendarItem> items) {
+        return items.stream().map(this::saveItem).toList();
+    }
+
     List<UserCalendar> findAllCalendars();
 
     Optional<UserCalendar> findCalendarById(String id);
@@ -26,6 +31,15 @@ public interface ScheduleRepository {
     boolean deleteCalendar(String id);
 
     void deleteItemsByCalendarId(String calendarId);
+
+    /** Xóa bộ lịch cùng mọi sự kiện của nó; trả {@code false} nếu không có bộ lịch này (ARCH-09). */
+    default boolean deleteCalendarWithItems(String calendarId) {
+        if (!deleteCalendar(calendarId)) {
+            return false;
+        }
+        deleteItemsByCalendarId(calendarId);
+        return true;
+    }
 
     void resetToDefaultData();
 

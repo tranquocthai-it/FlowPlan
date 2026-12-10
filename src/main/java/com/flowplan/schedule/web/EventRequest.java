@@ -5,7 +5,8 @@ import java.util.List;
 
 /**
  * Dữ liệu client gửi khi tạo ({@code POST}) hoặc thay ({@code PUT}) một sự kiện. Trường bỏ trống lấy giá trị mặc
- * định; trạng thái hoàn thành và ngày ngoại lệ do server quản lý nên không có ở đây.
+ * định; trạng thái hoàn thành và ngày ngoại lệ do server quản lý nên không có ở đây. {@code version} (ARCH-09) là
+ * version của bản client đã đọc: khi thay, server từ chối (409) nếu bản đang lưu đã khác; bỏ trống thì ghi đè.
  */
 public record EventRequest(
         String kind,
@@ -25,10 +26,12 @@ public record EventRequest(
         List<Integer> reminders,
         String availability,
         String visibility,
-        String description) {
+        String description,
+        Integer version) {
 
     static final EventRequest EMPTY = new EventRequest(
-            null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+            null);
 
     /** Sự kiện mới với giá trị mặc định của model, ghi đè bằng các trường client gửi. */
     CalendarItem toNewItem() {
@@ -60,6 +63,7 @@ public record EventRequest(
         item.setCompleted(existing.isCompleted());
         item.setCompletedDates(existing.getCompletedDates());
         item.setExcludedDates(existing.getExcludedDates());
+        item.setVersion(version);
         return item;
     }
 }
