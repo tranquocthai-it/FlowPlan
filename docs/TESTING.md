@@ -43,6 +43,7 @@ mvn test -Dtest='*IntegrationTest' -Dflowplan.test.postgres=jdbc:postgresql://lo
 | `persistence/JdbcDataStoreIntegrationTest` | Tích hợp (PostgreSQL 16 thật) | Flyway tạo schema cho database trống; database cũ được đánh mốc V1 rồi nâng cấp, giữ dữ liệu; database đã có cột mới vẫn nâng cấp được; khởi động lần hai không chạy lại; lưu / đọc tài khoản, sự kiện (ARCH-09) |
 | `persistence/RelationalEventsIntegrationTest` | Tích hợp (PostgreSQL 16 thật) | V3 chuyển sự kiện cũ từ `payload` sang cột thật không mất trường nào, có index `(user_id, start_date)`; lưu bằng version cũ bị từ chối; `saveItems` lỗi một bản thì hoàn tác cả lô; xóa sự kiện / bộ lịch xóa luôn ngày ngoại lệ (ARCH-09) |
 | `schedule/infrastructure/JsonFileOptimisticLockTest` | Unit | Chế độ file JSON: version bắt đầu 0 và tăng mỗi lần lưu, version cũ bị từ chối, không gửi version thì ghi đè (ARCH-09) |
+| `schedule/web/EventOccurrenceApiTest` | HTTP thật | Bỏ / khôi phục một buổi lặp; ngày sai trả 400; tạo lại giữ trạng thái hoàn thành và ngày ngoại lệ; tạo kèm mã đang có trả 409, mã đã xóa thì tạo lại đúng mã (ARCH-11) |
 | `schedule/web/EventVersionApiTest` | HTTP thật | `PUT /api/v1/events/{id}` kèm version cũ trả 409 problem+json, dữ liệu không bị ghi đè (ARCH-09) |
 | `schedule/application/CalendarEngineServiceTest` | Unit (chốt hành vi) | Bung lịch: một ngày, bộ lịch ẩn, nhiều ngày bắt đầu trước khoảng, ngày bị tách, lặp tuần / ngày làm việc / tháng ngày 31 / năm, hạn lặp, ngày đã xong (ARCH-08) |
 | `schedule/domain/RecurrenceTest` | Unit | Đọc mã lặp (trống, lạ), ngày khớp quy tắc (ARCH-08) |
@@ -68,6 +69,8 @@ mvn test -Dtest='*IntegrationTest' -Dflowplan.test.postgres=jdbc:postgresql://lo
 | `shared/time/UserTimeTest` | Unit (đồng hồ cố định) | "Hôm nay" theo múi giờ người dùng, không theo UTC của máy chủ (BUG-05) |
 | `shared/storage/AtomicJsonFileTest` | Unit | Ghi nguyên tử, `.bak`, lỗi giữa chừng không làm hỏng file cũ (SEC-02) |
 | `schedule/infrastructure/JsonFileStorageRegressionTest` | Unit (file tạm) | Hồi quy SEC-02: file JSON hỏng được giữ lại, khôi phục từ `.bak` |
+| `regression/ApiV1FrontendRegressionTest` | Giao diện | Tải trang, xóa một buổi lặp + Hoàn tác, Gõ nhanh, Time DNA, khe rảnh chỉ gọi `/api/v1`; sửa sự kiện đã bị đổi ở nơi khác thì hộp thoại báo xung đột, không ghi đè (ARCH-11) |
+| `regression/AccountMenuRegressionTest` | Giao diện (server bắt buộc đăng nhập, 2 trình duyệt) | "Đăng xuất mọi nơi" đưa máy này về màn đăng nhập và thu hồi phiên ở máy khác; đổi múi giờ trong menu lưu vào hồ sơ (ARCH-11, SEC-07) |
 | `regression/QuickAddRegressionTest` | Giao diện (Playwright, kế thừa `BaseUiTest`) | Hồi quy Gõ nhanh: BUG-01 mốc ngày, BUG-02 gợi ý bộ lịch, BUG-03 không mô tả tự sinh, BUG-04 dropdown không đè chip |
 
 Dự kiến (giai đoạn 3):
