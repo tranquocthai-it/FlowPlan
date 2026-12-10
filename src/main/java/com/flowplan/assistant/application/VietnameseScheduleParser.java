@@ -23,8 +23,9 @@ public class VietnameseScheduleParser {
 
     private static final Pattern TASK_HINT_PATTERN =
             Pattern.compile("(?iu)(?:^|\\s)(việc cần làm|task|nộp bài|nộp báo cáo|mua sắm|nhắc nhở)(?:\\s|$)");
+    // Lượng từ có giới hạn trên ({0,10}, {1,4}, {1,120}) để regex chạy tuyến tính trên câu người dùng (CodeQL ReDoS).
     private static final Pattern LOCATION_PATTERN = Pattern.compile(
-            "(?iu)(?:^|\\s)(?:tại|ở)\\s+([^,;]+?)(?=\\s+(?:lặp|mỗi|hàng|hằng|cả ngày|hôm nay|ngày mai|ngày kia|thứ\\s+[2-7]|chủ nhật|\\d{1,2}(?:[h:]|\\s*giờ)|\\d{1,2}/\\d{1,2})|$)");
+            "(?iu)(?:^|\\s)(?:tại|ở)\\s{1,10}([^,;]{1,120}?)(?=\\s{1,10}(?:lặp|mỗi|hàng|hằng|cả ngày|hôm nay|ngày mai|ngày kia|thứ\\s{1,10}[2-7]|chủ nhật|\\d{1,2}(?:[h:]|\\s{0,10}giờ)|\\d{1,2}/\\d{1,2})|$)");
     private static final Pattern DAILY_PATTERN = Pattern.compile("(?iu)(?:lặp\\s+)?(?:mỗi ngày|hằng ngày|hàng ngày)");
     private static final Pattern WEEKDAYS_PATTERN =
             Pattern.compile("(?iu)(?:lặp\\s+)?(?:t2\\s*[-–]\\s*t6|thứ\\s*2\\s*(?:đến|-|–)\\s*thứ\\s*6|ngày làm việc)");
@@ -45,11 +46,11 @@ public class VietnameseScheduleParser {
             Pattern.compile("(?iu)(?:^|\\s)(?:thứ\\s*([2-7])|t([2-7])|chủ nhật|cn)(?=\\s|$)");
 
     private static final Pattern TIME_RANGE_PATTERN = Pattern.compile(
-            "(?iu)(?:từ\\s+)?(\\d{1,2})(?:(?:[h:]|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?)?\\s*(?:-|–|đến|tới)\\s*(\\d{1,2})(?:(?:[h:]|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?)?(?!\\d)");
+            "(?iu)(?:từ\\s{1,10})?(\\d{1,2})(?:(?:[h:]|\\s{0,10}giờ\\s{0,10})(\\d{1,2})?(?:\\s{0,10}(?:phút|p))?)?\\s{0,10}(?:-|–|đến|tới)\\s{0,10}(\\d{1,2})(?:(?:[h:]|\\s{0,10}giờ\\s{0,10})(\\d{1,2})?(?:\\s{0,10}(?:phút|p))?)?(?!\\d)");
     private static final Pattern SINGLE_TIME_PATTERN = Pattern.compile(
-            "(?iu)(?:lúc\\s+)?(\\d{1,2})(?:(?:h|\\s*giờ\\s*)(\\d{1,2})?(?:\\s*(?:phút|p))?|:(\\d{2}))(?!\\d)");
-    private static final Pattern DURATION_PATTERN =
-            Pattern.compile("(?iu)(?:trong\\s+)?(\\d+(?:[.,]\\d+)?)\\s*(phút|p|tiếng|giờ|g)(?=\\s|$)");
+            "(?iu)(?:lúc\\s{1,10})?(\\d{1,2})(?:(?:h|\\s{0,10}giờ\\s{0,10})(\\d{1,2})?(?:\\s{0,10}(?:phút|p))?|:(\\d{2}))(?!\\d)");
+    private static final Pattern DURATION_PATTERN = Pattern.compile(
+            "(?iu)(?:trong\\s{1,10})?(\\d{1,4}(?:[.,]\\d{1,4})?)\\s{0,10}(phút|p|tiếng|giờ|g)(?=\\s|$)");
 
     /** Từ khóa → bộ lịch gợi ý (BUG-02). Thứ tự quan trọng: khớp đầu tiên thắng. */
     private static final List<Map.Entry<String, Pattern>> CALENDAR_HINTS = List.of(
