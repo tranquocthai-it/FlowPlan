@@ -47,16 +47,17 @@ Luồng phụ thuộc chỉ đi một chiều: `servlet → service → reposito
 
 ARCH-06 sẽ siết thêm khi chuyển sang chia gói theo tính năng.
 
-### API v1 (ARCH-05, đang làm)
+### API v1 (ARCH-05)
 
 - `web/Router` khai báo `method + đường dẫn → handler`; `web/ApiV1Servlet` phục vụ toàn bộ `/api/v1/*`
   (404 khi không có đường dẫn, 405 kèm `Allow` khi sai phương thức).
-- `web/v1`: route theo nhóm (`EventRoutes`, `CalendarRoutes`) và DTO `record` (`EventDto`, `EventRequest`, …);
-  model nội bộ không đi thẳng ra API.
-- `docs/openapi.yaml` là hợp đồng. Thêm / sửa route hoặc DTO phải sửa spec cùng PR; `OpenApiContractTest` đỏ nếu
+- `web/v1`: route theo nhóm (`AuthRoutes`, `EventRoutes`, `CalendarRoutes`, `AssistantRoutes`, health trong `ApiV1`)
+  và DTO `record` (`EventDto`, `SessionDto`, `WeeklyInsightsDto`, …); model nội bộ không đi thẳng ra API.
+- `src/main/resources/openapi.yaml` là hợp đồng, xem bằng Swagger UI tại `/docs` (webjar, không cần CDN). Thêm / sửa route hoặc DTO phải sửa spec cùng PR; `OpenApiContractTest` đỏ nếu
   route, tên trường hay phản hồi thật lệch spec.
 - API cũ `/api/*` giữ nguyên tới khi frontend chuyển sang v1 (ARCH-11), rồi xóa ở ARCH-12.
-- Đã có: sự kiện, bộ lịch. Còn lại: xác thực, trợ lý lịch (Gõ nhanh, Time DNA, khung giờ trống), health, Swagger UI.
+- 23 thao tác: health, tài khoản / phiên, sự kiện, bộ lịch, trợ lý lịch. `resolve-conflict` của API cũ không có bản v1;
+  client dùng `POST /events/{id}/move`.
 
 ### Log và lỗi API (ARCH-04)
 

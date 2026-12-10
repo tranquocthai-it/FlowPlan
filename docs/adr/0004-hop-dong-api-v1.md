@@ -11,7 +11,7 @@ Servlet trả thẳng model, định tuyến bằng so chuỗi `pathSegments`, l
 - Tiền tố `/api/v1`; router khai báo `method + path → handler`.
 - Request / response là `record` DTO riêng, ánh xạ từ / sang domain ở tầng `web`.
 - Lỗi theo RFC 9457 `application/problem+json` (`type`, `title`, `status`, `detail`, `errors[]`, `requestId`).
-- `docs/openapi.yaml` là nguồn sự thật; test hợp đồng kiểm tra phản hồi khớp spec; Swagger UI tại `/docs`.
+- `openapi.yaml` là nguồn sự thật (đặt ở `src/main/resources` để đóng gói cùng app, 2026-12-10); test hợp đồng kiểm tra phản hồi khớp spec; Swagger UI tại `/docs`.
 - API cũ chạy song song tới khi frontend chuyển hết, sau đó xóa theo quy trình xóa trong `CONTRIBUTING.md`.
 
 ## Hệ quả

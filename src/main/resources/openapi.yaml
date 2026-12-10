@@ -7,7 +7,7 @@ info:
     Nguồn sự thật cho hợp đồng `/api/v1` (ADR 0004). Xem trực tiếp tại `/docs` khi server đang chạy. Test `OpenApiContractTest` kiểm tra danh sách route,
     tên trường của DTO và phản hồi thật đều khớp file này.
 
-    - Xác thực bằng cookie phiên `flowplan_session` (nhận khi gọi `/auth/register` hoặc `/auth/login`). Khi `AUTH_REQUIRED=false`,
+    - Xác thực bằng cookie phiên `FLOWPLAN_SESSION` (nhận khi gọi `/auth/register` hoặc `/auth/login`). Khi `AUTH_REQUIRED=false`,
       request không đăng nhập dùng không gian lịch mặc định.
     - Mọi lỗi trả `application/problem+json` (RFC 9457) kèm `requestId`, trùng header `X-Request-Id`.
     - Ngày dạng `YYYY-MM-DD`, giờ dạng `HH:mm`.

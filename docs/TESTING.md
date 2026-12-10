@@ -35,7 +35,8 @@ mvn test -Dtest='GridTest,ScheduleTest,StudioTest'  # chỉ bộ test môn học
 | `service/AuthServiceSessionTest` | Unit (đồng hồ giả) | Gia hạn phiên giữ lựa chọn "Ghi nhớ", không vượt hạn tối đa (SEC-06) |
 | `architecture/ArchitectureTest` | Kiến trúc (ArchUnit) | 5 luật phân tầng, không vòng, không service locator, chỉ `AppConfig` đọc env, không gọi giờ hệ thống trực tiếp (ARCH-03) |
 | `web/RouterTest` | Unit | Router khớp đường dẫn, tham số, ưu tiên route khai báo trước, 404 / 405 (ARCH-05) |
-| `web/v1/OpenApiContractTest` | Hợp đồng API (HTTP thật) | Route, trường DTO và phản hồi thật của `/api/v1` khớp `docs/openapi.yaml` (ARCH-05) |
+| `web/v1/OpenApiContractTest` | Hợp đồng API (HTTP thật) | 23 thao tác `/api/v1`: route, trường DTO và phản hồi thật (cả trường lồng nhau) khớp `openapi.yaml` (ARCH-05) |
+| `web/DocsServletTest` | HTTP thật | `/docs` trả Swagger UI và spec, từ chối đường dẫn ngoài danh sách (ARCH-05) |
 | `servlet/ApiErrorResponseTest` | API (HTTP thật) | Lỗi 500 không lộ chi tiết, log có `requestId`; JSON hỏng trả 400; 404 / 400 dạng problem+json; header `X-Request-Id` (ARCH-04, SEC-08) |
 | `config/CompositionRootTest` | Unit | Hai context độc lập, không gian người dùng mới và "hôm nay" dùng `Clock` truyền vào (ARCH-02) |
 | `config/AppConfigTest` | Unit | Đọc biến môi trường, giá trị mặc định, báo đủ lỗi; production thiếu database / `AUTH_SECRET` thì không khởi động; không lộ bí mật (ARCH-01, SEC-01, SEC-09) |
