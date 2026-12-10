@@ -35,6 +35,13 @@ public abstract class BaseJsonServlet extends HttpServlet {
     protected void writeError(
             HttpServletRequest req, HttpServletResponse resp, int status, String field, String message)
             throws IOException {
+        writeProblem(req, resp, status, field, message);
+    }
+
+    /** Như {@link #writeError}, dùng được cả ngoài servlet (filter xác thực, ARCH-10). */
+    public static void writeProblem(
+            HttpServletRequest req, HttpServletResponse resp, int status, String field, String message)
+            throws IOException {
         ProblemDetail problem =
                 ProblemDetail.of(status, message, req.getRequestURI(), RequestIdFilter.currentId(req), field);
         resp.setStatus(status);

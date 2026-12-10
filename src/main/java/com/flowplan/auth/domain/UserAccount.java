@@ -13,6 +13,8 @@ public class UserAccount {
     private String createdAt;
     private String personalPhoto;
     private String photoCaption;
+    /** Tăng khi "đăng xuất mọi nơi"; token mang số khác bị từ chối (SEC-07). */
+    private int tokenVersion;
 
     public UserAccount() {}
 
@@ -30,6 +32,7 @@ public class UserAccount {
         UserAccount cloned = new UserAccount(id, email, fullName, passwordHash, avatarColor, createdAt);
         cloned.setPersonalPhoto(personalPhoto);
         cloned.setPhotoCaption(photoCaption);
+        cloned.setTokenVersion(tokenVersion);
         return cloned;
     }
 
@@ -107,5 +110,13 @@ public class UserAccount {
 
     public void setPhotoCaption(String photoCaption) {
         this.photoCaption = photoCaption;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void setTokenVersion(int tokenVersion) {
+        this.tokenVersion = tokenVersion;
     }
 }

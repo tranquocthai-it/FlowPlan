@@ -36,11 +36,12 @@ public final class AuthRoutes {
                 .post("/auth/register", this::registerAccount)
                 .post("/auth/login", this::login)
                 .post("/auth/logout", this::logout)
+                .post("/auth/logout-all", this::logoutEverywhere)
                 .put("/auth/profile", this::updateProfile);
     }
 
     private void me(RouteContext ctx) throws Exception {
-        Optional<UserAccount> user = auth.authenticateRequest(ctx.request());
+        Optional<UserAccount> user = AuthenticationFilter.currentAccount(ctx.request());
         if (user.isPresent()) {
             auth.renewSessionCookie(ctx.request(), ctx.response());
         }
@@ -70,9 +71,20 @@ public final class AuthRoutes {
         ctx.noContent();
     }
 
-    private void updateProfile(RouteContext ctx) throws Exception {
-        UserAccount current = auth.authenticateRequest(ctx.request())
+    /** SEC-07: thu hồi mọi phiên của người dùng trên mọi thiết bị, kể cả phiên hiện tại. */
+    private void logoutEverywhere(RouteContext ctx) {
+        auth.logoutEverywhere(signedIn(ctx).getId());
+        auth.clearSessionCookie(ctx.request(), ctx.response());
+        ctx.noContent();
+    }
+
+    private static UserAccount signedIn(RouteContext ctx) {
+        return AuthenticationFilter.currentAccount(ctx.request())
                 .orElseThrow(() -> new UnauthorizedException("Vui lòng đăng nhập."));
+    }
+
+    private void updateProfile(RouteContext ctx) throws Exception {
+        UserAccount current = signedIn(ctx);
         ProfileRequest body = ctx.body(ProfileRequest.class, ProfileRequest.EMPTY);
         UserAccount updated = current.copy();
         if (body.personalPhoto() != null) {

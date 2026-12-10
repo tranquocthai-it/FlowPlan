@@ -34,7 +34,7 @@ public class AuthServlet extends BaseJsonServlet {
         handleSafely(req, resp, () -> {
             String[] segments = pathSegments(req);
             if (segments.length == 1 && "me".equals(segments[0])) {
-                Optional<UserAccount> user = auth.authenticateRequest(req);
+                Optional<UserAccount> user = AuthenticationFilter.currentAccount(req);
 
                 Map<String, Object> body = new LinkedHashMap<>();
                 body.put("authRequired", authRequired);
@@ -126,7 +126,7 @@ public class AuthServlet extends BaseJsonServlet {
         handleSafely(req, resp, () -> {
             String[] segments = pathSegments(req);
             if (segments.length == 1 && "profile".equals(segments[0])) {
-                Optional<UserAccount> current = auth.authenticateRequest(req);
+                Optional<UserAccount> current = AuthenticationFilter.currentAccount(req);
                 if (current.isEmpty()) {
                     writeError(req, resp, HttpServletResponse.SC_UNAUTHORIZED, null, "Vui lòng đăng nhập.");
                     return;

@@ -85,19 +85,28 @@ public class ArchitectureTest {
                 .check(mainClasses);
     }
 
-    @Test(
-            description =
-                    "ARCH-06: lõi schedule không phụ thuộc auth hay assistant, chỉ tầng web được hỏi ai đang đăng nhập")
-    public void scheduleCoreIsIndependentOfOtherFeatures() {
+    @Test(description = "ARCH-06/10: tính năng schedule không phụ thuộc auth hay assistant")
+    public void scheduleIsIndependentOfOtherFeatures() {
         noClasses()
                 .that()
-                .resideInAnyPackage(
-                        "com.flowplan.schedule.domain..",
-                        "com.flowplan.schedule.application..",
-                        "com.flowplan.schedule.infrastructure..")
+                .resideInAPackage("com.flowplan.schedule..")
                 .should()
                 .dependOnClassesThat()
                 .resideInAnyPackage("com.flowplan.auth..", "com.flowplan.assistant..")
+                .check(mainClasses);
+    }
+
+    @Test(description = "ARCH-10: chỉ filter xác thực đọc token; servlet và route lấy người dùng từ request")
+    public void onlyAuthenticationFilterReadsTokens() {
+        noClasses()
+                .that()
+                .doNotHaveFullyQualifiedName("com.flowplan.auth.web.AuthenticationFilter")
+                .should()
+                .callMethod(
+                        "com.flowplan.auth.application.AuthService",
+                        "authenticateRequest",
+                        "jakarta.servlet.http.HttpServletRequest")
+                .because("xác thực làm một lần trong filter, servlet không tự kiểm tra (ARCH-10)")
                 .check(mainClasses);
     }
 
