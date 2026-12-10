@@ -2,12 +2,12 @@ openapi: 3.1.0
 info:
   title: FlowPlan API
   version: 1.0.0
-  summary: API v1 của FlowPlan (lịch, việc cần làm, bộ lịch)
+  summary: API v1 của FlowPlan (tài khoản, lịch, việc cần làm, bộ lịch, trợ lý lịch)
   description: |
-    Nguồn sự thật cho hợp đồng `/api/v1` (ADR 0004). Test `OpenApiContractTest` kiểm tra danh sách route,
+    Nguồn sự thật cho hợp đồng `/api/v1` (ADR 0004). Xem trực tiếp tại `/docs` khi server đang chạy. Test `OpenApiContractTest` kiểm tra danh sách route,
     tên trường của DTO và phản hồi thật đều khớp file này.
 
-    - Xác thực bằng cookie phiên `flowplan_session` (lấy qua `/api/auth/login`). Khi `AUTH_REQUIRED=false`,
+    - Xác thực bằng cookie phiên `flowplan_session` (nhận khi gọi `/auth/register` hoặc `/auth/login`). Khi `AUTH_REQUIRED=false`,
       request không đăng nhập dùng không gian lịch mặc định.
     - Mọi lỗi trả `application/problem+json` (RFC 9457) kèm `requestId`, trùng header `X-Request-Id`.
     - Ngày dạng `YYYY-MM-DD`, giờ dạng `HH:mm`.
@@ -17,12 +17,106 @@ servers:
   - url: /api/v1
 
 tags:
+  - name: system
+    description: Trạng thái server
+  - name: auth
+    description: Tài khoản và phiên đăng nhập
   - name: events
     description: Sự kiện và việc cần làm
   - name: calendars
     description: Bộ lịch của tôi
+  - name: assistant
+    description: Gõ nhanh tiếng Việt, thống kê tuần, khung giờ trống
 
 paths:
+  /health:
+    get:
+      tags: [system]
+      operationId: health
+      summary: Server còn sống và đang dùng kho lưu trữ nào
+      responses:
+        '200':
+          description: Trạng thái
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthDto' }
+
+  /auth/me:
+    get:
+      tags: [auth]
+      operationId: currentSession
+      summary: Phiên hiện tại (gia hạn cookie nếu còn hiệu lực)
+      responses:
+        '200':
+          description: Trạng thái phiên
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionDto' }
+
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      summary: Đăng ký tài khoản, tạo lịch chào mừng và đăng nhập luôn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201':
+          description: Đã tạo tài khoản; cookie phiên nằm trong `Set-Cookie`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionDto' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Đăng nhập
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Đã đăng nhập; cookie phiên nằm trong `Set-Cookie`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionDto' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Đăng xuất (xóa cookie phiên)
+      responses:
+        '204': { description: Đã đăng xuất }
+
+  /auth/profile:
+    put:
+      tags: [auth]
+      operationId: updateProfile
+      summary: Sửa ảnh và chú thích góc riêng
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileRequest' }
+      responses:
+        '200':
+          description: Người dùng sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserDto' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /events:
     get:
       tags: [events]
@@ -264,8 +358,74 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /assistant/parse:
+    post:
+      tags: [assistant]
+      operationId: parseQuickAdd
+      summary: Phân tích câu Gõ nhanh tiếng Việt và kiểm tra trùng giờ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ParseScheduleRequest' }
+      responses:
+        '200':
+          description: Kết quả phân tích (chưa lưu)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParsedScheduleDto' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /assistant/insights:
+    get:
+      tags: [assistant]
+      operationId: weeklyInsights
+      summary: Thống kê tuần chứa ngày `date` (Time DNA)
+      parameters:
+        - $ref: '#/components/parameters/DateQuery'
+      responses:
+        '200':
+          description: Thống kê tuần
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WeeklyInsightsDto' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /assistant/free-slots:
+    get:
+      tags: [assistant]
+      operationId: freeSlots
+      summary: Gợi ý khung giờ trống trong tuần chứa ngày `date`
+      parameters:
+        - $ref: '#/components/parameters/DateQuery'
+        - name: duration
+          in: query
+          required: false
+          schema: { type: integer, minimum: 5, maximum: 720, default: 60 }
+          description: Số phút cần
+        - name: period
+          in: query
+          required: false
+          schema: { type: string, enum: [all, morning, afternoon, evening], default: all }
+      responses:
+        '200':
+          description: Các khung giờ trống, tốt nhất trước
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FreeSlotDto' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
 components:
   parameters:
+    DateQuery:
+      name: date
+      in: query
+      required: false
+      schema: { type: string, format: date }
+      description: Bỏ trống thì dùng hôm nay theo múi giờ người dùng
     EventId:
       name: id
       in: path
@@ -297,6 +457,136 @@ components:
           schema: { $ref: '#/components/schemas/ProblemDetail' }
 
   schemas:
+    HealthDto:
+      type: object
+      required: [status, storage, authRequired]
+      properties:
+        status: { type: string, enum: [ok] }
+        storage: { type: string, enum: [memory, json, postgresql, mysql] }
+        authRequired: { type: boolean }
+    UserDto:
+      type: object
+      required: [id, email, fullName]
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        fullName: { type: string }
+        avatarColor: { type: [string, 'null'] }
+        createdAt: { type: [string, 'null'] }
+        personalPhoto: { type: [string, 'null'], description: Ảnh dạng data URL }
+        photoCaption: { type: [string, 'null'], maxLength: 120 }
+    SessionDto:
+      type: object
+      required: [authenticated, authRequired, storage, user]
+      properties:
+        authenticated: { type: boolean }
+        authRequired: { type: boolean }
+        storage: { type: string }
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/UserDto'
+            - type: 'null'
+    RegisterRequest:
+      type: object
+      required: [fullName, email, password]
+      properties:
+        fullName: { type: string }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        rememberMe: { type: boolean, default: true }
+        baseDate: { type: [string, 'null'], format: date, description: Hôm nay của client }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+        rememberMe: { type: boolean, default: true }
+    ProfileRequest:
+      type: object
+      description: Trường không gửi thì giữ nguyên; chuỗi rỗng thì xóa
+      properties:
+        personalPhoto: { type: [string, 'null'], maxLength: 1500000 }
+        photoCaption: { type: [string, 'null'], maxLength: 120 }
+    ParseScheduleRequest:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, example: 'họp nhóm 3h chiều mai ở thư viện' }
+        baseDate: { type: [string, 'null'], format: date, description: Hôm nay của client }
+        defaultDate: { type: [string, 'null'], format: date, description: Ngày đang xem, dùng khi câu không nói ngày }
+    ParsedScheduleDto:
+      type: object
+      required: [title, kind, startDate, endDate, startTime, endTime, allDay, recurrence, confidenceNotes, conflict]
+      properties:
+        title: { type: string }
+        kind: { type: string, enum: [event, task] }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        startTime: { type: string }
+        endTime: { type: string }
+        allDay: { type: boolean }
+        recurrence: { type: string }
+        location: { type: [string, 'null'] }
+        suggestedCalendarId: { type: [string, 'null'] }
+        confidenceNotes: { type: array, items: { type: string } }
+        conflict:
+          description: Sự kiện bị trùng giờ, nếu có
+          oneOf:
+            - $ref: '#/components/schemas/EventDto'
+            - type: 'null'
+    FreeSlotDto:
+      type: object
+      required: [date, weekdayLabel, startTime, endTime, freeMinutes, period]
+      properties:
+        date: { type: string, format: date }
+        weekdayLabel: { type: string }
+        startTime: { type: string }
+        endTime: { type: string }
+        freeMinutes: { type: integer }
+        period: { type: string, enum: [morning, afternoon, evening] }
+    CalendarShareDto:
+      type: object
+      required: [calendarId, name, color, minutes, percent, count]
+      properties:
+        calendarId: { type: string }
+        name: { type: string }
+        color: { type: string }
+        minutes: { type: integer }
+        percent: { type: integer }
+        count: { type: integer }
+    DaySummaryDto:
+      type: object
+      required: [date, label, minutes]
+      properties:
+        date: { type: string, format: date }
+        label: { type: string }
+        minutes: { type: integer }
+    ConflictDto:
+      type: object
+      required: [date, first, second, overlapStart, overlapEnd]
+      properties:
+        date: { type: string, format: date }
+        first: { $ref: '#/components/schemas/EventDto' }
+        second: { $ref: '#/components/schemas/EventDto' }
+        overlapStart: { type: string }
+        overlapEnd: { type: string }
+        suggestedStartTime: { type: [string, 'null'] }
+        suggestedEndTime: { type: [string, 'null'] }
+    WeeklyInsightsDto:
+      type: object
+      required: [weekStart, weekEnd, totalMinutes, byCalendar, busiestDay, overloadedDays, conflicts]
+      properties:
+        weekStart: { type: string, format: date }
+        weekEnd: { type: string, format: date }
+        totalMinutes: { type: integer }
+        byCalendar: { type: array, items: { $ref: '#/components/schemas/CalendarShareDto' } }
+        busiestDay:
+          oneOf:
+            - $ref: '#/components/schemas/DaySummaryDto'
+            - type: 'null'
+        overloadedDays: { type: array, items: { $ref: '#/components/schemas/DaySummaryDto' } }
+        conflicts: { type: array, items: { $ref: '#/components/schemas/ConflictDto' } }
     EventDto:
       type: object
       required: [id, kind, title, calendarId, allDay, startDate, endDate, startTime, endTime, recurrence,

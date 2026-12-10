@@ -10,12 +10,12 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.flowplan.FlowPlanServer;
 import com.flowplan.model.ProblemDetail;
 import com.flowplan.web.Router;
+import java.io.InputStream;
 import java.lang.reflect.RecordComponent;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -28,7 +28,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 /**
- * ARCH-05: test hợp đồng giữa code và {@code docs/openapi.yaml}.
+ * ARCH-05: test hợp đồng giữa code và {@code openapi.yaml} (src/main/resources, phục vụ tại {@code /docs}).
  *
  * <p>Kiểm tra ba điều: danh sách route bằng danh sách đường dẫn trong spec; tên trường của mỗi DTO bằng thuộc tính
  * của schema cùng tên; phản hồi thật của server có mã HTTP được khai báo và body khớp schema (đủ trường bắt buộc,
@@ -40,14 +40,18 @@ public class OpenApiContractTest {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final HttpClient http = HttpClient.newHttpClient();
+    /** Cookie phiên, gửi lại ở các lần gọi sau như trình duyệt. */
+    private String sessionCookie;
+
     private JsonNode spec;
     private FlowPlanServer server;
     private String baseUrl;
 
     @BeforeClass
     public void loadSpecAndStartServer() throws Exception {
-        spec = new ObjectMapper(new YAMLFactory())
-                .readTree(Path.of("docs", "openapi.yaml").toFile());
+        try (InputStream in = OpenApiContractTest.class.getResourceAsStream("/openapi.yaml")) {
+            spec = new ObjectMapper(new YAMLFactory()).readTree(in);
+        }
         server = new FlowPlanServer();
         baseUrl = "http://localhost:" + server.start(0) + "/api/v1";
     }
@@ -60,7 +64,8 @@ public class OpenApiContractTest {
     @Test(description = "ARCH-05: mọi route trong code đều có trong openapi.yaml và ngược lại")
     public void routesMatchSpec() {
         Set<String> inCode = new TreeSet<>();
-        for (Router.Route route : ApiV1.router(null).routes()) {
+        for (Router.Route route : ApiV1.router(new ApiV1.Services(null, null, null, null, null, false, "memory"))
+                .routes()) {
             inCode.add(route.method() + " " + route.path());
         }
         Set<String> inSpec = new TreeSet<>();
@@ -142,6 +147,57 @@ public class OpenApiContractTest {
         call("POST", "/calendars", "/calendars", "{\"name\":\"Sai màu\",\"color\":\"đỏ\"}", 400);
     }
 
+    @Test(description = "ARCH-05: health, tài khoản và phiên khớp spec")
+    public void healthAndAuthResponsesMatchSpec() throws Exception {
+        call("GET", "/health", "/health", null, 200);
+        JsonNode anonymous = call("GET", "/auth/me", "/auth/me", null, 200);
+        assertTrue(anonymous.path("user").isNull());
+
+        String register = "{\"fullName\":\"Nguyễn An\",\"email\":\"an.v1@example.com\","
+                + "\"password\":\"MatKhau123!\",\"baseDate\":\"2026-12-10\"}";
+        JsonNode session = call("POST", "/auth/register", "/auth/register", register, 201);
+        assertTrue(session.path("authenticated").asBoolean());
+
+        JsonNode me = call("GET", "/auth/me", "/auth/me", null, 200);
+        assertEquals(me.path("user").path("email").asText(), "an.v1@example.com");
+        JsonNode profile = call("PUT", "/auth/profile", "/auth/profile", "{\"photoCaption\":\"  Góc học tập  \"}", 200);
+        assertEquals(profile.path("photoCaption").asText(), "Góc học tập");
+
+        call("POST", "/auth/logout", "/auth/logout", null, 204);
+        call("PUT", "/auth/profile", "/auth/profile", "{}", 401);
+        call(
+                "POST",
+                "/auth/login",
+                "/auth/login",
+                "{\"email\":\"an.v1@example.com\",\"password\":\"MatKhau123!\"}",
+                200);
+        call("POST", "/auth/login", "/auth/login", "{\"email\":\"an.v1@example.com\",\"password\":\"sai\"}", 401);
+        call("POST", "/auth/logout", "/auth/logout", null, 204);
+    }
+
+    @Test(description = "ARCH-05: trợ lý lịch (Gõ nhanh, thống kê tuần, khung giờ trống) khớp spec")
+    public void assistantResponsesMatchSpec() throws Exception {
+        call("POST", "/events/reset", "/events/reset", "{\"baseDate\":\"2026-12-01\"}", 204);
+        JsonNode parsed = call(
+                "POST",
+                "/assistant/parse",
+                "/assistant/parse",
+                "{\"text\":\"họp nhóm 9h sáng mai\",\"baseDate\":\"2026-12-01\"}",
+                200);
+        assertEquals(parsed.path("startDate").asText(), "2026-12-02");
+
+        JsonNode insights = call("GET", "/assistant/insights?date=2026-12-01", "/assistant/insights", null, 200);
+        assertTrue(insights.path("totalMinutes").asInt() > 0);
+        call(
+                "GET",
+                "/assistant/free-slots?date=2026-12-01&duration=30&period=morning",
+                "/assistant/free-slots",
+                null,
+                200);
+        call("GET", "/assistant/free-slots?duration=abc", "/assistant/free-slots", null, 400);
+        call("GET", "/assistant/free-slots?period=night", "/assistant/free-slots", null, 400);
+    }
+
     @Test(description = "ARCH-05: sai phương thức trả 405 kèm header Allow, dạng problem+json")
     public void wrongMethodIsProblem405() throws Exception {
         HttpResponse<String> resp = send("PATCH", "/events", "{}");
@@ -177,8 +233,8 @@ public class OpenApiContractTest {
         return actual;
     }
 
-    private void assertMatchesSchema(JsonNode actual, JsonNode schema, String where) {
-        schema = resolve(schema);
+    private void assertMatchesSchema(JsonNode actual, JsonNode declared, String where) {
+        JsonNode schema = resolve(declared);
         if ("array".equals(schema.path("type").asText())) {
             assertTrue(actual.isArray(), where + ": phải là mảng");
             for (JsonNode item : actual) {
@@ -201,6 +257,35 @@ public class OpenApiContractTest {
             }
         });
         assertTrue(missing.isEmpty(), where + ": thiếu trường bắt buộc " + missing);
+
+        // Đi sâu vào trường lồng nhau (vd SessionDto.user, WeeklyInsightsDto.conflicts[].first).
+        actual.fields().forEachRemaining(field -> {
+            JsonNode value = field.getValue();
+            if (value.isNull() || !(value.isObject() || value.isArray())) {
+                return;
+            }
+            JsonNode propertySchema = objectBranch(schema.path("properties").path(field.getKey()));
+            if (propertySchema != null) {
+                assertMatchesSchema(value, propertySchema, where + "." + field.getKey());
+            }
+        });
+    }
+
+    /** Nhánh object / mảng của một schema thuộc tính ({@code $ref}, {@code oneOf: [$ref, null]} hoặc mảng). */
+    private JsonNode objectBranch(JsonNode propertySchema) {
+        if (propertySchema.has("$ref")) {
+            return propertySchema;
+        }
+        if ("array".equals(propertySchema.path("type").asText())
+                && propertySchema.path("items").has("$ref")) {
+            return propertySchema;
+        }
+        for (JsonNode option : propertySchema.path("oneOf")) {
+            if (option.has("$ref")) {
+                return option;
+            }
+        }
+        return null;
     }
 
     private JsonNode resolve(JsonNode node) {
@@ -222,12 +307,19 @@ public class OpenApiContractTest {
     }
 
     private HttpResponse<String> send(String method, String url, String body) throws Exception {
-        HttpRequest req = HttpRequest.newBuilder(URI.create(baseUrl + url))
+        HttpRequest.Builder req = HttpRequest.newBuilder(URI.create(baseUrl + url))
                 .header("Content-Type", "application/json")
                 .method(
                         method,
-                        body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body))
-                .build();
-        return http.send(req, HttpResponse.BodyHandlers.ofString());
+                        body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
+        if (sessionCookie != null) {
+            req.header("Cookie", sessionCookie);
+        }
+        HttpResponse<String> resp = http.send(req.build(), HttpResponse.BodyHandlers.ofString());
+        resp.headers().firstValue("Set-Cookie").ifPresent(header -> {
+            String pair = header.split(";", 2)[0];
+            sessionCookie = header.contains("Max-Age=0") || pair.endsWith("=") ? null : pair;
+        });
+        return resp;
     }
 }
