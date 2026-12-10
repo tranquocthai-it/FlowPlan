@@ -24,6 +24,7 @@ public record ProblemDetail(
             case 401 -> "Chưa đăng nhập";
             case 403 -> "Không có quyền";
             case 404 -> "Không tìm thấy";
+            case 405 -> "Phương thức không được hỗ trợ";
             case 409 -> "Xung đột dữ liệu";
             default -> status >= 500 ? "Lỗi máy chủ" : "Lỗi yêu cầu";
         };

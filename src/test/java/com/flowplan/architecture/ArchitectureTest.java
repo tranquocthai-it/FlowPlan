@@ -38,7 +38,7 @@ public class ArchitectureTest {
                 .layer("Bootstrap")
                 .definedBy("com.flowplan", "com.flowplan.config..")
                 .layer("Web")
-                .definedBy("com.flowplan.servlet..", "com.flowplan.filter..")
+                .definedBy("com.flowplan.servlet..", "com.flowplan.filter..", "com.flowplan.web..")
                 .layer("Service")
                 .definedBy("com.flowplan.service..")
                 .layer("Repository")
