@@ -6,6 +6,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Thêm
+- Menu tài khoản: nút "Đăng xuất mọi nơi" và ô chọn múi giờ (lưu vào hồ sơ) (ARCH-11, SEC-07).
+- Sửa sự kiện mà nơi khác vừa lưu bản mới hơn thì báo xung đột thay vì ghi đè; lịch tự tải lại bản mới (ARCH-11).
 - Khóa lạc quan cho sự kiện: API trả `version`, `PUT /api/v1/events/{id}` kèm `version` cũ nhận 409 thay vì ghi đè bản người khác vừa sửa (ARCH-09, #48).
 - Múi giờ riêng cho mỗi tài khoản: trình duyệt gửi khi đăng ký, sửa được qua `PUT /api/v1/auth/profile`; "hôm nay" của trợ lý lịch tính theo múi giờ đó (ARCH-08, #47).
 - Đăng xuất mọi nơi: `POST /api/v1/auth/logout-all` thu hồi mọi phiên của tài khoản trên mọi thiết bị (`tokenVersion`, SEC-07, #29).
@@ -20,6 +22,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Thay đổi
+- Giao diện chuyển sang gọi API `/api/v1`; v1 thêm bỏ / khôi phục một buổi lặp (`/events/{id}/exclusions`) và tạo lại sự kiện vừa xóa giữ đúng mã cũ (ARCH-11 phần 1, #50).
 - Sự kiện trong PostgreSQL / MySQL lưu ở bảng `fp_events` có cột thật (ngày `DATE`, giờ `TIME`, `version`) và bảng `fp_event_occurrence_overrides` (ngày đã xong, ngày tách chuỗi); migration V3 chuyển dữ liệu từ cột `payload` cũ. Dời một buổi của chuỗi lặp và xóa bộ lịch chạy trong một transaction (ARCH-09 phần 2, #48).
 - Schema database do Flyway quản lý (`db/migration`), có test tích hợp trên PostgreSQL thật bằng Testcontainers (ARCH-09 phần 1, #48).
 - Lịch tính bằng `LocalDate` với value object `Recurrence`, `TimeRange` thay cho so sánh chuỗi; bỏ hàm định dạng nhãn không dùng phía server (ARCH-08 phần 1, #47).

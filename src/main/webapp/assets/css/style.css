@@ -5054,3 +5054,75 @@ html.dark .photo-empty-icon {
 .photo-caption-input:focus::placeholder {
     opacity: 1;
 }
+
+/* ARCH-11: chọn múi giờ và "Đăng xuất mọi nơi" trong menu tài khoản */
+.user-tz-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 6px 6px 11px;
+    border-radius: 11px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+html.dark .user-tz-row {
+    background: #141e31;
+    border-color: #22324b;
+    color: #cbd5e1;
+}
+
+.user-tz-select {
+    min-width: 0;
+    max-width: 150px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: inherit;
+    font: inherit;
+    font-size: 11px;
+}
+
+html.dark .user-tz-select {
+    background: #0f1828;
+    border-color: #34496b;
+}
+
+.user-logout-all-btn {
+    width: 100%;
+    padding: 9px 13px;
+    border-radius: 12px;
+    background: transparent;
+    border: 1px solid #e2e8f0;
+    color: #be123c;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease;
+}
+
+.user-logout-all-btn:hover {
+    background: #fff1f2;
+    border-color: #fecdd3;
+}
+
+html.dark .user-logout-all-btn {
+    border-color: #22324b;
+    color: #fda4af;
+}
+
+html.dark .user-logout-all-btn:hover {
+    background: #2a1620;
+    border-color: #5b2333;
+}

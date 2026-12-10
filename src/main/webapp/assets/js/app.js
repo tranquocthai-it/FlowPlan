@@ -1,5 +1,5 @@
-import { api } from './api.js?v=20261210-2';
-import { getUserInitials, renderAuthScreen } from './auth.js?v=20261210-2';
+import { api } from './api.js?v=20261210-3';
+import { getUserInitials, renderAuthScreen } from './auth.js?v=20261210-3';
 import {
     WEEKDAY_SHORT,
     addDays,
@@ -20,7 +20,7 @@ import {
     renderEventModal,
     renderInsightsDrawer,
     renderMagicModal,
-} from './modals.js?v=20261210-2';
+} from './modals.js?v=20261210-3';
 import {
     animateDropdownMenu,
     animateGhostExit,
@@ -251,7 +251,7 @@ async function savePersonalPhotoState(nextPhoto, nextCaption) {
         if (nextCaption !== undefined) patch.photoCaption = nextCaption || '';
         try {
             const res = await api.updateProfile(patch);
-            if (res?.user) state.currentUser = res.user;
+            if (res) state.currentUser = res;
         } catch {
             // Vẫn giữ bản lưu cục bộ nếu đang chạy chế độ khách
         }
@@ -939,7 +939,17 @@ function renderHeader() {
                                     </span>
                                     <span class="user-session-ttl">30 ngày</span>
                                 </div>
+                                <label class="user-tz-row" for="user-timezone-select">
+                                    <span class="user-session-label">${icon('clock', 14)}<span>Múi giờ</span></span>
+                                    <select id="user-timezone-select" class="user-tz-select" data-testid="user-timezone-select">
+                                        ${timeZoneOptions(currentTimeZone()).join('')}
+                                    </select>
+                                </label>
                                 <div class="user-dropdown-divider" aria-hidden="true"></div>
+                                <button type="button" class="user-logout-all-btn" id="btn-logout-all" data-testid="btn-logout-all" title="Thu hồi phiên đăng nhập trên mọi thiết bị, kể cả máy này">
+                                    ${icon('shieldCheck', 14)}
+                                    <span>Đăng xuất mọi nơi</span>
+                                </button>
                                 <button type="button" class="user-logout-btn" id="btn-logout-account" data-testid="btn-logout-account">
                                     <span class="user-logout-main">
                                         ${icon('logOut', 15)}
@@ -1060,12 +1070,60 @@ function renderHeader() {
         e.stopPropagation();
     });
 
+    els.header.querySelector('#user-timezone-select')?.addEventListener('change', async (e) => {
+        const timeZone = e.target.value;
+        try {
+            state.currentUser = await api.updateProfile({ timeZone });
+            showSnackbar(`Đã đổi múi giờ sang ${timeZone}`);
+        } catch (err) {
+            e.target.value = currentTimeZone();
+            showSnackbar(err.message || 'Không đổi được múi giờ');
+        }
+    });
+
+    els.header.querySelector('#btn-logout-all')?.addEventListener('click', async () => {
+        motionState.wasUserMenuOpen = false;
+        try {
+            await api.logoutEverywhere();
+        } catch (err) {
+            showSnackbar(err.message || 'Không đăng xuất được');
+            return;
+        }
+        showLoginScreen();
+        showSnackbar('Đã đăng xuất trên mọi thiết bị');
+    });
+
     els.header.querySelector('#btn-logout-account')?.addEventListener('click', async () => {
         motionState.wasUserMenuOpen = false;
         await api.logoutAccount();
         showLoginScreen();
         showSnackbar('Đã đăng xuất khỏi tài khoản');
     });
+}
+
+/** Múi giờ của tài khoản; chưa đặt thì theo trình duyệt (ARCH-08). */
+function currentTimeZone() {
+    return state.currentUser?.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+}
+
+/** Danh sách múi giờ IANA cho ô chọn, luôn có múi giờ đang dùng (ARCH-11). */
+function timeZoneOptions(selected) {
+    let zones;
+    try {
+        zones = Intl.supportedValuesOf('timeZone');
+    } catch {
+        zones = [
+            'Asia/Ho_Chi_Minh',
+            'Asia/Bangkok',
+            'Asia/Tokyo',
+            'Europe/London',
+            'Europe/Paris',
+            'America/New_York',
+            'UTC',
+        ];
+    }
+    if (!zones.includes(selected)) zones = [selected, ...zones];
+    return zones.map((z) => `<option value="${esc(z)}" ${z === selected ? 'selected' : ''}>${esc(z)}</option>`);
 }
 
 /* ---------- RENDER WORKSPACE ---------- */
@@ -1206,16 +1264,13 @@ function renderOverlays() {
         onDeleteSingleOccurrence: async (occ) => {
             const target = state.items.find((i) => i.id === occ.item.id);
             if (!target) return;
-            const prevExcluded = Array.isArray(target.excludedDates) ? [...target.excludedDates] : [];
-            const nextExcluded = prevExcluded.includes(occ.occurrenceStartDate)
-                ? prevExcluded
-                : [...prevExcluded, occ.occurrenceStartDate];
-            const updated = await api.updateItem(target.id, { ...target, excludedDates: nextExcluded });
+            const day = occ.occurrenceStartDate;
+            const updated = await api.excludeOccurrence(target.id, day);
             state.items = state.items.map((it) => (it.id === updated.id ? updated : it));
             state.activePopover = null;
             renderAll();
             showSnackbar(`Đã xóa buổi ngày ${occ.occurrenceStartDate}`, async () => {
-                const restored = await api.updateItem(target.id, { ...target, excludedDates: prevExcluded });
+                const restored = await api.restoreOccurrence(target.id, day);
                 state.items = state.items.map((it) => (it.id === restored.id ? restored : it));
                 renderAll();
             });
@@ -1533,6 +1588,20 @@ function showLoginScreen() {
         },
     });
 }
+
+// ARCH-09 / ARCH-11: server từ chối bản sửa dựa trên version cũ (409). Tải lại dữ liệu mới để lần sửa sau dựa trên
+// bản đang lưu; hộp thoại đang mở vẫn giữ nguyên để người dùng đọc thông báo lỗi.
+window.addEventListener('flowplan:conflict', async () => {
+    try {
+        const [calendars, items] = await Promise.all([api.listCalendars(), api.listItems()]);
+        state.calendars = calendars;
+        state.items = items;
+        renderSidebar();
+        renderWorkspace();
+    } catch {
+        // Lỗi mạng: lần thao tác sau sẽ báo lại
+    }
+});
 
 window.addEventListener('flowplan:unauthorized', () => {
     if (state.authRequired) {

@@ -1,4 +1,4 @@
-import { api } from './api.js?v=20261210-2';
+import { api } from './api.js?v=20261210-3';
 import { esc, formatHoursText, getLiveClockState, getRecurrenceLabel } from './calendar-engine.js?v=20261207-1';
 import { icon } from './icons.js?v=20261207-1';
 import {
@@ -728,6 +728,8 @@ export function renderEventModal(root, state, handlers) {
             completed: editing?.completed ?? false,
             completedDates: editing?.completedDates ?? [],
             excludedDates: editing?.excludedDates ?? [],
+            // ARCH-09: version của bản đang sửa; server trả 409 nếu nơi khác đã lưu bản mới hơn.
+            version: editing?.version ?? null,
         };
 
         try {
@@ -812,8 +814,8 @@ export function renderMagicModal(root, state, handlers) {
         if (!userPickedCal && state.calendars.some((c) => c.id === parsed.suggestedCalendarId)) {
             selectedMagicCalId = parsed.suggestedCalendarId;
         }
-        const conflictHtml = parsed.conflictItem
-            ? `<div class="conflict-card" style="flex-direction:row;align-items:center">${icon('alertTriangle', 15)}<span>Trùng khung giờ với <strong>&ldquo;${esc(parsed.conflictItem.title)}&rdquo;</strong> (${esc(parsed.conflictItem.startTime)} – ${esc(parsed.conflictItem.endTime)})</span></div>`
+        const conflictHtml = parsed.conflict
+            ? `<div class="conflict-card" style="flex-direction:row;align-items:center">${icon('alertTriangle', 15)}<span>Trùng khung giờ với <strong>&ldquo;${esc(parsed.conflict.title)}&rdquo;</strong> (${esc(parsed.conflict.startTime)} – ${esc(parsed.conflict.endTime)})</span></div>`
             : `<div style="font-size:12px;font-weight:600;color:var(--emerald-600);display:flex;align-items:center;gap:6px">${icon('checkCircle', 15)}<span>Khung giờ trống — sẵn sàng xếp lên lịch!</span></div>`;
 
         bodyArea.innerHTML = `
@@ -1024,9 +1026,9 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
                       .map(
                           (cf, idx) => `
                 <div class="conflict-card">
-                    <div style="font-weight:700;display:flex;align-items:center;gap:6px">${icon('alertTriangle', 14)}<span>Trùng ngày ${cf.dateStr.slice(8, 10)}/${cf.dateStr.slice(5, 7)} (${esc(cf.overlapStart)} – ${esc(cf.overlapEnd)})</span></div>
-                    <div style="font-size:11.5px">• ${esc(cf.itemA.title)}</div>
-                    <div style="font-size:11.5px">• ${esc(cf.itemB.title)}</div>
+                    <div style="font-weight:700;display:flex;align-items:center;gap:6px">${icon('alertTriangle', 14)}<span>Trùng ngày ${cf.date.slice(8, 10)}/${cf.date.slice(5, 7)} (${esc(cf.overlapStart)} – ${esc(cf.overlapEnd)})</span></div>
+                    <div style="font-size:11.5px">• ${esc(cf.first.title)}</div>
+                    <div style="font-size:11.5px">• ${esc(cf.second.title)}</div>
                     ${
                         cf.suggestedStartTime
                             ? `
@@ -1078,7 +1080,7 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
         bodyEl.querySelectorAll('[data-resolve-idx]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const cf = dna.conflicts[Number(btn.dataset.resolveIdx)];
-                handlers.onAutoResolveConflict(cf.itemB.id, cf.dateStr, cf.suggestedStartTime, cf.suggestedEndTime);
+                handlers.onAutoResolveConflict(cf.second.id, cf.date, cf.suggestedStartTime, cf.suggestedEndTime);
             });
         });
     } else {
@@ -1159,7 +1161,7 @@ export async function renderInsightsDrawer(drawerEl, state, handlers) {
         bodyEl.querySelectorAll('[data-book-slot]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const s = slots[Number(btn.dataset.bookSlot)];
-                handlers.onBookFreeSlot(s.dateStr, s.startTime, s.endTime);
+                handlers.onBookFreeSlot(s.date, s.startTime, s.endTime);
             });
         });
     }

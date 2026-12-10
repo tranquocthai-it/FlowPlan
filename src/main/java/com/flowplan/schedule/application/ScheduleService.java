@@ -3,17 +3,24 @@ package com.flowplan.schedule.application;
 import com.flowplan.schedule.domain.CalendarItem;
 import com.flowplan.schedule.domain.ScheduleRepository;
 import com.flowplan.schedule.domain.UserCalendar;
+import com.flowplan.shared.error.ConflictException;
 import com.flowplan.shared.error.NotFoundException;
+import com.flowplan.shared.error.ValidationException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * Tầng dịch vụ nghiệp vụ chính quản lý CRUD Sự kiện, Việc cần làm và Bộ lịch.
  */
 public class ScheduleService {
+
+    private static final Pattern CLIENT_ID = Pattern.compile("[A-Za-z0-9_-]{1,64}");
 
     private final ScheduleRepository repository;
     private final ScheduleValidator validator;
@@ -64,7 +71,16 @@ public class ScheduleService {
         if (prepared.getId() == null || prepared.getId().isBlank()) {
             String prefix = "task".equals(prepared.getKind()) ? "task-" : "evt-";
             prepared.setId(prefix + UUID.randomUUID().toString().substring(0, 8));
+        } else {
+            // Client gửi mã khi Hoàn tác xóa (tạo lại đúng mã cũ). Không cho tạo đè sự kiện đang có (ARCH-11).
+            if (!CLIENT_ID.matcher(prepared.getId()).matches()) {
+                throw new ValidationException("id", "Mã sự kiện chỉ gồm chữ, số, '-' hoặc '_' (tối đa 64 ký tự).");
+            }
+            if (repository.findItemById(prepared.getId()).isPresent()) {
+                throw new ConflictException("Sự kiện với mã " + prepared.getId() + " đã tồn tại.");
+            }
         }
+        prepared.setVersion(null);
         return repository.saveItem(prepared);
     }
 
@@ -167,6 +183,36 @@ public class ScheduleService {
             item.setCompletedDates(dates);
         }
         return repository.saveItem(item);
+    }
+
+    /** Bỏ riêng buổi ngày {@code date} khỏi chuỗi lặp / sự kiện nhiều ngày (ARCH-11). */
+    public CalendarItem excludeOccurrence(String id, String date) {
+        String day = requireDate(date);
+        CalendarItem item = getItemOrThrow(id);
+        List<String> excluded = new ArrayList<>(item.getExcludedDates());
+        if (!excluded.contains(day)) {
+            excluded.add(day);
+        }
+        item.setExcludedDates(excluded);
+        return repository.saveItem(item);
+    }
+
+    /** Khôi phục buổi ngày {@code date} đã bỏ (Hoàn tác, ARCH-11). */
+    public CalendarItem restoreOccurrence(String id, String date) {
+        String day = requireDate(date);
+        CalendarItem item = getItemOrThrow(id);
+        List<String> excluded = new ArrayList<>(item.getExcludedDates());
+        excluded.remove(day);
+        item.setExcludedDates(excluded);
+        return repository.saveItem(item);
+    }
+
+    private static String requireDate(String date) {
+        try {
+            return LocalDate.parse(date == null ? "" : date.trim()).toString();
+        } catch (DateTimeParseException ex) {
+            throw new ValidationException("date", "Ngày phải có dạng YYYY-MM-DD.");
+        }
     }
 
     public void deleteItem(String id) {

@@ -70,9 +70,11 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
   ghép lại và thêm health; DTO `record` (`EventDto`, `SessionDto`, `WeeklyInsightsDto`, …); model nội bộ không đi thẳng ra API.
 - `src/main/resources/openapi.yaml` là hợp đồng, xem bằng Swagger UI tại `/docs` (webjar, không cần CDN). Thêm / sửa route hoặc DTO phải sửa spec cùng PR; `OpenApiContractTest` đỏ nếu
   route, tên trường hay phản hồi thật lệch spec.
-- API cũ `/api/*` giữ nguyên tới khi frontend chuyển sang v1 (ARCH-11), rồi xóa ở ARCH-12.
-- 23 thao tác: health, tài khoản / phiên, sự kiện, bộ lịch, trợ lý lịch. `resolve-conflict` của API cũ không có bản v1;
-  client dùng `POST /events/{id}/move`.
+- Frontend chỉ gọi `/api/v1` (ARCH-11 phần 1, test `ApiV1FrontendRegressionTest` giữ điều này). API cũ `/api/*` còn
+  lại cho tới ARCH-12 rồi xóa.
+- 25 thao tác: health, tài khoản / phiên, sự kiện, bộ lịch, trợ lý lịch. `resolve-conflict` của API cũ không có bản v1;
+  client dùng `POST /events/{id}/move`. Bỏ / khôi phục một buổi lặp: `POST /events/{id}/exclusions`,
+  `DELETE /events/{id}/exclusions/{date}`. Hoàn tác xóa: `POST /events` kèm `id` cũ (mã đang tồn tại thì 409).
 
 ### Log và lỗi API (ARCH-04)
 
@@ -139,7 +141,7 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 | File | Trách nhiệm |
 |---|---|
 | `app.js` | Trạng thái toàn cục, khởi động, điều phối render |
-| `api.js` | Gọi REST API; lỗi đọc từ `detail` của problem+json, giữ `requestId` |
+| `api.js` | Gọi REST API `/api/v1`; lỗi đọc từ `detail` của problem+json, giữ `requestId`; 401 / 409 phát sự kiện `flowplan:unauthorized` / `flowplan:conflict` để app xử lý |
 | `auth.js` | Màn hình đăng nhập / đăng ký |
 | `time-grid.js` | Lưới tuần / ngày, kéo thả |
 | `views.js` | Chế độ Tháng, Năm, Lịch biểu |
