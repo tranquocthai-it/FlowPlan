@@ -8,11 +8,12 @@
 file tĩnh (giao diện) vừa phục vụ REST API `/api/*`. Không dùng framework (Spring); xem ADR 0001.
 
 ```
-Trình duyệt (HTML/CSS/JS ES modules, GSAP)
+Trình duyệt (HTML/CSS/JS ES modules do Vite đóng gói, GSAP)
         │  fetch JSON, cookie FLOWPLAN_SESSION
         ▼
 Embedded Tomcat 11 (FlowPlanServer)
- ├─ DefaultServlet          → src/main/webapp (giao diện)
+ ├─ StaticCacheFilter       → /* (file có mã băm cache 1 năm, index.html no-cache)
+ ├─ DefaultServlet          → target/webapp (giao diện đã build)
  ├─ ApiEncodingAndCorsFilter → /api/*  (UTF-8, header)
  └─ Servlet REST            → /api/auth, /api/events, /api/calendars, /api/schedule, /api/health
         │
@@ -136,7 +137,18 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
   `'unsafe-inline'` vì JS gán style trực tiếp. Thêm nguồn ngoài mới phải sửa CSP, không thì `ContentSecurityPolicyUiTest` đỏ.
 - Thứ tự filter: `SecurityHeadersFilter` (`/*`) → `RequestIdFilter` → CORS → `AuthenticationFilter` (`/api/*`).
 
-## 5. Frontend (`src/main/webapp/assets/js`)
+## 5. Frontend (`src/main/frontend`)
+
+- Vite (`vite.config.js` ở gốc repo) build `src/main/frontend` ra `target/webapp`; Maven gọi qua
+  `frontend-maven-plugin` ở pha `generate-resources` (tự tải Node vào `target/node`). Bỏ qua bằng
+  `-Dskip.installnodenpm -Dskip.npm` khi chỉ build Java.
+- Tên file build có mã băm (`assets/index-<hash>.js`) nên không còn `?v=` sửa tay (TECH-01); `StaticCacheFilter` cho
+  file có mã băm cache một năm (`immutable`), `index.html` dùng `no-cache`.
+- GSAP cài qua npm, đóng gói cùng ứng dụng; CSP `script-src 'self'`.
+- Server tìm giao diện ở `target/webapp` (chạy từ mã nguồn), `webapp` hoặc `/app/webapp` (Docker); không có thì báo
+  lỗi kèm lệnh cần chạy.
+- `npm run dev`: dev server Vite cổng 5173, chuyển `/api`, `/docs` sang backend 8080.
+- Chia module theo tính năng + store (ADR 0006) làm ở ARCH-11 phần 3.
 
 | File | Trách nhiệm |
 |---|---|
@@ -159,5 +171,4 @@ Mọi chuỗi người dùng nhập phải qua `esc()` trước khi đưa vào `
 
 ## 7. Nợ kỹ thuật đã biết
 
-Xem `docs/ROADMAP.md` (mục SEC, TECH). Chính: file frontend lớn, cache-busting `?v=` sửa tay,
-chưa có migration DB.
+Xem `docs/ROADMAP.md` (mục SEC, TECH). Chính: file frontend lớn (`app.js`, `modals.js`), CSS một file lớn.

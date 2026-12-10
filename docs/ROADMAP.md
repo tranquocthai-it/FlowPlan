@@ -26,7 +26,7 @@
 | BUG-04 | 🟠 P1 | S | Dropdown chọn lịch che chip lặp lại | ✅ | #23 |
 | UI-01 | 🟠 P1 | M | Lịch tuần trên điện thoại quá chật | ⬜ | #24 |
 | SEC-03 | 🟠 P1 | M | Chưa giới hạn số lần đăng nhập sai | ✅ | #25 |
-| TECH-01 | 🟠 P1 | M | Cache-busting `?v=` sửa tay, dễ quên | ⬜ | #26 |
+| TECH-01 | 🟠 P1 | M | Cache-busting `?v=` sửa tay, dễ quên | ✅ | #26 |
 | TEST-01 | 🟠 P1 | M | Thiếu unit test cho bộ phân tích tiếng Việt | ✅ | #27 |
 | TEST-02 | 🟠 P1 | S | Chưa có CI chạy test tự động | ✅ | — |
 | SEC-06 | 🟠 P1 | S | `/api/auth/me` luôn gia hạn cookie 90 ngày, bỏ qua lựa chọn "Ghi nhớ" | ✅ | #28 |
@@ -52,7 +52,7 @@
 | ARCH-08 | 🟡 P2 | L | Mô hình miền có kiểu (`LocalDate`, `TimeRange`, `zoneId`) | ✅ | #47 |
 | ARCH-09 | 🟡 P2 | L | Flyway + schema quan hệ + migrate dữ liệu | ✅ | #48 |
 | ARCH-10 | 🟠 P1 | M | Filter bảo mật: xác thực, rate limit, headers, `tokenVersion` | ✅ | #49 |
-| ARCH-11 | 🟡 P2 | XL | Frontend: Vite + module + store, gọi `/api/v1` | 🔄 phần 1/2 | #50 |
+| ARCH-11 | 🟡 P2 | XL | Frontend: Vite + module + store, gọi `/api/v1` | 🔄 phần 2/3 | #50 |
 | ARCH-12 | 🟡 P2 | S | Xóa API cũ và `AppContext`, cập nhật tài liệu kiến trúc | ⬜ | #51 |
 | FEAT-01 | 🟠 P1 | L | PWA: cài lên điện thoại, offline, thông báo đẩy | ⬜ | #52 |
 | FEAT-02 | 🟠 P1 | L | Ghép Focus Room với Task + thống kê giờ tập trung | ⬜ | #53 |
@@ -71,27 +71,27 @@
 - **Hiện tượng**: Hôm nay Thứ 2 (7/12), gõ "Họp 1:1 thứ 4 10h" → lịch bị xếp vào **16/12** thay vì **9/12**.
 - **Nguyên nhân**: modal gửi `state.selectedDate` (ngày đang xem) làm mốc thay vì ngày hôm nay; sau mỗi lần tạo, `selectedDate` lại nhảy theo sự kiện vừa tạo nên mốc trôi dần.
 - **Vị trí**:
-  - [modals.js:821](../src/main/webapp/assets/js/modals.js:821) — `api.parseNaturalSchedule(val, state.selectedDate)`
-  - [app.js:1221](../src/main/webapp/assets/js/app.js:1221) — `state.selectedDate = created.startDate`
+  - [modals.js:821](../src/main/frontend/src/modals.js:821) — `api.parseNaturalSchedule(val, state.selectedDate)`
+  - [app.js:1221](../src/main/frontend/src/app.js:1221) — `state.selectedDate = created.startDate`
 - **Cách sửa**: gửi ngày hôm nay (theo giờ GMT+7) làm mốc cho các cụm tương đối (`thứ X`, `ngày mai`, `tuần sau`). Chỉ dùng ngày đang xem khi câu không có thông tin ngày.
 - **Hoàn thành khi**: gõ "thứ 4" vào Thứ 2 → luôn ra Thứ 4 cùng tuần, bất kể đang xem tuần nào. Có unit test (xem TEST-01).
 - **Ghi chú**: ✅ xong 2026-12-09 — client gửi `baseDate` = hôm nay và `defaultDate` = ngày đang xem; test `SmartSchedulerServiceTest`, `QuickAddRegressionTest`.
 
 ### BUG-02 🟠 Gõ nhanh luôn chọn "Lịch cá nhân"
 - **Hiện tượng**: mọi sự kiện tạo bằng Gõ nhanh cùng một màu xanh.
-- **Vị trí**: [modals.js:715](../src/main/webapp/assets/js/modals.js:715) — `selectedMagicCalId = state.calendars[0]?.id`
+- **Vị trí**: [modals.js:715](../src/main/frontend/src/modals.js:715) — `selectedMagicCalId = state.calendars[0]?.id`
 - **Cách sửa**: backend trả về `suggestedCalendarId` theo từ khóa (họp/review/khách hàng → Công việc; học/ôn/đồ án → Học tập & Dự án; lễ/sinh nhật → Ngày lễ). Người dùng vẫn đổi được bằng dropdown.
 - **Ghi chú**: ✅ xong 2026-12-09 — server trả `suggestedCalendarId` (task → Việc cần làm; từ khóa → Ngày lễ / Học tập / Công việc; còn lại → Lịch cá nhân), modal dùng gợi ý tới khi người dùng chọn tay.
 
 ### BUG-03 🟠 Mô tả tự sinh làm rối thẻ sự kiện
 - **Hiện tượng**: thẻ sự kiện hiện "Tạo nhanh từ câu lệnh: …".
-- **Vị trí**: [modals.js:849](../src/main/webapp/assets/js/modals.js:849)
+- **Vị trí**: [modals.js:849](../src/main/frontend/src/modals.js:849)
 - **Cách sửa**: để `description` rỗng, hoặc lưu câu gốc vào trường riêng (vd `sourceText`) không hiển thị trên thẻ.
 - **Ghi chú**: ✅ xong 2026-12-09 — không còn mô tả tự sinh.
 
 ### BUG-04 🟠 Dropdown chọn lịch che chip lặp lại
 - **Hiện tượng**: trong modal Gõ nhanh, chip "Hằng tuần vào Thứ Ba" bị dropdown đè lên.
-- **Vị trí**: [modals.js:767-785](../src/main/webapp/assets/js/modals.js:767), `.chip-row` ở [style.css:2197](../src/main/webapp/assets/css/style.css:2197)
+- **Vị trí**: [modals.js:767-785](../src/main/frontend/src/modals.js:767), `.chip-row` ở [style.css:2197](../src/main/frontend/src/styles/style.css:2197)
 - **Cách sửa**: cho `.chip-row` xuống dòng (`flex-wrap: wrap`) và không nằm chung hàng / vùng với dropdown; hoặc chuyển dropdown xuống hàng riêng trên màn hình hẹp.
 - **Ghi chú**: ✅ 2026-12-09 — không tái hiện được: bố cục modal mới (commit `03ded52`) đặt dropdown ở hàng tiêu đề, chip ở hàng riêng có `flex-wrap`. Thêm test hồi quy kiểm tra không chồng lấn.
 
@@ -107,7 +107,7 @@
 
 ### UI-01 🟠 Lịch tuần trên điện thoại quá chật
 - **Hiện tượng**: 375px chia 7 cột → chữ bị cắt ("Họ… tiến…").
-- **Vị trí**: [app.js:50](../src/main/webapp/assets/js/app.js:50) `isCompactViewport`, [time-grid.js](../src/main/webapp/assets/js/time-grid.js)
+- **Vị trí**: [app.js:50](../src/main/frontend/src/app.js:50) `isCompactViewport`, [time-grid.js](../src/main/frontend/src/time-grid.js)
 - **Cách sửa**: màn hình ≤ 640px mặc định xem **Ngày** hoặc thêm chế độ **3 ngày**; vuốt trái/phải để đổi ngày.
 - **Ghi chú**:
 
@@ -120,7 +120,7 @@
 - **Ghi chú**:
 
 ### UI-04 🟡 Ô "Thêm ảnh góc riêng" chiếm chỗ
-- **Vị trí**: [app.js:307](../src/main/webapp/assets/js/app.js:307)
+- **Vị trí**: [app.js:307](../src/main/frontend/src/app.js:307)
 - **Cách sửa**: thay bằng widget "Hôm nay" (việc cần làm + sự kiện sắp tới), hoặc cho thu gọn.
 - **Ghi chú**:
 
@@ -183,12 +183,12 @@
 
 ### TECH-01 🟠 Cache-busting `?v=` sửa tay
 - **Hiện tượng**: quên tăng `?v=` → trình duyệt chạy JS/CSS cũ (đã gặp với dropdown Gõ nhanh).
-- **Vị trí**: [index.html](../src/main/webapp/index.html) và mọi dòng `import ... ?v=` trong `assets/js/*.js`
+- **Vị trí**: `index.html` và mọi dòng `import ... ?v=` trong `assets/js/*.js` (trước ARCH-11)
 - **Cách sửa**: một hằng `APP_VERSION` duy nhất (vd lấy từ `pom.xml` lúc build), hoặc gửi header `Cache-Control: no-cache` cho `.js/.css` khi dev; về lâu dài dùng bundler (Vite) để tự gắn hash.
-- **Ghi chú**:
+- **Ghi chú**: ✅ 2026-12-10 cùng ARCH-11 phần 2: Vite gắn mã băm vào tên file, `StaticCacheFilter` cache file có mã băm một năm và `index.html` `no-cache`; test `StaticAssetsTest`.
 
 ### TECH-02 🟡 Media Focus Room phụ thuộc mixkit
-- **Vị trí**: [focus-room.js](../src/main/webapp/assets/js/focus-room.js) — 11 link `assets.mixkit.co`
+- **Vị trí**: [focus-room.js](../src/main/frontend/src/focus-room.js) — 11 link `assets.mixkit.co`
 - **Cách sửa**: tải file về `webapp/assets/media/` (kiểm tra giấy phép), có ảnh/âm thanh dự phòng khi lỗi mạng.
 - **Ghi chú**:
 
@@ -242,7 +242,7 @@ Mỗi mã ARCH là một PR; làm theo thứ tự ARCH-01 → ARCH-12 (ARCH-10 l
 - **Ghi chú**:
 
 ### FEAT-04 🟡 Đồng bộ Google Calendar
-- OAuth Google, đồng bộ hai chiều (hiện chỉ có nhập/xuất `.ics` thủ công trong [calendar-engine.js](../src/main/webapp/assets/js/calendar-engine.js)).
+- OAuth Google, đồng bộ hai chiều (hiện chỉ có nhập/xuất `.ics` thủ công trong [calendar-engine.js](../src/main/frontend/src/calendar-engine.js)).
 - **Ghi chú**:
 
 ### FEAT-05 🟡 Đăng nhập bằng Google
@@ -266,7 +266,7 @@ Mỗi mã ARCH là một PR; làm theo thứ tự ARCH-01 → ARCH-12 (ARCH-10 l
 
 - Gõ nhanh tiếng Việt nhận đúng giờ, địa điểm, lặp lại, phân biệt Task.
 - Giao diện sáng / tối chăm chút, font Lexend, Thứ 7 / CN màu đỏ, hiệu ứng mượt.
-- Dropdown tùy biến `fp-select` ([modals.js:81](../src/main/webapp/assets/js/modals.js:81)).
+- Dropdown tùy biến `fp-select` ([modals.js:81](../src/main/frontend/src/modals.js:81)).
 - Mật khẩu PBKDF2, cookie `HttpOnly` + `SameSite=Lax`, chữ ký HMAC.
 - Phòng Tập Trung 3D, 12 không gian, Pomodoro, Zen mode.
 - Nhập / xuất `.ics`, thông báo nhắc lịch trên trình duyệt.
