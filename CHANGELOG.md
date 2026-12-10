@@ -6,6 +6,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Thêm
+- Đăng xuất mọi nơi: `POST /api/v1/auth/logout-all` thu hồi mọi phiên của tài khoản trên mọi thiết bị (`tokenVersion`, SEC-07, #29).
 - Header bảo mật cho mọi phản hồi: Content-Security-Policy, chặn nhúng iframe, `nosniff`, HSTS khi chạy HTTPS (ARCH-10, #49).
 - Giấy phép MIT.
 - Bộ tài liệu dự án: `CLAUDE.md`, `CONTRIBUTING.md`, `docs/TASKS.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, ADR, mẫu PR / Issue.
@@ -17,6 +18,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - ESLint + Prettier cho JS/CSS frontend, chạy trong CI (job `frontend`); Dependabot theo dõi npm, gom nhóm bản cập nhật.
 
 ### Thay đổi
+- Xác thực làm một lần trong filter cho `/api/*`; khi bắt buộc đăng nhập, request chưa đăng nhập trả 401 trước khi vào servlet (ARCH-10, #49).
 - Code backend chia gói theo tính năng `auth`, `schedule`, `assistant` (mỗi tính năng có web / application / domain / infrastructure) và `shared`; ArchUnit kiểm tra luật mới. Bỏ khai báo servlet cũ không dùng trong `web.xml` (ARCH-06, #45).
 - API `/api/v1` (tài khoản, sự kiện, bộ lịch, trợ lý lịch, health): router khai báo, DTO riêng, hợp đồng `openapi.yaml` có test kiểm tra, tài liệu Swagger UI tại `/docs`; API cũ giữ nguyên tới khi frontend chuyển (ARCH-05, #44).
 - Log qua SLF4J + Logback, mỗi request API có mã tra cứu `X-Request-Id`; `LOG_FORMAT=json` cho production. Mọi lỗi API trả `application/problem+json` (ARCH-04, #43).

@@ -34,8 +34,11 @@ public class AuthService {
     /** Hạn tối đa của một phiên kể từ lúc đăng nhập, dù được gia hạn bao nhiêu lần (SEC-06). */
     public static final long MAX_SESSION_SECONDS = 30L * 24 * 3600;
 
-    /** Nội dung đã xác thực của token phiên. Thời gian tính bằng giây epoch. */
-    public record SessionClaims(String userId, long expiresAt, boolean rememberMe, long issuedAt) {}
+    /**
+     * Nội dung đã xác thực của token phiên. Thời gian tính bằng giây epoch; {@code tokenVersion} phải trùng số của người
+     * dùng thì token mới còn hiệu lực (SEC-07).
+     */
+    public record SessionClaims(String userId, long expiresAt, boolean rememberMe, long issuedAt, int tokenVersion) {}
 
     private static final int PBKDF2_ITERATIONS = 65_536;
     private static final int KEY_LENGTH_BITS = 256;
@@ -155,6 +158,20 @@ public class AuthService {
         return found.get();
     }
 
+    /**
+     * Đăng xuất mọi nơi (SEC-07): tăng {@code tokenVersion} của người dùng, mọi token đã cấp mất hiệu lực ngay ở request
+     * kế tiếp, trên mọi thiết bị.
+     */
+    public void logoutEverywhere(String userId) {
+        synchronized (this) {
+            UserAccount current =
+                    userRepository.findById(userId).orElseThrow(() -> new UnauthorizedException("Vui lòng đăng nhập."));
+            UserAccount updated = current.copy();
+            updated.setTokenVersion(current.getTokenVersion() + 1);
+            userRepository.save(updated);
+        }
+    }
+
     public Optional<UserAccount> authenticateRequest(HttpServletRequest req) {
         String token = extractToken(req);
         if (token == null || token.isBlank()) {
@@ -165,7 +182,7 @@ public class AuthService {
 
     public void issueSessionCookie(
             HttpServletRequest req, HttpServletResponse resp, UserAccount user, boolean rememberMe) {
-        writeSessionCookie(req, resp, createSignedToken(user.getId(), rememberMe), rememberMe);
+        writeSessionCookie(req, resp, createSignedToken(user, rememberMe), rememberMe);
     }
 
     /**
@@ -207,10 +224,22 @@ public class AuthService {
         resp.addHeader("Set-Cookie", header.toString());
     }
 
-    /** Token mới cho lần đăng nhập này: {@code base64(userId).hếtHạn.ghiNhớ.lúcĐăngNhập.chữKý}. */
+    /**
+     * Token mới cho lần đăng nhập này: {@code base64(userId).hếtHạn.ghiNhớ.lúcĐăngNhập.tokenVersion.chữKý}, mang
+     * {@code tokenVersion} hiện tại của người dùng.
+     */
+    public String createSignedToken(UserAccount user, boolean rememberMe) {
+        return createSignedToken(user.getId(), rememberMe, user.getTokenVersion());
+    }
+
+    /** Như {@link #createSignedToken(UserAccount, boolean)} với {@code tokenVersion} 0 (dùng trong test gia hạn). */
     public String createSignedToken(String userId, boolean rememberMe) {
+        return createSignedToken(userId, rememberMe, 0);
+    }
+
+    private String createSignedToken(String userId, boolean rememberMe, int tokenVersion) {
         long now = clock.instant().getEpochSecond();
-        return signClaims(new SessionClaims(userId, now + ttlFor(rememberMe), rememberMe, now));
+        return signClaims(new SessionClaims(userId, now + ttlFor(rememberMe), rememberMe, now, tokenVersion));
     }
 
     /** Token gia hạn từ token hợp lệ; hạn mới không vượt quá lúc đăng nhập + {@link #MAX_SESSION_SECONDS}. */
@@ -218,7 +247,7 @@ public class AuthService {
         return verifyToken(token).map(c -> {
             long now = clock.instant().getEpochSecond();
             long exp = Math.min(now + ttlFor(c.rememberMe()), c.issuedAt() + MAX_SESSION_SECONDS);
-            return signClaims(new SessionClaims(c.userId(), exp, c.rememberMe(), c.issuedAt()));
+            return signClaims(new SessionClaims(c.userId(), exp, c.rememberMe(), c.issuedAt(), c.tokenVersion()));
         });
     }
 
@@ -245,9 +274,13 @@ public class AuthService {
             long exp = Long.parseLong(parts[1]);
             if (parts.length == 2) {
                 // Token định dạng cũ (trước SEC-06): coi như phiên ghi nhớ, tính hạn tối đa từ bây giờ.
-                claims = new SessionClaims(userId, exp, true, clock.instant().getEpochSecond());
+                claims = new SessionClaims(userId, exp, true, clock.instant().getEpochSecond(), 0);
             } else if (parts.length == 4) {
-                claims = new SessionClaims(userId, exp, "1".equals(parts[2]), Long.parseLong(parts[3]));
+                // Token trước SEC-07 không có tokenVersion: tính là 0, mất hiệu lực từ lần thu hồi đầu tiên.
+                claims = new SessionClaims(userId, exp, "1".equals(parts[2]), Long.parseLong(parts[3]), 0);
+            } else if (parts.length == 5) {
+                claims = new SessionClaims(
+                        userId, exp, "1".equals(parts[2]), Long.parseLong(parts[3]), Integer.parseInt(parts[4]));
             } else {
                 return Optional.empty();
             }
@@ -262,7 +295,8 @@ public class AuthService {
     }
 
     public Optional<UserAccount> verifyTokenAndLoadUser(String token) {
-        return verifyToken(token).flatMap(c -> userRepository.findById(c.userId()));
+        return verifyToken(token)
+                .flatMap(c -> userRepository.findById(c.userId()).filter(u -> u.getTokenVersion() == c.tokenVersion()));
     }
 
     private String signClaims(SessionClaims c) {
@@ -271,7 +305,8 @@ public class AuthService {
                         .encodeToString(c.userId().getBytes(StandardCharsets.UTF_8))
                 + "." + c.expiresAt()
                 + "." + (c.rememberMe() ? "1" : "0")
-                + "." + c.issuedAt();
+                + "." + c.issuedAt()
+                + "." + c.tokenVersion();
         return payload + "." + signHmac(payload);
     }
 

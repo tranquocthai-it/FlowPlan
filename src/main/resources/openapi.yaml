@@ -99,6 +99,18 @@ paths:
       responses:
         '204': { description: Đã đăng xuất }
 
+  /auth/logout-all:
+    post:
+      tags: [auth]
+      operationId: logoutEverywhere
+      summary: Đăng xuất mọi nơi
+      description: >-
+        Thu hồi mọi phiên của người dùng trên mọi thiết bị, kể cả phiên hiện tại (SEC-07). Token đã cấp bị từ chối
+        từ request kế tiếp; cần đăng nhập lại.
+      responses:
+        '204': { description: Đã thu hồi mọi phiên và xóa cookie }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /auth/profile:
     put:
       tags: [auth]

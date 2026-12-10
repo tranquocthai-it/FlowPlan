@@ -2,6 +2,7 @@ package com.flowplan;
 
 import com.flowplan.assistant.web.SmartScheduleServlet;
 import com.flowplan.auth.web.AuthServlet;
+import com.flowplan.auth.web.AuthenticationFilter;
 import com.flowplan.config.ApiV1;
 import com.flowplan.config.AppConfig;
 import com.flowplan.config.AppContext;
@@ -130,13 +131,24 @@ public class FlowPlanServer {
         corsMap.addURLPattern("/api/*");
         ctx.addFilterMap(corsMap);
 
+        // Xác thực một lần cho /api/*: đặt người dùng vào request, chặn 401 khi bắt buộc đăng nhập (ARCH-10, SEC-07)
+        FilterDef authDef = new FilterDef();
+        authDef.setFilterName("AuthenticationFilter");
+        authDef.setFilter(new AuthenticationFilter(context.getAuthService(), context.isAuthRequired()));
+        authDef.setFilterClass(AuthenticationFilter.class.getName());
+        ctx.addFilterDef(authDef);
+
+        FilterMap authMap = new FilterMap();
+        authMap.setFilterName("AuthenticationFilter");
+        authMap.addURLPattern("/api/*");
+        ctx.addFilterMap(authMap);
+
         // Đăng ký DefaultServlet phục vụ giao diện Web tĩnh trong src/main/webapp
         Tomcat.addServlet(ctx, "default", new DefaultServlet()).setLoadOnStartup(1);
         ctx.addServletMappingDecoded("/", "default");
 
         // Đăng ký các Jakarta Servlet REST API; phụ thuộc truyền qua constructor (ARCH-02)
-        WorkspaceResolver workspaces =
-                new WorkspaceResolver(context.getAuthService(), context.getWorkspaces(), context.isAuthRequired());
+        WorkspaceResolver workspaces = new WorkspaceResolver(context.getWorkspaces(), context.isAuthRequired());
         AuthServlet authServlet = new AuthServlet(
                 context.getAuthService(),
                 context.getWorkspaces(),

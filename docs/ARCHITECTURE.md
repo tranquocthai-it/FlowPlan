@@ -94,17 +94,25 @@ Thêm tính năng mới: tạo gói `com.flowplan.<tên>` với các tầng trê
 ## 4. Xác thực
 
 - Mật khẩu băm PBKDF2-HMAC-SHA256 (65.536 vòng, salt 16 byte).
-- Token phiên `base64(userId).exp.HMAC` trong cookie `FLOWPLAN_SESSION` (`HttpOnly`, `SameSite=Lax`, `Secure` khi HTTPS).
+- Token phiên `base64(userId).hếtHạn.ghiNhớ.lúcĐăngNhập.tokenVersion.HMAC` trong cookie `FLOWPLAN_SESSION` (`HttpOnly`, `SameSite=Lax`, `Secure` khi HTTPS).
 - Khóa ký lấy từ `AUTH_SECRET`; không có thì sinh vào `data/.auth-secret` (không còn suy ra từ `DATABASE_URL`).
 - `FlowPlanServer.main` gọi `AppConfig.fromEnv`; giá trị sai (cổng, múi giờ) hoặc `APP_ENV=production` thiếu database / `AUTH_SECRET` (≥ 32 ký tự) thì dừng ngay, in đủ mọi lỗi. `AppConfig.toString()` không in khóa, mật khẩu, chuỗi kết nối.
 - Thời gian: `AuthService` nhận `Clock`; `UserTime` được đặt múi giờ và `Clock` lúc khởi động.
 - "Hôm nay" phía server lấy qua `util/UserTime` theo `APP_TIMEZONE` (mặc định `Asia/Ho_Chi_Minh`), không dùng `LocalDate.now()`; client gửi ngày của nó thì ưu tiên ngày đó.
 - `AUTH_REQUIRED=false` cho phép dùng không cần đăng nhập (dữ liệu chung của user `default`).
-- Đăng nhập sai 5 lần trong 15 phút (cùng email + địa chỉ) thì khóa 15 phút, trả 429 + `Retry-After` (`service/LoginThrottle`, SEC-03).
-- `filter/SecurityHeadersFilter` (mọi phản hồi): CSP chỉ cho phép trang + GSAP (jsDelivr), Google Fonts, âm thanh mixkit;
+- Đăng nhập sai 5 lần trong 15 phút (cùng email + địa chỉ) thì khóa 15 phút, trả 429 + `Retry-After` (`auth/application/LoginThrottle`, SEC-03).
+- `auth/web/AuthenticationFilter` (`/api/*`, ARCH-10) đọc token **một lần**, đặt người dùng vào request: mã người dùng
+  qua `shared/http/CurrentUser` (tính năng khác đọc ở đây, không cần biết gói `auth`), tài khoản đầy đủ qua
+  `AuthenticationFilter.currentAccount`. Khi `AUTH_REQUIRED=true`, request không có phiên hợp lệ dừng ở 401 problem+json
+  trước servlet, trừ health, `auth/me`, `register`, `login`, `logout` (cũ và v1). ArchUnit chặn mọi lớp khác gọi
+  `AuthService.authenticateRequest`.
+- Đăng xuất mọi nơi (SEC-07): mỗi người dùng có `tokenVersion`, token mang số đó; `POST /api/v1/auth/logout-all` tăng số
+  này nên mọi token đã cấp (mọi thiết bị) bị từ chối từ request kế tiếp. Token trước SEC-07 (4 phần) tính là 0.
+  Database: cột `fp_users.token_version`, tự thêm vào bảng cũ lúc khởi động (sẽ chuyển sang Flyway ở ARCH-08).
+- `shared/http/filter/SecurityHeadersFilter` (mọi phản hồi): CSP chỉ cho phép trang + GSAP (jsDelivr), Google Fonts, âm thanh mixkit;
   `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`; HSTS khi HTTPS. `style-src` còn
   `'unsafe-inline'` vì JS gán style trực tiếp. Thêm nguồn ngoài mới phải sửa CSP, không thì `ContentSecurityPolicyUiTest` đỏ.
-- Thứ tự filter: `SecurityHeadersFilter` (`/*`) → `RequestIdFilter` → CORS (`/api/*`).
+- Thứ tự filter: `SecurityHeadersFilter` (`/*`) → `RequestIdFilter` → CORS → `AuthenticationFilter` (`/api/*`).
 
 ## 5. Frontend (`src/main/webapp/assets/js`)
 
