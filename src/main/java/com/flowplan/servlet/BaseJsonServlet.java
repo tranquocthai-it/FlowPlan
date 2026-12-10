@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.flowplan.filter.RequestIdFilter;
 import com.flowplan.model.ProblemDetail;
 import com.flowplan.service.NotFoundException;
+import com.flowplan.service.TooManyRequestsException;
 import com.flowplan.service.UnauthorizedException;
 import com.flowplan.service.ValidationException;
 import com.flowplan.util.JsonMapper;
@@ -53,6 +54,9 @@ public abstract class BaseJsonServlet extends HttpServlet {
             throws IOException {
         try {
             action.run();
+        } catch (TooManyRequestsException ex) {
+            resp.setHeader("Retry-After", String.valueOf(ex.retryAfterSeconds()));
+            writeError(req, resp, 429, null, ex.getMessage());
         } catch (UnauthorizedException ex) {
             writeError(req, resp, HttpServletResponse.SC_UNAUTHORIZED, null, ex.getMessage());
         } catch (ValidationException ex) {

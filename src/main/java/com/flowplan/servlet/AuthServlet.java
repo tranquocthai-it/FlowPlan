@@ -95,7 +95,7 @@ public class AuthServlet extends BaseJsonServlet {
                 String password = str(payload.get("password"));
                 boolean rememberMe = boolOrTrue(payload.get("rememberMe"));
 
-                UserAccount user = auth.login(email, password);
+                UserAccount user = auth.login(email, password, req.getRemoteAddr());
                 workspaces.forUser(user.getId());
                 auth.issueSessionCookie(req, resp, user, rememberMe);
 

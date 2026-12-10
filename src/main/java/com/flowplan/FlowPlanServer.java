@@ -5,6 +5,7 @@ import com.flowplan.config.AppContext;
 import com.flowplan.config.InvalidConfigException;
 import com.flowplan.filter.ApiEncodingAndCorsFilter;
 import com.flowplan.filter.RequestIdFilter;
+import com.flowplan.filter.SecurityHeadersFilter;
 import com.flowplan.servlet.AuthServlet;
 import com.flowplan.servlet.CalendarServlet;
 import com.flowplan.servlet.EventServlet;
@@ -92,6 +93,18 @@ public class FlowPlanServer {
         ctx.addMimeMapping("ico", "image/x-icon");
         ctx.addMimeMapping("woff2", "font/woff2");
         ctx.addMimeMapping("woff", "font/woff");
+
+        // Header bảo mật (CSP, nosniff, chặn iframe, HSTS khi HTTPS) cho mọi phản hồi (ARCH-10)
+        FilterDef securityDef = new FilterDef();
+        securityDef.setFilterName("SecurityHeadersFilter");
+        securityDef.setFilter(new SecurityHeadersFilter());
+        securityDef.setFilterClass(SecurityHeadersFilter.class.getName());
+        ctx.addFilterDef(securityDef);
+
+        FilterMap securityMap = new FilterMap();
+        securityMap.setFilterName("SecurityHeadersFilter");
+        securityMap.addURLPattern("/*");
+        ctx.addFilterMap(securityMap);
 
         // Mã tra cứu cho mỗi request /api/* (đăng ký trước để mọi filter sau đều có requestId trong log)
         FilterDef requestIdDef = new FilterDef();

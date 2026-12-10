@@ -44,6 +44,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final byte[] hmacSecret;
     private final Clock clock;
+    private final LoginThrottle loginThrottle;
     private final SecureRandom random = new SecureRandom();
 
     public AuthService(UserRepository userRepository, byte[] hmacSecret) {
@@ -54,6 +55,7 @@ public class AuthService {
         this.userRepository = userRepository;
         this.hmacSecret = hmacSecret;
         this.clock = clock;
+        this.loginThrottle = new LoginThrottle(clock);
     }
 
     /**
@@ -130,16 +132,23 @@ public class AuthService {
         return userRepository.save(updated);
     }
 
-    public UserAccount login(String email, String password) {
+    /**
+     * Đăng nhập. {@code clientAddress} (địa chỉ IP của request) dùng để khóa tạm sau nhiều lần sai (SEC-03); khi bị
+     * khóa ném {@link TooManyRequestsException} kể cả khi mật khẩu đúng.
+     */
+    public UserAccount login(String email, String password, String clientAddress) {
         String normalizedEmail = normalizeEmail(email);
         if (normalizedEmail.isEmpty() || password == null || password.isEmpty()) {
             throw new ValidationException("email", "Vui lòng nhập đầy đủ email và mật khẩu.");
         }
+        loginThrottle.checkAllowed(normalizedEmail, clientAddress);
 
         Optional<UserAccount> found = userRepository.findByEmail(normalizedEmail);
         if (found.isEmpty() || !verifyPassword(password, found.get().getPasswordHash())) {
+            loginThrottle.recordFailure(normalizedEmail, clientAddress);
             throw new UnauthorizedException("Email hoặc mật khẩu không chính xác.");
         }
+        loginThrottle.recordSuccess(normalizedEmail, clientAddress);
         return found.get();
     }
 
