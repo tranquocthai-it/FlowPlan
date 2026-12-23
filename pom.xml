@@ -21,14 +21,14 @@
         <maven.compiler.release>21</maven.compiler.release>
 
         <tomcat.version>11.0.30</tomcat.version>
-        <jackson.version>2.23.0</jackson.version>
+        <jackson.version>2.23.1</jackson.version>
         <testng.version>7.12.0</testng.version>
-        <playwright.version>1.65.2</playwright.version>
+        <playwright.version>1.66.1</playwright.version>
         <archunit.version>1.5.1</archunit.version>
         <slf4j.version>2.0.20</slf4j.version>
-        <logback.version>1.6.8</logback.version>
+        <logback.version>1.6.10</logback.version>
         <swagger-ui.version>5.36.0</swagger-ui.version>
-        <flyway.version>13.13.0</flyway.version>
+        <flyway.version>13.15.0</flyway.version>
         <testcontainers.version>2.0.5</testcontainers.version>
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
         <!-- Node dùng để build giao diện bằng Vite (ARCH-11); Maven tự tải vào target/node -->
@@ -248,7 +248,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.1</version>
+                <version>3.7.0</version>
                 <configuration>
                     <argLine>-Dfile.encoding=UTF-8 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED</argLine>
                     <includes>
